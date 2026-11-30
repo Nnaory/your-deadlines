@@ -4,16 +4,18 @@ Personal student workspace: semesters, courses, schedule, deadlines, external fi
 
 Stack: Next.js (App Router, TypeScript, Tailwind CSS), Supabase (Auth + PostgreSQL), Vercel.
 
-Specs are in [`docs/`](./docs). Work is tracked in [`TASK.md`](./TASK.md).
+Specs are in [`docs/`](./docs). Work is tracked in [`docs/TASK.md`](./docs/TASK.md).
 
 ## Getting started
 
-Requirements: Node.js, npm, Docker (for local Supabase).
+Development runs locally against the hosted Supabase project (no Docker).
+
+Requirements: Node.js, npm, and a logged-in Supabase CLI (`npx supabase login`) with access to the project.
 
 ```bash
 npm install
-npm run supabase:start      # starts local Supabase, prints URL and keys
-cp .env.example .env.local  # then fill in the publishable key from the output above
+cp .env.example .env.local  # fill in URL and publishable key from the Supabase dashboard
+npx supabase link --project-ref tpiettelfjsegmiekoyx
 npm run dev
 ```
 
@@ -25,9 +27,10 @@ npm run dev
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
-| `npm run supabase:start` / `:stop` / `:status` | Local Supabase stack |
-| `npm run supabase:reset` | Reapply migrations and seed locally |
-| `npm run supabase:migration <name>` | Create a new migration file |
+| `npm run db:migration <name>` | Create a new migration file in `supabase/migrations` |
+| `npm run db:migrations` | Compare local and remote migrations |
+| `npm run db:push` | Apply pending migrations to the hosted database |
+| `npm run db:types` | Generate TypeScript types from the hosted schema |
 
 ## Structure
 

@@ -20,7 +20,7 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 ## Phase 1 — Project Foundation
 
 ### Task 1: Initialize project
-- [x] Git repository + GitHub remote + initial push
+- [x] Git repository + public GitHub repo (`Nnaory/your-deadlines`) + initial push
 - [x] Next.js (App Router, TypeScript, ESLint, Tailwind CSS, `src/` dir, `@/*` alias)
 - [x] `typecheck` script, Supabase helper scripts in `package.json`
 - [x] `.gitignore` covers env files, keeps `.env.example`
@@ -30,9 +30,10 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 - [x] `@supabase/supabase-js` + `@supabase/ssr` installed
 - [x] Client helpers: `src/lib/supabase/{client,server,proxy}.ts`, session refresh in `src/proxy.ts`
 - [x] `.env.example` with required variables
-- [ ] Local Supabase stack runs (`npm run supabase:start`), `.env.local` filled from `supabase:status`
-- [ ] Create hosted Supabase project and link it (`npx supabase link`) — requires owner action/decision on org + region
-- [ ] Set env vars in Vercel (after project is connected)
+- [x] Hosted Supabase project `your-deadlines` (ref `tpiettelfjsegmiekoyx`, org RyannPy's Org, region `ap-southeast-1` Singapore), linked via `npx supabase link`
+- [x] `.env.local` filled with project URL, publishable key, and DB password (CLI only)
+- [x] Connection verified: Auth health endpoint and `supabase migration list --linked`
+- Decision: no local Docker stack. Development runs locally against the hosted project. Migrations go through `npm run db:push`.
 
 ### Task 3: Configure authentication
 - [ ] Email + password sign up / login / logout with Supabase Auth
@@ -65,8 +66,7 @@ Schema details are deferred in `docs/DATABASE.md` §14. Propose the schema and g
 
 ### Task 6: Validate foundation
 - [ ] `npm run lint`, `npm run typecheck`, `npm run build` pass
-- [ ] App runs locally against local Supabase; a user can log in and read a protected route
-- [ ] First Vercel deploy works
+- [ ] App runs locally against the hosted Supabase project; a user can log in and read a protected route
 - [ ] Owner review and checkpoint
 
 ---
@@ -132,6 +132,7 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 - Phase 6: testing architecture, CI/CD, monitoring, performance, security review
 - Phase 7: multi-user/collaboration, analytics, native mobile
 - Import/export, bulk operations, advanced search/filter
+- Deployment (Vercel): deferred by owner until the app is complete. Then: create Vercel project, set env vars, first deploy, add Vercel URL to Supabase Auth redirect URLs.
 
 ### Upgrade-readiness notes
 - Use versioned SQL migrations only; never edit applied migrations.
@@ -150,5 +151,6 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 5. Active semester persistence mechanism
 6. Schedule view and calendar/date-picker library
 7. Form/validation library, icon library, UI primitives
-8. Hosted Supabase project (org, region) and Vercel project
-9. Testing strategy
+8. Testing strategy
+
+Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete.

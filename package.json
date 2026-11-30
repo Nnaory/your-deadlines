@@ -8,11 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "supabase:start": "supabase start",
-    "supabase:stop": "supabase stop",
-    "supabase:status": "supabase status",
-    "supabase:reset": "supabase db reset",
-    "supabase:migration": "supabase migration new"
+    "db:migration": "supabase migration new",
+    "db:migrations": "supabase migration list --remote",
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types typescript --project-id tpiettelfjsegmiekoyx --schema public > src/lib/supabase/database.types.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
