@@ -1,14 +1,14 @@
-import { msg, type Msg } from "@/lib/i18n";
+import { msg, type MessageKey, type Msg } from "@/lib/i18n";
 /** Limits mirror the CHECK constraints on public.files. */
 export const FILE_LIMITS = { title: 200, url: 2048 } as const;
 
 export const FILE_CATEGORIES = ["material", "task", "summary"] as const;
 export type FileCategory = (typeof FILE_CATEGORIES)[number];
 
-export const FILE_CATEGORY_LABELS: Record<FileCategory, string> = {
-  material: "Material",
-  task: "Task",
-  summary: "Summary",
+export const FILE_CATEGORY_LABELS: Record<FileCategory, MessageKey> = {
+  material: "filecat.material",
+  task: "filecat.task",
+  summary: "filecat.summary",
 };
 
 export type FileInput = {

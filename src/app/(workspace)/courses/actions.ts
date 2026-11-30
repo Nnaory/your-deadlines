@@ -2,20 +2,21 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { msg } from "@/lib/i18n";
 import { createCourse, deleteCourse, updateCourse } from "@/lib/data/courses";
 import { isUuid, validateCourse, type CourseDraft } from "@/lib/validation/academic";
 import type { FormResult } from "@/lib/validation/form-result";
 
 type CourseFields = keyof CourseDraft;
 
-const CODE_TAKEN = "Another course in this semester already uses this code.";
+const CODE_TAKEN = msg("course.errCodeTaken");
 
 export async function createCourseAction(input: {
   semesterId: string;
   course: CourseDraft;
 }): Promise<FormResult<CourseFields>> {
   await requireUser();
-  if (!isUuid(input?.semesterId)) return { ok: false, error: "Semester not found." };
+  if (!isUuid(input?.semesterId)) return { ok: false, error: msg("sem.errNotFound") };
 
   const { value, errors } = validateCourse(input.course ?? {});
   if (!value) return { ok: false, fieldErrors: errors };
@@ -25,7 +26,7 @@ export async function createCourseAction(input: {
   if (!result.ok) {
     return result.kind === "course_code_taken"
       ? { ok: false, fieldErrors: { code: CODE_TAKEN } }
-      : { ok: false, error: "Some values are not valid." };
+      : { ok: false, error: msg("course.errInvalid") };
   }
 
   revalidatePath("/", "layout");
@@ -37,7 +38,7 @@ export async function updateCourseAction(input: {
   course: CourseDraft;
 }): Promise<FormResult<CourseFields>> {
   await requireUser();
-  if (!isUuid(input?.id)) return { ok: false, error: "Course not found." };
+  if (!isUuid(input?.id)) return { ok: false, error: msg("course.errNotFound") };
 
   const { value, errors } = validateCourse(input.course ?? {});
   if (!value) return { ok: false, fieldErrors: errors };
@@ -46,7 +47,7 @@ export async function updateCourseAction(input: {
   if (!result.ok) {
     return result.kind === "course_code_taken"
       ? { ok: false, fieldErrors: { code: CODE_TAKEN } }
-      : { ok: false, error: "Some values are not valid." };
+      : { ok: false, error: msg("course.errInvalid") };
   }
 
   revalidatePath("/", "layout");
@@ -55,7 +56,7 @@ export async function updateCourseAction(input: {
 
 export async function deleteCourseAction(id: string): Promise<FormResult> {
   await requireUser();
-  if (!isUuid(id)) return { ok: false, error: "Course not found." };
+  if (!isUuid(id)) return { ok: false, error: msg("course.errNotFound") };
 
   await deleteCourse(id);
   revalidatePath("/", "layout");

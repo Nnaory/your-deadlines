@@ -6,7 +6,8 @@ import { CalendarDays, ClipboardCheck, FolderOpen, Info, Pencil, Trash2 } from "
 import { buttonClasses } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { courseLinks, type CourseCard } from "@/lib/courses/cards";
-import { addDays, relativeDayLabel } from "@/lib/schedule/dates";
+import { useT } from "@/lib/i18n/client";
+import { addDays } from "@/lib/schedule/dates";
 import { localNow, subscribeMinute } from "@/lib/schedule/local";
 import { occurrencesInRange, shortTime, type ScheduleEvent } from "@/lib/schedule/occurrences";
 
@@ -26,6 +27,7 @@ const shortcut = (extra = "") => buttonClasses("secondary", `justify-start ${ext
  * Shared by the course cards and the dashboard tiles. docs/FEATURES.md 16.1, 16.4
  */
 export function CourseQuickPanel({ course, events, onClose, onEdit, onDelete }: CourseQuickPanelProps) {
+  const { t, fmt } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
 
   let nextClass: string | null = null;
@@ -38,10 +40,10 @@ export function CourseQuickPanel({ course, events, onClose, onEdit, onDelete }: 
       addDays(today, 14),
     ).find((o) => o.date > today || o.event.end_time.slice(0, 5) > time);
     nextClass = next
-      ? `${relativeDayLabel(next.date, today)}, ${shortTime(next.event.start_time)}–${shortTime(next.event.end_time)}${
+      ? `${fmt.relative(next.date, today)}, ${shortTime(next.event.start_time)}–${shortTime(next.event.end_time)}${
           next.event.location ? ` · ${next.event.location}` : ""
         }`
-      : "No class in the next two weeks";
+      : t("course.panelNoClass");
   }
 
   const links = course ? courseLinks(course.id) : null;
@@ -51,68 +53,66 @@ export function CourseQuickPanel({ course, events, onClose, onEdit, onDelete }: 
     <Dialog
       open={course !== null}
       onClose={onClose}
-      title={course?.name ?? "Course"}
+      title={course?.name ?? ""}
       description={course ? `${course.code} · ${course.sks} SKS` : undefined}
     >
       {course && p && links && (
         <div className="flex flex-col gap-5">
           <dl className="grid gap-3 text-sm">
             <div>
-              <dt className="text-ink-secondary">Attendance</dt>
+              <dt className="text-ink-secondary">{t("course.panelAttendance")}</dt>
               <dd>
-                <span className="font-mono">{p.present}</span> present · <span className="font-mono">{p.absent}</span> absent ·{" "}
-                <span className="font-mono">{p.notRecorded}</span> not recorded
+                <span className="font-mono">{p.present}</span> {t("course.present")} · <span className="font-mono">{p.absent}</span> {t("course.absent")} ·{" "}
+                <span className="font-mono">{p.notRecorded}</span> {t("course.notRecorded")}
                 {p.attendedPercent !== null && (
                   <>
                     {" · "}
-                    <span className="font-mono">{p.attendedPercent}%</span> attended
+                    {t("course.attendedPct", { percent: p.attendedPercent })}
                   </>
                 )}
               </dd>
             </div>
             <div>
-              <dt className="text-ink-secondary">Summaries</dt>
+              <dt className="text-ink-secondary">{t("course.panelSummaries")}</dt>
               <dd>
                 {p.withMaterial === 0 ? (
-                  "No meeting has material yet"
+                  t("course.panelNoMaterial")
                 ) : (
                   <>
-                    <span className="font-mono">
-                      Summary {p.summarized}/{p.withMaterial}
-                    </span>
-                    {p.withMaterial - p.summarized > 0 && ` · ${p.withMaterial - p.summarized} remaining`}
+                    <span className="font-mono">{t("course.summaryProgress", { done: p.summarized, total: p.withMaterial })}</span>
+                    {p.withMaterial - p.summarized > 0 && ` · ${t("course.panelRemaining", { count: p.withMaterial - p.summarized })}`}
                   </>
                 )}
               </dd>
             </div>
             <div>
-              <dt className="text-ink-secondary">Next class</dt>
+              <dt className="text-ink-secondary">{t("course.panelNextClass")}</dt>
               <dd>{nextClass ?? "…"}</dd>
             </div>
             <div>
-              <dt className="text-ink-secondary">Links</dt>
+              <dt className="text-ink-secondary">{t("course.panelLinks")}</dt>
               <dd>
-                <span className="font-mono">{course.fileCount}</span> in the File Manager
+                {t("course.panelInFiles", { count: course.fileCount })}
               </dd>
             </div>
           </dl>
 
-          <nav aria-label={`Shortcuts for ${course.name}`} className="grid gap-2 sm:grid-cols-2">
+          <nav aria-label={t("course.shortcutsAria", { name: course.name })} className="grid gap-2 sm:grid-cols-2">
             <Link href={links.attendance} onClick={onClose} className={shortcut()}>
               <ClipboardCheck aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              Attendance
+              {t("course.shortcutAttendance")}
             </Link>
             <Link href={links.files} onClick={onClose} className={shortcut()}>
               <FolderOpen aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              Files
+              {t("course.shortcutFiles")}
             </Link>
             <Link href={links.schedule} onClick={onClose} className={shortcut()}>
               <CalendarDays aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              Schedule
+              {t("course.shortcutSchedule")}
             </Link>
             <Link href={links.detail} onClick={onClose} className={shortcut()}>
               <Info aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              Course detail
+              {t("course.shortcutDetail")}
             </Link>
           </nav>
 
@@ -121,13 +121,13 @@ export function CourseQuickPanel({ course, events, onClose, onEdit, onDelete }: 
               {onDelete && (
                 <button type="button" onClick={() => onDelete(course)} className={buttonClasses("ghost", "hover:text-danger")}>
                   <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                  Delete
+                  {t("common.delete")}
                 </button>
               )}
               {onEdit && (
                 <button type="button" onClick={() => onEdit(course)} className={buttonClasses("secondary")}>
                   <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                  Edit course
+                  {t("course.editTitle")}
                 </button>
               )}
             </div>

@@ -1,4 +1,4 @@
-import { msg, type Msg } from "@/lib/i18n";
+import { msg, type MessageKey, type Msg } from "@/lib/i18n";
 import { isValidDate } from "@/lib/schedule/dates";
 
 /** Limits mirror the CHECK constraints on public.deadlines. */
@@ -7,7 +7,7 @@ export const DEADLINE_LIMITS = { title: 200, notes: 5000 } as const;
 export const PRIORITIES = ["low", "medium", "high"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
-export const PRIORITY_LABELS: Record<Priority, string> = { low: "Low", medium: "Medium", high: "High" };
+export const PRIORITY_LABELS: Record<Priority, MessageKey> = { low: "priority.low", medium: "priority.medium", high: "priority.high" };
 
 export type DeadlineInput = {
   title: string;

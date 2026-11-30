@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { getT } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { getActiveSemester } from "@/lib/data/semesters";
 import { listCourses } from "@/lib/data/courses";
@@ -18,6 +19,7 @@ export default function SchedulePage({ searchParams }: PageProps<"/schedule">) {
 }
 
 async function ScheduleContent({ searchParams }: Pick<PageProps<"/schedule">, "searchParams">) {
+  const { t } = await getT();
   const { course } = await searchParams;
   // Without a semester the layout gate shows the empty state; render nothing here.
   const semester = await getActiveSemester();
@@ -28,7 +30,7 @@ async function ScheduleContent({ searchParams }: Pick<PageProps<"/schedule">, "s
 
   return (
     <>
-      <PageHeader eyebrow={`Semester ${semester.number}`} title="Schedule" />
+      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title="Schedule" />
       <ScheduleView
         semesterId={semester.id}
         semesterNumber={semester.number}

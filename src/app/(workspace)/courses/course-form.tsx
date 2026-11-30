@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { useT } from "@/lib/i18n/client";
+import type { Msg } from "@/lib/i18n";
 import { LIMITS, type CourseDraft } from "@/lib/validation/academic";
 import { UNEXPECTED_ERROR, type FormResult } from "@/lib/validation/form-result";
 
@@ -16,9 +18,10 @@ type CourseFormProps = {
 };
 
 export function CourseForm({ initial, submitLabel, pendingLabel, onSubmit, onDone, onCancel }: CourseFormProps) {
+  const { t, tm } = useT();
   const [course, setCourse] = useState<CourseDraft>(initial ?? { name: "", code: "", sks: "" });
-  const [errors, setErrors] = useState<Partial<Record<keyof CourseDraft, string>>>({});
-  const [formError, setFormError] = useState<string>();
+  const [errors, setErrors] = useState<Partial<Record<keyof CourseDraft, Msg>>>({});
+  const [formError, setFormError] = useState<Msg>();
   const [pending, startTransition] = useTransition();
 
   const set = (field: keyof CourseDraft) => (event: React.ChangeEvent<HTMLInputElement>) =>
@@ -44,25 +47,25 @@ export function CourseForm({ initial, submitLabel, pendingLabel, onSubmit, onDon
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <Field
-        label="Course name"
+        label={t("course.nameLabel")}
         value={course.name}
         onChange={set("name")}
         maxLength={LIMITS.courseName}
         required
-        error={errors.name}
+        error={tm(errors.name)}
       />
       <div className="grid grid-cols-[1fr_7rem] gap-3">
         <Field
-          label="Code"
+          label={t("sem.codeLabel")}
           value={course.code}
           onChange={set("code")}
           maxLength={LIMITS.courseCode}
           required
           autoCapitalize="characters"
-          error={errors.code}
+          error={tm(errors.code)}
         />
         <Field
-          label="SKS"
+          label={t("sem.sksLabel")}
           type="number"
           inputMode="numeric"
           min={LIMITS.sks.min}
@@ -70,19 +73,19 @@ export function CourseForm({ initial, submitLabel, pendingLabel, onSubmit, onDon
           value={course.sks}
           onChange={set("sks")}
           required
-          error={errors.sks}
+          error={tm(errors.sks)}
         />
       </div>
 
       {formError && (
         <p role="alert" className="text-sm text-danger">
-          {formError}
+          {tm(formError)}
         </p>
       )}
 
       <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" onClick={onCancel} disabled={pending} className={buttonClasses("secondary")}>
-          Cancel
+          {t("common.cancel")}
         </button>
         <button type="submit" disabled={pending} className={buttonClasses("primary")}>
           {pending ? pendingLabel : submitLabel}

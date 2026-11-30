@@ -1,11 +1,11 @@
-import { msg, type Msg } from "@/lib/i18n";
+import { msg, type MessageKey, type Msg } from "@/lib/i18n";
 import { isValidDate } from "@/lib/schedule/dates";
 
 /** Limits mirror the CHECK constraints on public.meetings. */
 export const MEETING_LIMITS = { number: { min: 1, max: 100 }, addAtOnce: { min: 1, max: 30 } } as const;
 
 export type AttendanceStatus = "present" | "absent";
-export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = { present: "Present", absent: "Absent" };
+export const ATTENDANCE_LABELS: Record<AttendanceStatus, MessageKey> = { present: "attendance.present", absent: "attendance.absent" };
 
 export type MeetingDraft = { number: string; date: string };
 export type MeetingErrors = Partial<Record<keyof MeetingDraft, Msg>>;

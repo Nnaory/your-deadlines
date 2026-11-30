@@ -6,12 +6,13 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink, X } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
+import { getT } from "@/lib/i18n/server";
 import { listCourses } from "@/lib/data/courses";
 import { listFiles } from "@/lib/data/files";
 import { listMeetings } from "@/lib/data/meetings";
 import { getActiveSemester } from "@/lib/data/semesters";
 import { courseProgress } from "@/lib/courses/progress";
-import { formatLongDate } from "@/lib/schedule/dates";
+import type { Translator } from "@/lib/i18n";
 import { isUuid } from "@/lib/validation/academic";
 import { FILE_CATEGORIES, FILE_CATEGORY_LABELS, urlDomain } from "@/lib/validation/file";
 
@@ -27,6 +28,7 @@ export default function CourseDetailPage({ params }: PageProps<"/courses/[id]">)
 
 async function CourseDetailContent({ params }: Pick<PageProps<"/courses/[id]">, "params">) {
   const { id } = await params;
+  const { t, tp, fmt } = await getT();
   if (!isUuid(id)) notFound();
 
   // Without a semester the layout gate shows the empty state; render nothing here.
@@ -52,50 +54,48 @@ async function CourseDetailContent({ params }: Pick<PageProps<"/courses/[id]">, 
   return (
     <>
       <PageHeader
-        eyebrow={`Semester ${semester.number} · ${course.code}`}
+        eyebrow={`${t("semester.name", { number: semester.number })} · ${course.code}`}
         title={course.name}
         description={`${course.sks} SKS`}
         actions={
           <Link href="/courses" className={buttonClasses("secondary")}>
             <ArrowLeft aria-hidden="true" className="size-4" />
-            Courses
+            {t("cd.backToCourses")}
           </Link>
         }
       />
 
       <section aria-labelledby="progress-heading" className="mb-8">
         <h2 id="progress-heading" className="mb-3 font-display text-xl font-semibold">
-          Progress
+          {t("cd.progress")}
         </h2>
         <dl className="grid gap-x-8 gap-y-3 rounded-xl border border-line bg-surface p-4 text-sm sm:grid-cols-2 sm:p-5">
           <div>
-            <dt className="text-ink-secondary">Attendance</dt>
+            <dt className="text-ink-secondary">{t("course.panelAttendance")}</dt>
             <dd>
-              <span className="font-mono">{progress.present}</span> present ·{" "}
-              <span className="font-mono">{progress.absent}</span> absent ·{" "}
-              <span className="font-mono">{progress.notRecorded}</span> not recorded
+              <span className="font-mono">{progress.present}</span> {t("course.present")} ·{" "}
+              <span className="font-mono">{progress.absent}</span> {t("course.absent")} ·{" "}
+              <span className="font-mono">{progress.notRecorded}</span> {t("course.notRecorded")}
               {progress.attendedPercent !== null && (
                 <>
                   {" · "}
-                  <span className="font-mono">{progress.attendedPercent}%</span> attended
+                  {t("course.attendedPct", { percent: progress.attendedPercent })}
                 </>
               )}
             </dd>
           </div>
           <div>
-            <dt className="text-ink-secondary">Summaries</dt>
+            <dt className="text-ink-secondary">{t("course.panelSummaries")}</dt>
             <dd>
               {progress.withMaterial === 0 ? (
-                "No meeting has material yet."
+                t("course.panelNoMaterial")
               ) : (
                 <>
                   <span className="font-mono">
-                    Summary {progress.summarized}/{progress.withMaterial}
+                    {t("course.summaryProgress", { done: progress.summarized, total: progress.withMaterial })}
                   </span>{" "}
                   ·{" "}
-                  {remaining === 0
-                    ? "all summarized"
-                    : `${remaining} remaining`}
+                  {remaining === 0 ? t("cd.allSummarized") : t("course.panelRemaining", { count: remaining })}
                 </>
               )}
             </dd>
@@ -106,17 +106,17 @@ async function CourseDetailContent({ params }: Pick<PageProps<"/courses/[id]">, 
       <section aria-labelledby="meetings-heading" className="mb-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="meetings-heading" className="font-display text-xl font-semibold">
-            Meetings
+            {t("cd.meetings")}
           </h2>
           <Link href="/attendance" className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline">
-            Record attendance
+            {t("cd.recordAttendance")}
           </Link>
         </div>
         {meetings.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-6 text-sm text-ink-secondary">
-            No meetings yet. Add them in{" "}
+            {t("cd.noMeetings")}{" "}
             <Link href="/attendance" className="font-medium text-accent underline">
-              Attendance
+              {t("nav.attendance")}
             </Link>
             .
           </p>
@@ -127,27 +127,27 @@ async function CourseDetailContent({ params }: Pick<PageProps<"/courses/[id]">, 
               return (
                 <li key={meeting.id} className="px-4 py-3 sm:px-5">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <p className="w-24 font-medium">Meeting {meeting.number}</p>
+                    <p className="w-24 font-medium">{t("cd.meetingN", { number: meeting.number })}</p>
                     <p className="min-w-0 flex-1 text-sm text-ink-secondary">
-                      {meeting.date ? formatLongDate(meeting.date) : "No date"}
+                      {meeting.date ? fmt.long(meeting.date) : t("cd.noDate")}
                     </p>
                     <p className="inline-flex items-center gap-1.5 text-sm">
                       {meeting.attendance === "present" && (
                         <>
                           <Check aria-hidden="true" className="size-4 text-success" strokeWidth={3} />
-                          Present
+                          {t("cd.present")}
                         </>
                       )}
                       {meeting.attendance === "absent" && (
                         <>
                           <X aria-hidden="true" className="size-4 text-danger" strokeWidth={3} />
-                          Absent
+                          {t("cd.absent")}
                         </>
                       )}
-                      {meeting.attendance === null && <span className="text-ink-secondary">Not recorded</span>}
+                      {meeting.attendance === null && <span className="text-ink-secondary">{t("cd.notRecorded")}</span>}
                     </p>
                   </div>
-                  {linked.length > 0 && <LinkList files={linked} />}
+                  {linked.length > 0 && <LinkList files={linked} t={t} />}
                 </li>
               );
             })}
@@ -158,19 +158,19 @@ async function CourseDetailContent({ params }: Pick<PageProps<"/courses/[id]">, 
       <section aria-labelledby="links-heading">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="links-heading" className="font-display text-xl font-semibold">
-            Other links
+            {t("cd.otherLinks")}
           </h2>
           <Link href="/files" className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline">
-            Manage files
+            {t("cd.manageFiles")}
           </Link>
         </div>
         {looseFiles.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-6 text-sm text-ink-secondary">
-            No links for this course outside a meeting.
+            {t("cd.noOtherLinks")}
           </p>
         ) : (
           <div className="rounded-xl border border-line bg-surface px-4 py-3 sm:px-5">
-            <LinkList files={looseFiles} />
+            <LinkList files={looseFiles} t={t} />
           </div>
         )}
       </section>
@@ -178,7 +178,13 @@ async function CourseDetailContent({ params }: Pick<PageProps<"/courses/[id]">, 
   );
 }
 
-function LinkList({ files }: { files: { id: string; title: string; url: string; category: (typeof FILE_CATEGORIES)[number] }[] }) {
+function LinkList({
+  files,
+  t,
+}: {
+  files: { id: string; title: string; url: string; category: (typeof FILE_CATEGORIES)[number] }[];
+  t: Translator["t"];
+}) {
   const sorted = FILE_CATEGORIES.flatMap((category) => files.filter((file) => file.category === category));
   return (
     <ul className="mt-2 flex flex-col gap-1">
@@ -193,9 +199,9 @@ function LinkList({ files }: { files: { id: string; title: string; url: string; 
             <ExternalLink aria-hidden="true" className="size-3.5 shrink-0 text-ink-secondary" />
             <span className="font-medium">{file.title}</span>
             <span className="text-ink-secondary">
-              {FILE_CATEGORY_LABELS[file.category]} · <span className="font-mono">{urlDomain(file.url)}</span>
+              {t(FILE_CATEGORY_LABELS[file.category])} · <span className="font-mono">{urlDomain(file.url)}</span>
             </span>
-            <span className="sr-only">(opens in a new tab)</span>
+            <span className="sr-only">{t("cd.opensNewTab")}</span>
           </a>
         </li>
       ))}

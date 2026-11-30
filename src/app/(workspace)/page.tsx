@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { getT } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { getLatestNote } from "@/lib/data/notes";
@@ -25,6 +26,7 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
+  const { t } = await getT();
   // Without a semester the layout gate shows the empty state; render nothing here.
   const semester = await getActiveSemester();
   if (!semester) return null;
@@ -40,7 +42,7 @@ async function DashboardContent() {
 
   return (
     <>
-      <PageHeader eyebrow={`Semester ${semester.number}`} title="Dashboard" />
+      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title="Dashboard" />
       <Dashboard
         name={profile.display_name}
         note={note}

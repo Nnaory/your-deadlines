@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Course } from "@/lib/data/courses";
+import { useT } from "@/lib/i18n/client";
 import type { CourseCard } from "@/lib/courses/cards";
 import type { ScheduleEvent } from "@/lib/schedule/occurrences";
 import type { FormResult } from "@/lib/validation/form-result";
@@ -45,6 +46,7 @@ function saveView(view: View) {
 type Editing = { mode: "add" } | { mode: "edit"; course: Course } | null;
 
 export function CourseList({ semesterId, semesterNumber, courses, events }: CourseListProps) {
+  const { t, tp, tm } = useT();
   const view = useSyncExternalStore(subscribeView, readView, (): View => "list");
   const [info, setInfo] = useState<CourseCard | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
@@ -64,7 +66,7 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
   const addButton = (
     <button type="button" onClick={() => setEditing({ mode: "add" })} className={buttonClasses("primary")}>
       <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      Add course
+      {t("course.add")}
     </button>
   );
 
@@ -72,16 +74,16 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-secondary">
-          {courses.length} {courses.length === 1 ? "course" : "courses"} ·{" "}
+          {tp("sem.courseCount", courses.length)} ·{" "}
           <span className="font-mono text-ink">{totalSks}</span> SKS
         </p>
         {courses.length > 0 && (
           <div className="flex items-center gap-2">
-            <div role="group" aria-label="Courses view" className="flex rounded-lg border border-line bg-surface p-0.5">
+            <div role="group" aria-label={t("course.viewGroup")} className="flex rounded-lg border border-line bg-surface p-0.5">
               {(
                 [
-                  { value: "list", label: "List", Icon: List },
-                  { value: "cards", label: "Cards", Icon: LayoutGrid },
+                  { value: "list", label: t("course.viewList"), Icon: List },
+                  { value: "cards", label: t("course.viewCards"), Icon: LayoutGrid },
                 ] as const
               ).map(({ value, label, Icon }) => (
                 <button
@@ -107,8 +109,8 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
 
       {courses.length === 0 ? (
         <EmptyState
-          title="No courses yet."
-          description={`Add the courses you take in Semester ${semesterNumber}.`}
+          title={t("course.emptyTitle")}
+          description={t("course.emptyBody", { number: semesterNumber })}
           action={addButton}
         />
       ) : view === "cards" ? (
@@ -122,7 +124,7 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
               >
                 <span className="font-mono text-2xl font-medium tracking-tight text-accent">
                   {course.code}
-                  <span className="sr-only"> (open summary)</span>
+                  <span className="sr-only"> {t("course.openSummary")}</span>
                 </span>
                 <span>
                   <span className="block font-display text-lg leading-snug font-semibold">{course.name}</span>
@@ -131,7 +133,7 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
                     {course.progress.attendedPercent !== null && (
                       <>
                         {" · "}
-                        <span className="font-mono">{course.progress.attendedPercent}%</span> attended
+                        {t("course.attendedPct", { percent: course.progress.attendedPercent })}
                       </>
                     )}
                   </span>
@@ -160,7 +162,7 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
               <button
                 type="button"
                 onClick={() => setEditing({ mode: "edit", course })}
-                aria-label={`Edit ${course.name}`}
+                aria-label={t("course.editAria", { name: course.name })}
                 className={buttonClasses("ghost", "px-3")}
               >
                 <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -168,7 +170,7 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
               <button
                 type="button"
                 onClick={() => setDeleting(course)}
-                aria-label={`Delete ${course.name}`}
+                aria-label={t("course.deleteAria", { name: course.name })}
                 className={buttonClasses("ghost", "px-3 hover:text-danger")}
               >
                 <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -181,17 +183,17 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing?.mode === "edit" ? "Edit course" : "Add course"}
-        description={editing?.mode === "add" ? `Semester ${semesterNumber}` : undefined}
+        title={editing?.mode === "edit" ? t("course.editTitle") : t("course.add")}
+        description={editing?.mode === "add" ? t("semester.name", { number: semesterNumber }) : undefined}
       >
         {editing?.mode === "add" && (
           <CourseForm
-            submitLabel="Add course"
-            pendingLabel="Adding…"
+            submitLabel={t("course.add")}
+            pendingLabel={t("common.adding")}
             onSubmit={(course) => mutate(() => createCourseAction({ semesterId, course }))}
             onDone={() => {
               setEditing(null);
-              status.show("Course added.");
+              status.show(t("course.added"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -199,12 +201,12 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
         {editing?.mode === "edit" && (
           <CourseForm
             initial={{ name: editing.course.name, code: editing.course.code, sks: String(editing.course.sks) }}
-            submitLabel="Save changes"
-            pendingLabel="Saving…"
+            submitLabel={t("common.saveChanges")}
+            pendingLabel={t("common.saving")}
             onSubmit={(course) => mutate(() => updateCourseAction({ id: editing.course.id, course }))}
             onDone={() => {
               setEditing(null);
-              status.show("Changes saved.");
+              status.show(t("common.changesSaved"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -228,15 +230,15 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
-        title={`Delete ${deleting?.name ?? "course"}?`}
-        description="Its meetings, attendance, and file links are deleted too. This can’t be undone."
-        confirmLabel="Delete course"
+        title={t("course.deleteTitle", { name: deleting?.name ?? "" })}
+        description={t("course.deleteBody")}
+        confirmLabel={t("course.deleteConfirm")}
         onConfirm={async () => {
           if (!deleting) return;
           const course = deleting;
           const result = await mutate(() => deleteCourseAction(course.id));
-          if (!result.ok) return result.error ?? "Couldn’t delete the course.";
-          status.show("Course deleted.");
+          if (!result.ok) return result.error ? tm(result.error) : t("course.deleteFailed");
+          status.show(t("course.deleted"));
         }}
       />
     </>

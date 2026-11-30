@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { getT } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { listCourses } from "@/lib/data/courses";
 import { listFiles } from "@/lib/data/files";
@@ -21,6 +22,7 @@ export default function CoursesPage() {
 }
 
 async function CoursesContent() {
+  const { t } = await getT();
   // Pages render in parallel with the layout, so the layout's semester gate
   // does not stop this from running. Without a semester the gate shows the
   // empty state; render nothing here.
@@ -35,7 +37,7 @@ async function CoursesContent() {
 
   return (
     <>
-      <PageHeader eyebrow={`Semester ${semester.number}`} title="Courses" />
+      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title={t("nav.courses")} />
       <CourseList semesterId={semester.id} semesterNumber={semester.number} courses={buildCourseCards(courses, meetings, files)} events={events} />
     </>
   );

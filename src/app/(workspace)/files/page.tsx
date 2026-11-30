@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { getT } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { listCourses } from "@/lib/data/courses";
 import { listFiles } from "@/lib/data/files";
@@ -22,6 +23,7 @@ export default function FilesPage() {
 
 /** One folder per course. Links of different courses are never shown mixed. */
 async function FilesContent() {
+  const { t } = await getT();
   // Without a semester the layout gate shows the empty state; render nothing here.
   const semester = await getActiveSemester();
   if (!semester) return null;
@@ -30,7 +32,7 @@ async function FilesContent() {
   return (
     <>
       <PageHeader
-        eyebrow={`Semester ${semester.number}`}
+        eyebrow={t("semester.name", { number: semester.number })}
         title="Files"
         description="One folder per course. Open a folder to see and add its links."
       />

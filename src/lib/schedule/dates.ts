@@ -70,38 +70,61 @@ export function dayOfMonth(value: string): number {
   return Number(value.slice(8, 10));
 }
 
-const longDate = new Intl.DateTimeFormat("en-GB", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const monthYear = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
-const shortDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const weekdayLong = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
+const DEFAULT_LOCALE = "en-GB";
 
-export const formatLongDate = (value: string) => longDate.format(parseDate(value));
-export const formatMonthYear = (value: string) => monthYear.format(parseDate(value));
-export const formatWeekday = (value: string) => weekdayLong.format(parseDate(value));
+const formatters = new Map<string, Intl.DateTimeFormat>();
+/** Cached Intl formatter. Dates are plain calendar days, so everything is formatted in UTC. */
+function formatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let found = formatters.get(key);
+  if (!found) {
+    found = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+    formatters.set(key, found);
+  }
+  return found;
+}
 
-export function formatWeekRange(anchor: string): string {
+/** "Monday, 30 November 2026" */
+export const formatLongDate = (value: string, locale = DEFAULT_LOCALE) =>
+  formatter(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(parseDate(value));
+/** "November 2026" */
+export const formatMonthYear = (value: string, locale = DEFAULT_LOCALE) =>
+  formatter(locale, { month: "long", year: "numeric" }).format(parseDate(value));
+/** "Monday" */
+export const formatWeekday = (value: string, locale = DEFAULT_LOCALE) =>
+  formatter(locale, { weekday: "long" }).format(parseDate(value));
+/** "30 November 2026" (no weekday) */
+export const formatDayMonthYear = (value: string, locale = DEFAULT_LOCALE) =>
+  formatter(locale, { day: "numeric", month: "long", year: "numeric" }).format(parseDate(value));
+/** "Mon, 30 Nov 2026" for the page header clock */
+export const formatShortDate = (value: string, locale = DEFAULT_LOCALE) =>
+  formatter(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(parseDate(value));
+
+export function formatWeekRange(anchor: string, locale = DEFAULT_LOCALE): string {
   const days = weekDays(anchor);
-  const first = days[0];
-  const last = days[6];
-  const year = last.slice(0, 4);
-  return `${shortDay.format(parseDate(first))} to ${shortDay.format(parseDate(last))} ${year}`;
+  const short = formatter(locale, { day: "numeric", month: "short" });
+  return `${short.format(parseDate(days[0]))} – ${short.format(parseDate(days[6]))} ${days[6].slice(0, 4)}`;
 }
 
-const shortWeekdayDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-
-/** "Today", "Tomorrow", "Yesterday", or a short date such as "Mon, 2 Nov". */
-export function relativeDayLabel(value: string, today: string): string {
+/**
+ * "Today", "Tomorrow", "Yesterday", or a short date such as "Mon 2 Nov".
+ * `words` holds the three translated words, so this file does not know the language.
+ */
+export function relativeDayLabel(
+  value: string,
+  today: string,
+  words: { today: string; tomorrow: string; yesterday: string },
+  locale = DEFAULT_LOCALE,
+): string {
   const diff = daysBetween(today, value);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
-  if (diff === -1) return "Yesterday";
-  return shortWeekdayDay.format(parseDate(value));
+  if (diff === 0) return words.today;
+  if (diff === 1) return words.tomorrow;
+  if (diff === -1) return words.yesterday;
+  return formatter(locale, { weekday: "short", day: "numeric", month: "short" }).format(parseDate(value));
 }
 
-export const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+/** Short weekday names, Monday first: ["Mon", "Tue", ...] or ["Sen", "Sel", ...]. */
+export function weekdayLabels(locale = DEFAULT_LOCALE): string[] {
+  const monday = "2026-11-02";
+  return Array.from({ length: 7 }, (_, i) => formatter(locale, { weekday: "short" }).format(parseDate(addDays(monday, i))));
+}

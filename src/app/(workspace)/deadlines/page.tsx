@@ -1,5 +1,6 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import { getT } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { listDeadlines } from "@/lib/data/deadlines";
@@ -17,6 +18,7 @@ export default function DeadlinesPage() {
 }
 
 async function DeadlinesContent() {
+  const { t } = await getT();
   // Without a semester the layout gate shows the empty state; render nothing here.
   const semester = await getActiveSemester();
   if (!semester) return null;
@@ -24,7 +26,7 @@ async function DeadlinesContent() {
 
   return (
     <>
-      <PageHeader eyebrow={`Semester ${semester.number}`} title="Deadlines" />
+      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title="Deadlines" />
       <DeadlineList semesterId={semester.id} semesterNumber={semester.number} deadlines={deadlines} />
     </>
   );

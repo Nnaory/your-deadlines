@@ -7,6 +7,16 @@
  * - Server code sends `Msg` objects (a key and values) instead of sentences,
  *   so the screen can translate them in the user's language.
  */
+import {
+  formatDayMonthYear,
+  formatLongDate,
+  formatMonthYear,
+  formatShortDate,
+  formatWeekRange,
+  formatWeekday,
+  relativeDayLabel,
+  weekdayLabels,
+} from "@/lib/schedule/dates";
 import { en } from "./messages/en";
 import { id } from "./messages/id";
 
@@ -43,9 +53,30 @@ function fill(text: string, values?: Values): string {
   return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in values ? String(values[name]) : match));
 }
 
+/** Date helpers already bound to the language. Dates are "YYYY-MM-DD" strings. */
+export type DateFormats = {
+  /** "Monday, 30 November 2026" */
+  long: (date: string) => string;
+  /** "30 November 2026" */
+  dayMonthYear: (date: string) => string;
+  /** "November 2026" */
+  monthYear: (date: string) => string;
+  /** "Mon, 30 Nov 2026" */
+  short: (date: string) => string;
+  /** "Monday" */
+  weekday: (date: string) => string;
+  /** "26 Oct – 1 Nov 2026" */
+  weekRange: (anchor: string) => string;
+  /** "Today", "Tomorrow", "Yesterday", or "Mon 2 Nov" */
+  relative: (date: string, today: string) => string;
+  /** Short weekday names, Monday first */
+  weekdays: () => string[];
+};
+
 export type Translator = {
   language: Language;
   locale: string;
+  fmt: DateFormats;
   /** Text for a key. */
   t: (key: MessageKey, values?: Values) => string;
   /** Text for a count: uses `<key>_one` for 1 and `<key>_other` otherwise. `{count}` is filled in. */
@@ -57,9 +88,22 @@ export type Translator = {
 export function createTranslator(language: Language): Translator {
   const dictionary = dictionaries[language];
   const t = (key: MessageKey, values?: Values) => fill(dictionary[key] ?? en[key], values);
+  const locale = LOCALES[language];
+  const fmt: DateFormats = {
+    long: (date) => formatLongDate(date, locale),
+    dayMonthYear: (date) => formatDayMonthYear(date, locale),
+    monthYear: (date) => formatMonthYear(date, locale),
+    short: (date) => formatShortDate(date, locale),
+    weekday: (date) => formatWeekday(date, locale),
+    weekRange: (anchor) => formatWeekRange(anchor, locale),
+    relative: (date, today) =>
+      relativeDayLabel(date, today, { today: t("common.today"), tomorrow: t("common.tomorrow"), yesterday: t("common.yesterday") }, locale),
+    weekdays: () => weekdayLabels(locale),
+  };
   return {
     language,
-    locale: LOCALES[language],
+    locale,
+    fmt,
     t,
     tp: (key, count, values) => t(`${key}_${count === 1 ? "one" : "other"}` as MessageKey, { count, ...values }),
     tm: (message) => (message ? t(message.key, message.values) : ""),

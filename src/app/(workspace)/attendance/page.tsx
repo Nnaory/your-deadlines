@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { getT } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { listCourses } from "@/lib/data/courses";
 import { listFiles } from "@/lib/data/files";
@@ -19,6 +20,7 @@ export default function AttendancePage() {
 }
 
 async function AttendanceContent() {
+  const { t } = await getT();
   // Without a semester the layout gate shows the empty state; render nothing here.
   const semester = await getActiveSemester();
   if (!semester) return null;
@@ -30,7 +32,7 @@ async function AttendanceContent() {
 
   return (
     <>
-      <PageHeader eyebrow={`Semester ${semester.number}`} title="Attendance" />
+      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title="Attendance" />
       <AttendanceView semesterNumber={semester.number} courses={courses} meetings={meetings} files={files} />
     </>
   );

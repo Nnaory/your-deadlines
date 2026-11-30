@@ -1,4 +1,4 @@
-import { msg, type Msg } from "@/lib/i18n";
+import { msg, type MessageKey, type Msg } from "@/lib/i18n";
 import { isValidDate } from "@/lib/schedule/dates";
 
 /** Limits mirror the CHECK constraints on public.schedules. */
@@ -7,10 +7,10 @@ export const SCHEDULE_LIMITS = { title: 200, location: 200, notes: 5000 } as con
 export const CATEGORIES = ["class", "study", "other"] as const;
 export const REPEATS = ["none", "weekly"] as const;
 
-export const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number], string> = {
-  class: "Class",
-  study: "Study",
-  other: "Other",
+export const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number], MessageKey> = {
+  class: "cat.class",
+  study: "cat.study",
+  other: "cat.other",
 };
 
 export type ScheduleInput = {
