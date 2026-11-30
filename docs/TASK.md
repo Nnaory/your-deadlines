@@ -106,10 +106,10 @@ Verified in Edge (43 browser checks: create flow and validation, course CRUD, se
 - [x] Mobile: calendar shows dots, the list below carries the details
 
 ### Deadlines
-- [ ] Create / view / edit / delete (name, date, time, priority, status, notes)
-- [ ] Mark done / not done
-- [ ] Grouped view: Overdue, Today, Upcoming, Completed
-- [ ] Independent from files and schedule (no automatic links)
+- [x] Create / view / edit / delete (name, date, time, priority, notes); status via the done checkbox
+- [x] Mark done / not done
+- [x] Grouped view: Overdue, Today, Upcoming, Completed (today with a passed time counts as overdue)
+- [x] Independent from files and schedule (no automatic links)
 
 ### File Manager
 - [ ] Add / edit / delete external URL (Google Drive)

@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/placeholder-page";
+import { PageHeader } from "@/components/ui/page-header";
+import { listDeadlines } from "@/lib/data/deadlines";
+import { getActiveSemester } from "@/lib/data/semesters";
+import { DeadlineList } from "./deadline-list";
 
 export const metadata: Metadata = { title: "Deadlines · Your Deadlines" };
 
-export default function DeadlinesPage() {
+export default async function DeadlinesPage() {
+  // Without a semester the layout gate shows the empty state; render nothing here.
+  const semester = await getActiveSemester();
+  if (!semester) return null;
+  const deadlines = await listDeadlines(semester.id);
+
   return (
-    <PlaceholderPage
-      title="Deadlines"
-      description="Things to finish by a date, grouped into overdue, today, upcoming, and completed."
-    />
+    <>
+      <PageHeader eyebrow={`Semester ${semester.number}`} title="Deadlines" />
+      <DeadlineList semesterId={semester.id} semesterNumber={semester.number} deadlines={deadlines} />
+    </>
   );
 }

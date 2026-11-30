@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Field, inputClasses } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { UNEXPECTED_ERROR, type FormResult } from "@/lib/validation/form-result";
 import { CATEGORIES, CATEGORY_LABELS, SCHEDULE_LIMITS, type ScheduleDraft } from "@/lib/validation/schedule";
 
@@ -18,36 +19,6 @@ type ScheduleFormProps = {
 };
 
 type Errors = Partial<Record<keyof ScheduleDraft, string>>;
-
-function Select({
-  label,
-  error,
-  children,
-  ...props
-}: { label: string; error?: string } & React.SelectHTMLAttributes<HTMLSelectElement>) {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <select
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={`${inputClasses} ${error ? "border-danger" : "border-line-input"}`}
-        {...props}
-      >
-        {children}
-      </select>
-      {error && (
-        <p id={`${id}-error`} className="text-xs text-danger">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function ScheduleForm({ initial, notice, submitLabel, pendingLabel, onSubmit, onDone, onCancel }: ScheduleFormProps) {
   const [event, setEvent] = useState<ScheduleDraft>(initial);
