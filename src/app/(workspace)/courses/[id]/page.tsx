@@ -28,7 +28,7 @@ export default function CourseDetailPage({ params }: PageProps<"/courses/[id]">)
 
 async function CourseDetailContent({ params }: Pick<PageProps<"/courses/[id]">, "params">) {
   const { id } = await params;
-  const { t, tp, fmt } = await getT();
+  const { t, fmt } = await getT();
   if (!isUuid(id)) notFound();
 
   // Without a semester the layout gate shows the empty state; render nothing here.

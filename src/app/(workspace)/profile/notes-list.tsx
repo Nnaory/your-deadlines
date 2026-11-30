@@ -8,8 +8,9 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, inputClasses } from "@/components/ui/field";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { useServerUpdate } from "@/components/ui/use-server-update";
+import { useT } from "@/lib/i18n/client";
+import type { Msg } from "@/lib/i18n";
 import type { Note } from "@/lib/data/notes";
-import { formatLongDate } from "@/lib/schedule/dates";
 import { localToday } from "@/lib/schedule/local";
 import { UNEXPECTED_ERROR, type FormResult } from "@/lib/validation/form-result";
 import { NOTE_LIMITS, type NoteDraft } from "@/lib/validation/notes";
@@ -32,9 +33,10 @@ function NoteForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
+  const { t, tm } = useT();
   const [note, setNote] = useState(initial);
-  const [errors, setErrors] = useState<Partial<Record<keyof NoteDraft, string>>>({});
-  const [formError, setFormError] = useState<string>();
+  const [errors, setErrors] = useState<Partial<Record<keyof NoteDraft, Msg>>>({});
+  const [formError, setFormError] = useState<Msg>();
   const [pending, startTransition] = useTransition();
   const bodyId = useId();
 
@@ -57,16 +59,16 @@ function NoteForm({
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <Field
-        label="Date"
+        label={t("pf.noteDate")}
         type="date"
         value={note.note_date}
         onChange={(e) => setNote((n) => ({ ...n, note_date: e.target.value }))}
         required
-        error={errors.note_date}
+        error={tm(errors.note_date)}
       />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={bodyId} className="text-sm font-medium">
-          Note
+          {t("pf.noteBody")}
         </label>
         <textarea
           id={bodyId}
@@ -78,16 +80,16 @@ function NoteForm({
           aria-invalid={errors.body ? true : undefined}
           className={`${inputClasses} py-2 ${errors.body ? "border-danger" : "border-line-input"}`}
         />
-        {errors.body && <p className="text-xs text-danger">{errors.body}</p>}
+        {errors.body && <p className="text-xs text-danger">{tm(errors.body)}</p>}
       </div>
       {formError && (
         <p role="alert" className="text-sm text-danger">
-          {formError}
+          {tm(formError)}
         </p>
       )}
       <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" onClick={onCancel} disabled={pending} className={buttonClasses("secondary")}>
-          Cancel
+          {t("common.cancel")}
         </button>
         <button type="submit" disabled={pending} className={buttonClasses("primary")}>
           {pending ? pendingLabel : submitLabel}
@@ -98,6 +100,7 @@ function NoteForm({
 }
 
 export function NotesList({ notes }: { notes: Note[] }) {
+  const { t, tm, fmt } = useT();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Note | null>(null);
   const status = useStatusMessage();
@@ -118,7 +121,7 @@ export function NotesList({ notes }: { notes: Note[] }) {
       className={buttonClasses(notes.length === 0 ? "primary" : "secondary")}
     >
       <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      Add note
+      {t("pf.addNote")}
     </button>
   );
 
@@ -126,7 +129,7 @@ export function NotesList({ notes }: { notes: Note[] }) {
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-secondary">
-          Write down how a day went. The newest note shows on your dashboard.
+          {t("pf.notesHelp")}
         </p>
         {addButton}
       </div>
@@ -134,19 +137,19 @@ export function NotesList({ notes }: { notes: Note[] }) {
 
       {notes.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line-strong bg-surface-raised px-4 py-6 text-sm text-ink-secondary">
-          No notes yet. Add the first one for today.
+          {t("pf.noNotes")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {notes.map((note) => (
             <li key={note.id} className="rounded-lg border border-line bg-surface-raised p-4">
               <div className="mb-1 flex items-start justify-between gap-2">
-                <h3 className="text-sm font-semibold">{formatLongDate(note.note_date)}</h3>
+                <h3 className="text-sm font-semibold">{fmt.long(note.note_date)}</h3>
                 <div className="-mt-2 -mr-2 flex shrink-0">
                   <button
                     type="button"
                     onClick={() => setEditing({ mode: "edit", note })}
-                    aria-label={`Edit the note of ${formatLongDate(note.note_date)}`}
+                    aria-label={t("pf.editNoteAria", { date: fmt.long(note.note_date) })}
                     className={buttonClasses("ghost", "px-3")}
                   >
                     <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -154,7 +157,7 @@ export function NotesList({ notes }: { notes: Note[] }) {
                   <button
                     type="button"
                     onClick={() => setDeleting(note)}
-                    aria-label={`Delete the note of ${formatLongDate(note.note_date)}`}
+                    aria-label={t("pf.deleteNoteAria", { date: fmt.long(note.note_date) })}
                     className={buttonClasses("ghost", "px-3 hover:text-danger")}
                   >
                     <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -167,16 +170,16 @@ export function NotesList({ notes }: { notes: Note[] }) {
         </ul>
       )}
 
-      <Dialog open={editing !== null} onClose={() => setEditing(null)} title={editing?.mode === "edit" ? "Edit note" : "Add note"}>
+      <Dialog open={editing !== null} onClose={() => setEditing(null)} title={editing?.mode === "edit" ? t("pf.editNote") : t("pf.addNote")}>
         {editing?.mode === "add" && (
           <NoteForm
             initial={{ note_date: editing.date, body: "" }}
-            submitLabel="Add note"
-            pendingLabel="Adding…"
+            submitLabel={t("pf.addNote")}
+            pendingLabel={t("common.adding")}
             onSubmit={(note) => mutate(() => createNoteAction(note))}
             onDone={() => {
               setEditing(null);
-              status.show("Note added.");
+              status.show(t("pf.noteAdded"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -184,12 +187,12 @@ export function NotesList({ notes }: { notes: Note[] }) {
         {editing?.mode === "edit" && (
           <NoteForm
             initial={{ note_date: editing.note.note_date, body: editing.note.body }}
-            submitLabel="Save changes"
-            pendingLabel="Saving…"
+            submitLabel={t("common.saveChanges")}
+            pendingLabel={t("common.saving")}
             onSubmit={(note) => mutate(() => updateNoteAction({ id: editing.note.id, note }))}
             onDone={() => {
               setEditing(null);
-              status.show("Changes saved.");
+              status.show(t("common.changesSaved"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -199,15 +202,15 @@ export function NotesList({ notes }: { notes: Note[] }) {
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
-        title="Delete this note?"
-        description="This can’t be undone."
-        confirmLabel="Delete note"
+        title={t("pf.deleteNoteTitle")}
+        description={t("sch.deleteBody")}
+        confirmLabel={t("pf.deleteNoteConfirm")}
         onConfirm={async () => {
           if (!deleting) return;
           const note = deleting;
           const result = await mutate(() => deleteNoteAction(note.id));
-          if (!result.ok) return result.error ?? "Couldn’t delete the note.";
-          status.show("Note deleted.");
+          if (!result.ok) return result.error ? tm(result.error) : t("pf.noteDeleteFailed");
+          status.show(t("pf.noteDeleted"));
         }}
       />
     </>

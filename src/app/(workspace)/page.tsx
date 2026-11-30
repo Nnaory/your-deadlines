@@ -42,7 +42,7 @@ async function DashboardContent() {
 
   return (
     <>
-      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title="Dashboard" />
+      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title={t("nav.dashboard")} />
       <Dashboard
         name={profile.display_name}
         note={note}

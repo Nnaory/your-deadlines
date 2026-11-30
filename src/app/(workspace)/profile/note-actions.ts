@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { msg } from "@/lib/i18n";
 import { createNote, deleteNote, updateNote } from "@/lib/data/notes";
 import { isUuid } from "@/lib/validation/academic";
 import type { FormResult } from "@/lib/validation/form-result";
@@ -19,7 +20,7 @@ export async function createNoteAction(note: NoteDraft): Promise<FormResult<keyo
 
 export async function updateNoteAction(input: { id: string; note: NoteDraft }): Promise<FormResult<keyof NoteDraft>> {
   await requireUser();
-  if (!isUuid(input?.id)) return { ok: false, error: "Note not found." };
+  if (!isUuid(input?.id)) return { ok: false, error: msg("pf.errNoteNotFound") };
   const { value, errors } = validateNote(input.note ?? {});
   if (!value) return { ok: false, fieldErrors: errors };
 
@@ -30,7 +31,7 @@ export async function updateNoteAction(input: { id: string; note: NoteDraft }): 
 
 export async function deleteNoteAction(id: string): Promise<FormResult> {
   await requireUser();
-  if (!isUuid(id)) return { ok: false, error: "Note not found." };
+  if (!isUuid(id)) return { ok: false, error: msg("pf.errNoteNotFound") };
 
   await deleteNote(id);
   revalidatePath("/", "layout");

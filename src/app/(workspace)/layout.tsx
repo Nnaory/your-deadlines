@@ -12,6 +12,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireUser } from "@/lib/auth";
 import { getProfile } from "@/lib/data/profile";
+import { getT } from "@/lib/i18n/server";
 import { getActiveSemester } from "@/lib/data/semesters";
 
 /**
@@ -96,16 +97,16 @@ async function SidebarProfile() {
  */
 async function SemesterGate({ children }: { children: React.ReactNode }) {
   await requireUser();
-  const semester = await getActiveSemester();
+  const [semester, { t }] = await Promise.all([getActiveSemester(), getT()]);
   if (!semester) {
     return (
       <EmptyState
         as="h1"
-        title="Your academic year starts here."
-        description="Create a semester and add your courses to start using the workspace."
+        title={t("sem.firstTitle")}
+        description={t("gate.body")}
         action={
           <Link href="/semesters/new" className={buttonClasses("primary")}>
-            Create semester
+            {t("sem.create")}
           </Link>
         }
       />

@@ -4,14 +4,17 @@ import { useId, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Field, inputClasses } from "@/components/ui/field";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
+import { useT } from "@/lib/i18n/client";
+import type { Msg } from "@/lib/i18n";
 import { UNEXPECTED_ERROR } from "@/lib/validation/form-result";
 import { PROFILE_LIMITS, type ProfileDraft } from "@/lib/validation/profile";
 import { saveProfileAction } from "./actions";
 
 export function ProfileForm({ initial }: { initial: ProfileDraft }) {
+  const { t, tm } = useT();
   const [draft, setDraft] = useState(initial);
-  const [errors, setErrors] = useState<Partial<Record<keyof ProfileDraft, string>>>({});
-  const [formError, setFormError] = useState<string>();
+  const [errors, setErrors] = useState<Partial<Record<keyof ProfileDraft, Msg>>>({});
+  const [formError, setFormError] = useState<Msg>();
   const [pending, startTransition] = useTransition();
   const status = useStatusMessage();
   const bioId = useId();
@@ -25,7 +28,7 @@ export function ProfileForm({ initial }: { initial: ProfileDraft }) {
         const result = await saveProfileAction(draft);
         if (result.ok) {
           setErrors({});
-          status.show("Profile saved.");
+          status.show(t("pf.saved"));
         } else {
           setErrors(result.fieldErrors ?? {});
           setFormError(result.error);
@@ -39,17 +42,17 @@ export function ProfileForm({ initial }: { initial: ProfileDraft }) {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <Field
-        label="Name"
+        label={t("pf.name")}
         value={draft.display_name}
         onChange={(e) => setDraft((d) => ({ ...d, display_name: e.target.value }))}
         maxLength={PROFILE_LIMITS.displayName}
         autoComplete="name"
-        hint="Shown in the sidebar and in the dashboard greeting."
-        error={errors.display_name}
+        hint={t("pf.nameHint")}
+        error={tm(errors.display_name)}
       />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={bioId} className="text-sm font-medium">
-          Bio
+          {t("pf.bio")}
         </label>
         <textarea
           id={bioId}
@@ -64,17 +67,17 @@ export function ProfileForm({ initial }: { initial: ProfileDraft }) {
         <p id={countId} className="text-xs text-ink-muted">
           <span className="font-mono">{draft.bio.length}</span> / {PROFILE_LIMITS.bio}
         </p>
-        {errors.bio && <p className="text-xs text-danger">{errors.bio}</p>}
+        {errors.bio && <p className="text-xs text-danger">{tm(errors.bio)}</p>}
       </div>
 
       {formError && (
         <p role="alert" className="text-sm text-danger">
-          {formError}
+          {tm(formError)}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={buttonClasses("primary")}>
-          {pending ? "Saving…" : "Save profile"}
+          {pending ? t("common.saving") : t("pf.saveProfile")}
         </button>
         <StatusMessage message={status.message} />
       </div>

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { msg } from "@/lib/i18n";
 import { removeAvatar, replaceAvatar, saveProfile } from "@/lib/data/profile";
 import type { FormResult } from "@/lib/validation/form-result";
 import { AVATAR_LIMITS, detectImageType, validateProfile, type ProfileDraft } from "@/lib/validation/profile";
@@ -23,15 +24,15 @@ export async function saveProfileAction(draft: ProfileDraft): Promise<FormResult
 export async function uploadAvatarAction(formData: FormData): Promise<FormResult> {
   const user = await requireUser();
   const file = formData.get("avatar");
-  if (!(file instanceof File)) return { ok: false, error: "Choose a photo." };
-  if (file.size === 0) return { ok: false, error: "Choose a photo." };
+  if (!(file instanceof File)) return { ok: false, error: msg("pf.errChoose") };
+  if (file.size === 0) return { ok: false, error: msg("pf.errChoose") };
   if (file.size > AVATAR_LIMITS.maxBytes) {
-    return { ok: false, error: `The photo is too large. Keep it under ${AVATAR_LIMITS.maxBytes / 1024} KB.` };
+    return { ok: false, error: msg("pf.errTooLarge", { kb: AVATAR_LIMITS.maxBytes / 1024 }) };
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = detectImageType(bytes);
-  if (!type) return { ok: false, error: "Use a JPG, PNG, or WebP image." };
+  if (!type) return { ok: false, error: msg("pf.errType") };
 
   await replaceAvatar(user.id, bytes, type);
   revalidatePath("/", "layout");

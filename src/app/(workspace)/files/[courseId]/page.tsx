@@ -26,7 +26,7 @@ export default function CourseFolderPage({ params }: PageProps<"/files/[courseId
 
 async function CourseFolderContent({ params }: Pick<PageProps<"/files/[courseId]">, "params">) {
   const { courseId } = await params;
-  const { t, tp } = await getT();
+  const { t } = await getT();
   if (!isUuid(courseId)) notFound();
 
   // Without a semester the layout gate shows the empty state; render nothing here.

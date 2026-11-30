@@ -6,6 +6,7 @@ import { Avatar } from "@/components/profile/avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
+import { useT } from "@/lib/i18n/client";
 import { AVATAR_LIMITS } from "@/lib/validation/profile";
 import { removeAvatarAction, uploadAvatarAction } from "./actions";
 
@@ -35,6 +36,7 @@ async function toSquareBlob(file: File): Promise<Blob> {
 }
 
 export function AvatarEditor({ url, label }: AvatarEditorProps) {
+  const { t, tm } = useT();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -47,9 +49,9 @@ export function AvatarEditor({ url, label }: AvatarEditorProps) {
     if (!file) return;
     setError(null);
 
-    if (!file.type.startsWith("image/")) return setError("Choose an image file.");
+    if (!file.type.startsWith("image/")) return setError(t("pf.errNotImage"));
     if (file.size > AVATAR_LIMITS.maxPickBytes) {
-      return setError(`That picture is too large. Choose one under ${AVATAR_LIMITS.maxPickBytes / 1024 / 1024} MB.`);
+      return setError(t("pf.errPickTooLarge", { mb: AVATAR_LIMITS.maxPickBytes / 1024 / 1024 }));
     }
 
     startTransition(async () => {
@@ -58,10 +60,10 @@ export function AvatarEditor({ url, label }: AvatarEditorProps) {
         const form = new FormData();
         form.append("avatar", blob, "avatar");
         const result = await uploadAvatarAction(form);
-        if (result.ok) status.show("Photo saved.");
-        else setError(result.error ?? "Couldn’t save the photo.");
+        if (result.ok) status.show(t("pf.photoSaved"));
+        else setError(result.error ? tm(result.error) : t("pf.saveFailed"));
       } catch {
-        setError("Couldn’t use that picture. Try another one (JPG, PNG, or WebP).");
+        setError(t("pf.errUnusable"));
       }
     });
   }
@@ -74,18 +76,17 @@ export function AvatarEditor({ url, label }: AvatarEditorProps) {
           <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onPick} />
           <button type="button" disabled={pending} onClick={() => input.current?.click()} className={buttonClasses("secondary")}>
             <Camera aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            {pending ? "Saving…" : url ? "Change photo" : "Add photo"}
+            {pending ? t("common.saving") : url ? t("pf.changePhoto") : t("pf.addPhoto")}
           </button>
           {url && (
             <button type="button" disabled={pending} onClick={() => setConfirmRemove(true)} className={buttonClasses("ghost", "hover:text-danger")}>
               <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              Remove
+              {t("pf.remove")}
             </button>
           )}
         </div>
         <p className="mt-2 text-xs text-ink-secondary">
-          JPG, PNG, or WebP. It is scaled to a square in your browser and kept under {AVATAR_LIMITS.maxBytes / 1024} KB. Changing
-          or removing the photo deletes the old file.
+          {t("pf.photoHelp", { kb: AVATAR_LIMITS.maxBytes / 1024 })}
         </p>
         {error && (
           <p role="alert" className="mt-1 text-sm text-danger">
@@ -98,13 +99,13 @@ export function AvatarEditor({ url, label }: AvatarEditorProps) {
       <ConfirmDialog
         open={confirmRemove}
         onClose={() => setConfirmRemove(false)}
-        title="Remove your photo?"
-        description="The file is deleted from storage. You can add a new one any time."
-        confirmLabel="Remove photo"
+        title={t("pf.removeTitle")}
+        description={t("pf.removeBody")}
+        confirmLabel={t("pf.removeConfirm")}
         onConfirm={async () => {
           const result = await removeAvatarAction();
-          if (!result.ok) return result.error ?? "Couldn’t remove the photo.";
-          status.show("Photo removed.");
+          if (!result.ok) return result.error ? tm(result.error) : t("pf.removeFailed");
+          status.show(t("pf.removed"));
         }}
       />
     </div>

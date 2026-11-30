@@ -30,7 +30,7 @@ type FileListProps = {
 };
 
 export function FileList({ semesterNumber, course, courses, meetings, files }: FileListProps) {
-  const { t, tp, tm } = useT();
+  const { t, tm } = useT();
   const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<FileLink | null>(null);
