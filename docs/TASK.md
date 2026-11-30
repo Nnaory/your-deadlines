@@ -60,20 +60,26 @@ Decisions recorded in `docs/DATABASE.md` §16. The database was empty when appli
 - [?] Owner review of the schema decisions in `docs/DATABASE.md` §16 before Phase 2 builds on them
 
 ### Task 5: Application shell
-- [ ] Design tokens in CSS (light + dark) from `docs/DESIGN.md` §14
-- [ ] Fonts via `next/font/google`: Newsreader, DM Sans, IBM Plex Mono
-- [ ] Theme selector (Light / Dark / System), no flash on first load
-- [ ] Desktop shell: sidebar (Dashboard, Schedule, Deadlines, Courses, File Manager, Attendance; Settings at bottom)
-- [ ] Mobile shell: top bar + bottom nav (Home, Schedule, Deadlines, More)
-- [ ] Semester selector in the shell
-- [ ] Empty/loading/error state patterns
-- [ ] Placeholder routes for each section
-- [ ] `[?]` Icon library (design recommends Lucide), form/validation library, UI primitives approach (see `docs/ARCHITECTURE.md` §13)
+Notes in `docs/DESIGN.md` §18.
+- [x] Design tokens in CSS (light + dark), mapped to Tailwind (`bg-surface`, `text-ink`, `border-line`, ...)
+- [x] Contrast tested; four tokens adjusted to meet WCAG AA, `--border-input` added
+- [x] Fonts via `next/font/google`: Newsreader, DM Sans, IBM Plex Mono
+- [x] Theme selector (Light / Dark / System) in Settings, inline head script (no flash), follows OS in System mode, instant switch
+- [x] Desktop shell (≥1024 px): sidebar with semester selector, main nav, Settings and Log out at the bottom, skip link
+- [x] Mobile/tablet shell: top bar (page title + semester) and bottom nav (Home, Schedule, Deadlines, More), `/more` page
+- [x] Semester selector switches `user_settings.active_semester_id` via server action; choice persists
+- [x] Patterns: `PageHeader`, `EmptyState`, `Skeleton`/`PageSkeleton`, `buttonClasses()`, workspace `error.tsx` with retry
+- [x] Placeholder routes: `/schedule`, `/deadlines`, `/courses`, `/files`, `/attendance`, `/settings`, `/more`
+- [x] Login, signup, auth error, and new-semester pages restyled with tokens
+- [x] Fix: `await connection()` in the server Supabase client, so route prefetches no longer log `Date.now()` prerender errors
+- [x] Browser check (Edge, headless): 28 checks for login form, semester restore and switch, nav active state, theme persistence and no flash, keyboard skip link, mobile layout, 44 px targets, no horizontal scroll, logout, no console or hydration errors
+- Decision: Lucide icons, own Tailwind components (no UI library), native forms with server actions (no form library yet)
 
 ### Task 6: Validate foundation
-- [ ] `npm run lint`, `npm run typecheck`, `npm run build` pass
-- [ ] App runs locally against the hosted Supabase project; a user can log in and read a protected route
-- [ ] Owner review and checkpoint
+- [x] `npm run lint`, `npm run typecheck`, `npm run build` pass
+- [x] App runs locally (`next start`) against the hosted Supabase project; a user can log in and read protected routes
+- [x] `npm run db:check` passes; database left empty after tests
+- [ ] Owner review and checkpoint (end of Phase 1)
 
 ---
 
@@ -153,7 +159,7 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 1. Public sign-up on or off (currently on)
 2. Review schema decisions in docs/DATABASE.md §16
 3. Schedule view and calendar/date-picker library
-4. Icon library, UI primitives (forms currently use plain server actions; a validation library can be added if forms grow)
+4. Form validation library: none yet; revisit if Phase 2 forms grow
 5. Testing strategy
 
-Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete.
+Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components.

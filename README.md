@@ -37,9 +37,14 @@ npm run dev
 
 ```text
 src/app/              routes
+src/app/(workspace)/  app shell (sidebar, bottom nav) and workspace pages
 src/app/(auth)/       login, signup, auth server actions
 src/app/auth/         email confirmation callback and error page
+src/components/ui/    shared UI pieces (button styles, page header, empty state, skeleton)
+src/components/shell/ navigation, semester selector
+src/components/theme/ theme selector and sync
 src/lib/auth.ts       requireUser() for server components and actions
+src/lib/theme.ts      theme preference (light / dark / system)
 src/lib/data/         data access (queries scoped by RLS)
 src/lib/supabase/     Supabase clients, proxy session refresh, generated DB types
 src/proxy.ts          refreshes the auth session on each request

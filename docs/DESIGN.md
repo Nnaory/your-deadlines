@@ -730,3 +730,47 @@ Hal-hal berikut dapat diputuskan saat desain layar dan implementasi fitur dilaku
 - Pengujian dan penyesuaian kontras akhir untuk seluruh pasangan warna.
 
 Dokumen ini adalah **design baseline v1**. Perubahan berikutnya sebaiknya memperjelas atau menyempurnakan sistem yang sama, bukan mengganti identitas visual tanpa alasan produk yang kuat.
+
+---
+
+## 18. Implementation Notes (v1)
+
+Dicatat saat Phase 1, Task 5. Tokens ada di `src/app/globals.css`.
+
+### 18.1 Penyesuaian kontras
+
+Pasangan warna diuji terhadap WCAG 2.2 AA (teks 4.5:1, batas komponen 3:1). Nilai berikut disesuaikan dari palette §3; hue dipertahankan, hanya kecerahan yang digeser.
+
+| Token | Mode | Dokumen | Implementasi | Alasan |
+|---|---|---|---|---|
+| `--text-muted` | Light | `#897F73` | `#756C62` | 3.46:1 → 4.5:1 pada background |
+| `--warning` | Light | `#98651F` | `#95631E` | 4.38:1 → 4.5:1 |
+| `--text-muted` | Dark | `#968B7B` | `#9D9384` | 4.10:1 → 4.5:1 pada surface-raised |
+| `--accent` | Dark | `#D27A5C` | `#D37E61` | 4.36:1 → 4.5:1 pada surface-raised |
+
+Token baru:
+
+- `--border-input` (light `#92887C`, dark `#7D7569`): tepi input dan select, minimal 3:1. `--border` tetap dipakai untuk garis pemisah struktural.
+- `--accent-contrast`: teks di atas tombol terracotta.
+- `--focus-ring`, `--overlay`.
+
+### 18.2 Nama kelas Tailwind
+
+| Token | Kelas |
+|---|---|
+| `--background`, `--surface`, `--surface-raised`, `--surface-muted` | `bg-background`, `bg-surface`, `bg-surface-raised`, `bg-surface-muted` |
+| `--text-primary`, `--text-secondary`, `--text-muted` | `text-ink`, `text-ink-secondary`, `text-ink-muted` |
+| `--border`, `--border-strong`, `--border-input` | `border-line`, `border-line-strong`, `border-line-input` |
+| `--accent`, `--accent-soft`, `--accent-secondary`, `--highlight` | `*-accent`, `*-accent-soft`, `*-accent-secondary`, `*-highlight` |
+| Semantic | `*-success`, `*-warning`, `*-danger`, `*-info` |
+| Font | `font-sans` (DM Sans), `font-display` (Newsreader), `font-mono` (IBM Plex Mono) |
+
+### 18.3 Keputusan lain
+
+- Ikon: Lucide (`lucide-react`).
+- Komponen UI dibuat sendiri dengan Tailwind, tanpa library komponen. Dasar yang tersedia: `buttonClasses()`, `PageHeader`, `EmptyState`, `Skeleton` / `PageSkeleton` di `src/components/ui/`.
+- Tema disimpan di `localStorage` (`theme` = light/dark/system). Skrip inline di `<head>` memasang `data-theme` sebelum paint, dan transisi dimatikan sesaat ketika tema diganti.
+- Tablet (640–1023 px) memakai pola mobile (top bar + bottom navigation). Sidebar muncul mulai 1024 px.
+- Menu **More** di mobile adalah halaman `/more`, bukan sheet.
+- Semester selector memakai `<select>` native agar aksesibel tanpa library tambahan.
+

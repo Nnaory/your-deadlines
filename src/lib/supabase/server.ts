@@ -1,8 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
-import type { Database } from "./database.types";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
+import type { Database } from "./database.types";
 
 export async function createClient() {
+  // The auth client checks token expiry with Date.now(). Under Cache Components
+  // that is only allowed at request time, so opt out of prerendering here
+  // (otherwise route prefetches log "unstable value Date.now()" errors).
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(

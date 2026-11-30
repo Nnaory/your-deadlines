@@ -1,0 +1,82 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { BottomNav } from "@/components/shell/bottom-nav";
+import { MobileTitle } from "@/components/shell/mobile-title";
+import { SemesterSwitcher } from "@/components/shell/semester-switcher";
+import { SidebarNav } from "@/components/shell/sidebar-nav";
+import { SignOutButton } from "@/components/shell/sign-out-button";
+import { PageSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { requireUser } from "@/lib/auth";
+import { getActiveSemester } from "@/lib/data/semesters";
+
+/**
+ * Workspace shell. docs/DESIGN.md §5–6.
+ * Desktop (lg+): fixed sidebar. Below lg: top bar + bottom navigation.
+ * Static chrome renders immediately; anything that reads the session sits
+ * behind <Suspense>, as Cache Components requires.
+ */
+export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
+  return (
+    <div className="min-h-screen lg:flex">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-lg bg-surface-raised px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface lg:flex">
+        <div className="px-5 pt-6 pb-5">
+          <Link href="/" className="font-display text-2xl font-semibold tracking-tight">
+            Your Deadlines
+          </Link>
+        </div>
+        <div className="px-4 pb-5">
+          <Suspense fallback={<Skeleton className="h-16" />}>
+            <SemesterSwitcher />
+          </Suspense>
+        </div>
+        <div className="flex-1 overflow-y-auto px-3">
+          <SidebarNav group="main" />
+        </div>
+        <div className="flex flex-col gap-1 border-t border-line px-3 py-4">
+          <SidebarNav group="settings" />
+          <SignOutButton variant="ghost" />
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Mobile / tablet top bar */}
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-2 backdrop-blur-none lg:hidden">
+          <MobileTitle />
+          <div className="w-40">
+            <Suspense fallback={<Skeleton className="h-11" />}>
+              <SemesterSwitcher compact />
+            </Suspense>
+          </div>
+        </header>
+
+        <main
+          id="main"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-10 lg:pb-12"
+        >
+          <Suspense fallback={<PageSkeleton />}>
+            <SemesterGate>{children}</SemesterGate>
+          </Suspense>
+        </main>
+      </div>
+
+      <BottomNav />
+    </div>
+  );
+}
+
+/** Every workspace page needs a signed-in user with at least one semester. */
+async function SemesterGate({ children }: { children: React.ReactNode }) {
+  await requireUser();
+  const semester = await getActiveSemester();
+  if (!semester) redirect("/semesters/new");
+  return children;
+}

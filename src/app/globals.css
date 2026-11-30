@@ -1,26 +1,120 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens from docs/DESIGN.md §3 and §14.
+ * Components use the Tailwind names mapped in @theme below
+ * (bg-surface, text-ink, border-line, bg-accent, ...), never raw hex values.
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #f4f0e8;
+  --surface: #fbf8f2;
+  --surface-raised: #fffdf8;
+  --surface-muted: #eae3d8;
+  --text-primary: #29251f;
+  --text-secondary: #6b6258;
+  --text-muted: #756c62; /* DESIGN.md #897F73, darkened for 4.5:1 */
+  --border: #dcd3c6;
+  --border-strong: #bfb3a3;
+  --border-input: #92887c; /* form field edges, 3:1 non-text contrast */
+  --accent: #a6533a;
+  --accent-contrast: #fffdf8;
+  --accent-soft: #f0ddd4;
+  --accent-secondary: #c99a54;
+  --highlight: #f1e2c8;
+
+  --success: #477653;
+  --warning: #95631e;
+  --danger: #a4433d;
+  --info: #526f83;
+
+  --focus-ring: #a6533a;
+  --overlay: rgb(41 37 31 / 0.4);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #1e1d1a;
+  --surface: #272521;
+  --surface-raised: #302d27;
+  --surface-muted: #343027;
+  --text-primary: #f3eee5;
+  --text-secondary: #c2b8aa;
+  --text-muted: #9d9384; /* DESIGN.md #968B7B, lightened for 4.5:1 */
+  --border: #403a32;
+  --border-strong: #62584a;
+  --border-input: #7d7569;
+  --accent: #d37e61; /* DESIGN.md #D27A5C, lightened for 4.5:1 on raised */
+  --accent-contrast: #1e1d1a;
+  --accent-soft: #493027;
+  --accent-secondary: #e5b77c;
+  --highlight: #4a3d2b;
+
+  --success: #83b18b;
+  --warning: #e2b568;
+  --danger: #e08a80;
+  --info: #91b3c8;
+
+  --focus-ring: #e5b77c;
+  --overlay: rgb(0 0 0 / 0.55);
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-line-input: var(--border-input);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-highlight: var(--highlight);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.55;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Set briefly while the theme changes, so colors switch instantly. */
+  .theme-switching,
+  .theme-switching * {
+    transition: none !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
