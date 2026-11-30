@@ -112,10 +112,10 @@ Verified in Edge (43 browser checks: create flow and validation, course CRUD, se
 - [x] Independent from files and schedule (no automatic links)
 
 ### File Manager
-- [ ] Add / edit / delete external URL (Google Drive)
-- [ ] Organize by course and category (Material, Task, Summary)
-- [ ] Filter by course and category; open external link; show domain
-- [ ] URL validation at the input boundary
+- [x] Add / edit / delete external URL (Google Drive)
+- [x] Organize by course and category (Material, Task, Summary). Meeting link comes with Attendance & Meetings
+- [x] Filter by course and category; open external link; show domain
+- [x] URL validation at the input boundary (http/https only)
 
 ### Attendance & Meetings
 - [ ] Create / manage numbered meetings per course

@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/placeholder-page";
+import { PageHeader } from "@/components/ui/page-header";
+import { listCourses } from "@/lib/data/courses";
+import { listFiles } from "@/lib/data/files";
+import { getActiveSemester } from "@/lib/data/semesters";
+import { FileList } from "./file-list";
 
-export const metadata: Metadata = { title: "File Manager · Your Deadlines" };
+export const metadata: Metadata = { title: "Files · Your Deadlines" };
 
-export default function FileManagerPage() {
+export default async function FilesPage() {
+  // Without a semester the layout gate shows the empty state; render nothing here.
+  const semester = await getActiveSemester();
+  if (!semester) return null;
+  const [courses, files] = await Promise.all([listCourses(semester.id), listFiles(semester.id)]);
+
   return (
-    <PlaceholderPage
-      title="File Manager"
-      description="Google Drive links organized by course and category."
-    />
+    <>
+      <PageHeader eyebrow={`Semester ${semester.number}`} title="Files" />
+      <FileList semesterNumber={semester.number} courses={courses} files={files} />
+    </>
   );
 }
