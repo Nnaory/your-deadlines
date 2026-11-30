@@ -836,3 +836,10 @@ Permintaan setelah pengguna mencoba build Phase 2 dengan data demo. Alasan umum:
 - **File Manager:** kotak folder dengan tab kecil di kiri atas, jumlah link per jenis. Di dalam folder ada filter jenis dengan jumlah.
 - **Attendance:** dua kartu per baris di layar besar, kotak pertemuan mengisi lebar kartu.
 - Kartu kursus dan kotak dashboard memakai satu panel info yang sama (`CourseQuickPanel`).
+
+### 19.10 Profil dan catatan waktu (v1.2)
+
+- Sidebar bawah: kotak profil (foto bulat atau huruf pertama, nama, email) di atas Semesters, Settings, dan Log out. Di mobile, Profile ada di menu More.
+- Halaman Profile: tiga kartu, yaitu Photo (ganti atau hapus, ada keterangan batas ukuran), About you (email, nama, bio dengan penghitung 500 karakter), dan Time notes (daftar catatan terbaru di atas, tambah dan ubah lewat dialog).
+- Dashboard: kartu catatan terbaru di bawah kutipan (empat baris, tautan "All notes" ke bagian catatan di profil). Tanpa catatan, kartu mengajak menulis. Sapaan memakai nama depan.
+- Foto bersifat dekoratif (`alt` kosong), nama dan email tetap ada sebagai teks.

@@ -144,6 +144,23 @@ begin
   -- restore A's active semester for the cascade checks below
   update public.user_settings set active_semester_id = sem_a;
 
+  -- profile, notes, and avatar objects of user A
+  insert into public.profiles (display_name, bio, avatar_path) values ('Ann', 'hello', user_a::text || '/p.webp');
+  insert into public.notes (note_date, body) values ('2026-12-01', 'My note');
+  insert into storage.objects (bucket_id, name) values ('avatars', user_a::text || '/p.webp');
+  checks := checks + 3;
+
+  failed := false;
+  begin update public.profiles set avatar_path = user_b::text || '/p.webp' where user_id = user_a; exception when check_violation then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: avatar path in another folder accepted'; end if; checks := checks + 1;
+
+  failed := false;
+  begin insert into storage.objects (bucket_id, name) values ('avatars', user_b::text || '/x.webp'); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: A wrote into B avatar folder'; end if; checks := checks + 1;
+
+  failed := false;
+  begin insert into public.notes (note_date, body) values ('2026-12-02', '   '); exception when check_violation then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: empty note accepted'; end if; checks := checks + 1;
   ---------------------------------------------------------------- user B
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('sub', user_b, 'role', 'authenticated')::text, true);
@@ -180,6 +197,21 @@ begin
   begin insert into public.user_settings (active_semester_id) values (sem_a); exception when foreign_key_violation or insufficient_privilege then failed := true; end;
   if not failed then raise exception 'RLS_CHECK_FAILED: B set A semester as active'; end if; checks := checks + 1;
 
+  select count(*) into n from public.profiles; if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees profiles'; end if; checks := checks + 1;
+  select count(*) into n from public.notes;    if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees notes'; end if; checks := checks + 1;
+  select count(*) into n from storage.objects where bucket_id = 'avatars'; if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees A avatar'; end if; checks := checks + 1;
+
+  failed := false;
+  begin insert into public.profiles (user_id, display_name) values (user_a, 'Intruder'); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: B wrote A profile'; end if; checks := checks + 1;
+
+  failed := false;
+  begin insert into public.notes (user_id, note_date, body) values (user_a, '2026-12-03', 'Intruder'); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: B wrote A note'; end if; checks := checks + 1;
+
+  failed := false;
+  begin insert into storage.objects (bucket_id, name) values ('avatars', user_a::text || '/evil.webp'); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: B wrote into A avatar folder'; end if; checks := checks + 1;
   ---------------------------------------------------------------- anon
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);

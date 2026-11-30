@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { getLatestNote } from "@/lib/data/notes";
+import { getProfile } from "@/lib/data/profile";
 import { listCourses } from "@/lib/data/courses";
 import { listDeadlines } from "@/lib/data/deadlines";
 import { listFiles } from "@/lib/data/files";
@@ -26,18 +28,22 @@ async function DashboardContent() {
   // Without a semester the layout gate shows the empty state; render nothing here.
   const semester = await getActiveSemester();
   if (!semester) return null;
-  const [courses, meetings, files, events, deadlines] = await Promise.all([
+  const [courses, meetings, files, events, deadlines, profile, note] = await Promise.all([
     listCourses(semester.id),
     listMeetings(semester.id),
     listFiles(semester.id),
     listSchedules(semester.id),
     listDeadlines(semester.id),
+    getProfile(),
+    getLatestNote(),
   ]);
 
   return (
     <>
       <PageHeader eyebrow={`Semester ${semester.number}`} title="Dashboard" />
       <Dashboard
+        name={profile.display_name}
+        note={note}
         events={events}
         deadlines={deadlines}
         courses={buildCourseCards(courses, meetings, files)}

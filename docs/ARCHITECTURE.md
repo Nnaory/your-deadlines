@@ -565,7 +565,7 @@ Conventions learned while building the MVP. They add to section 15.
 
 - **Quotes API** (dashboard): decided. DummyJSON `quotes/random` (free, no key, returns text and author), called on the server with a short timeout, inside its own `<Suspense>` so it never blocks the page. A built-in list is the fallback.
 - **Recently opened files:** decided. Opens are recorded in `files.last_opened_at` (`DATABASE.md` section 17).
-- **Profile photo:** decided. The user uploads an image to a Supabase Storage bucket. Needs: a private or public bucket decision, storage policies per user folder, a size limit and an allowed type list checked on the server (not only in the browser), and deleting the old object whenever the photo is replaced or removed. Planned for the profile feature, not built yet.
+- **Profile photo:** built. Private bucket with per-user folder policies, a 300 KB limit enforced by the bucket and by the server action, the file type read from the first bytes (not from the browser), and deletion of the old object whenever the photo is replaced or removed. The page uses a plain `<img>` with a signed address, because the address changes on every load and the Next.js image optimizer would only copy it.
 
 ### Routes and modules added in Phase 2.5
 
@@ -575,3 +575,11 @@ Conventions learned while building the MVP. They add to section 15.
 - `src/lib/deadlines/suggestions.ts`: work suggestion scoring (pure function).
 - `src/lib/courses/cards.ts` and `src/components/course/course-quick-panel.tsx`: course numbers and the shared info panel.
 - Opening a link calls `markFileOpenedAction` (no revalidation, fire and forget). Migration history: `supabase/migrations/` has three files; `npm run db:push --yes` is needed outside a terminal.
+
+### Profile, photo, and notes modules
+
+- `src/lib/data/profile.ts`: `getProfile()` (with the signed photo address), `saveProfile`, `replaceAvatar` (upload, save path, delete old, undo on failure), `removeAvatar`.
+- `src/lib/validation/profile.ts`: limits, `detectImageType()`, profile validation. `src/lib/validation/notes.ts` and `src/lib/data/notes.ts` for notes.
+- `src/app/(workspace)/profile/`: page, `avatar-editor.tsx` (scales the picture in the browser), `profile-form.tsx`, `notes-list.tsx`, and the server actions.
+- `src/components/shell/profile-chip.tsx` and `src/components/profile/avatar.tsx`: sidebar chip and round photo with a letter fallback.
+- Server actions receive the photo as `FormData`. The default body limit (1 MB) is enough because the browser sends at most 300 KB.

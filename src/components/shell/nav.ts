@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Settings,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -33,6 +34,12 @@ export const SEMESTERS_NAV: NavItem = {
   icon: Layers,
 };
 
+export const PROFILE_NAV: NavItem = {
+  href: "/profile",
+  label: "Profile",
+  icon: UserRound,
+};
+
 export const SETTINGS_NAV: NavItem = {
   href: "/settings",
   label: "Settings",
@@ -44,6 +51,7 @@ export const MORE_NAV: NavItem[] = [
   MAIN_NAV[3],
   MAIN_NAV[4],
   MAIN_NAV[5],
+  PROFILE_NAV,
   SEMESTERS_NAV,
   SETTINGS_NAV,
 ];
@@ -65,6 +73,6 @@ export function isActive(pathname: string, href: string) {
 
 export function titleFor(pathname: string) {
   if (pathname === "/") return "Dashboard";
-  const all = [...MAIN_NAV, SEMESTERS_NAV, SETTINGS_NAV, MORE_ITEM];
+  const all = [...MAIN_NAV, PROFILE_NAV, SEMESTERS_NAV, SETTINGS_NAV, MORE_ITEM];
   return all.find((item) => item.href !== "/" && isActive(pathname, item.href))?.label ?? "";
 }

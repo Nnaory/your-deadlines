@@ -6,6 +6,7 @@ import { ArrowUpRight, Clock, MapPin, Repeat } from "lucide-react";
 import { CourseQuickPanel } from "@/components/course/course-quick-panel";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import type { Note } from "@/lib/data/notes";
 import type { Deadline } from "@/lib/data/deadlines";
 import type { FileLink } from "@/lib/data/files";
 import type { CourseCard } from "@/lib/courses/cards";
@@ -21,6 +22,10 @@ const MAX_DEADLINES = 5;
 const MAX_FILES = 5;
 
 type DashboardProps = {
+  /** Name from the profile, used in the greeting. */
+  name: string | null;
+  /** The newest time note, if any. */
+  note: Note | null;
   events: ScheduleEvent[];
   deadlines: Deadline[];
   courses: CourseCard[];
@@ -49,7 +54,7 @@ function ago(iso: string, nowMs: number) {
   return days === 1 ? "yesterday" : `${days} days ago`;
 }
 
-export function Dashboard({ events, deadlines, courses, files, quote }: DashboardProps) {
+export function Dashboard({ name, note, events, deadlines, courses, files, quote }: DashboardProps) {
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [openCourse, setOpenCourse] = useState<CourseCard | null>(null);
 
@@ -86,7 +91,9 @@ export function Dashboard({ events, deadlines, courses, files, quote }: Dashboar
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <p className="font-display text-2xl text-ink-secondary sm:text-3xl">{greeting(Number(time.slice(0, 2)))}.</p>
+        <p className="font-display text-2xl text-ink-secondary sm:text-3xl">{greeting(Number(time.slice(0, 2)))}
+          {name ? `, ${name.split(" ")[0]}` : ""}.
+        </p>
         <p className="text-sm text-ink-secondary">{formatLongDate(today)}</p>
       </div>
 
@@ -171,7 +178,22 @@ export function Dashboard({ events, deadlines, courses, files, quote }: Dashboar
         </section>
 
         {/* Quote, streams in on its own */}
-        <div className="lg:col-span-5">{quote}</div>
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          {quote}
+          <section aria-labelledby="note-heading" className={`${card} p-4 sm:p-5`}>
+            <div className="mb-1 flex items-center justify-between gap-3">
+              <h2 id="note-heading" className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
+                {note ? `Your latest note · ${relativeDayLabel(note.note_date, today)}` : "Time notes"}
+              </h2>
+              <Link href="/profile#notes" className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline">
+                {note ? "All notes" : "Add a note"}
+              </Link>
+            </div>
+            <p className={`line-clamp-4 text-sm leading-relaxed whitespace-pre-wrap ${note ? "" : "text-ink-secondary"}`}>
+              {note ? note.body : "Leave a short note about today. The newest one stays here."}
+            </p>
+          </section>
+        </div>
 
         {/* Deadlines */}
         <section aria-labelledby="deadlines-heading" className="lg:col-span-7">

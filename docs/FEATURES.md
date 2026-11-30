@@ -704,13 +704,13 @@ The dashboard should not look empty. It keeps Today's Schedule and Upcoming Dead
 
 - Course cards are shorter and sit two per row. The meeting grid grows downward to fit.
 
-## 16.7 Future: profile and time notes (not scheduled)
+## 16.7 Profile and time notes (built)
 
-Planned by the owner. Design and decisions come before any code.
+Requested by the owner and built after the Phase 2.5 screens.
 
 - **Edit profile.**
   - Profile photo is an uploaded image. The size is limited (small file, a few users) and the file is stored in Supabase Storage, treated as the app's own server. When the user replaces or removes the photo, the old file is deleted from Storage so it does not fill up. (Changed from "link only" by the owner.)
   - Editable fields: name, bio, and similar. There is no username. The email identifies the user.
 - **Time notes.** The user can write a note or story on a chosen date (for example today). The newest note appears on the dashboard. All notes are listed in the profile.
 
-Open points: the exact size limit and accepted image types, and where profile data is stored (`DATABASE.md` section 17).
+Details as built: the browser scales the picture to a 384 px square, at most 300 KB, JPG, PNG, or WebP (checked on the server by file content). The photo is private and shown through a short-lived signed address. Notes belong to the user, not to a semester, so they stay when the active semester changes. The profile is at `/profile`; the notes are in its "Time notes" section.

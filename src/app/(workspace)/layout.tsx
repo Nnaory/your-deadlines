@@ -3,12 +3,14 @@ import Link from "next/link";
 import { BottomNav } from "@/components/shell/bottom-nav";
 import { MobileTitle } from "@/components/shell/mobile-title";
 import { SemesterSwitcher } from "@/components/shell/semester-switcher";
+import { ProfileChip } from "@/components/shell/profile-chip";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
 import { SignOutButton } from "@/components/shell/sign-out-button";
 import { PageSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireUser } from "@/lib/auth";
+import { getProfile } from "@/lib/data/profile";
 import { getActiveSemester } from "@/lib/data/semesters";
 
 /**
@@ -46,6 +48,9 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
         </div>
         <div className="flex flex-col gap-1 border-t border-line px-3 py-4">
           <Suspense fallback={<Skeleton className="h-11" />}>
+            <SidebarProfile />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-11" />}>
             <SidebarNav group="settings" />
           </Suspense>
           <SignOutButton variant="ghost" />
@@ -80,6 +85,11 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
       </Suspense>
     </div>
   );
+}
+
+async function SidebarProfile() {
+  const [user, profile] = await Promise.all([requireUser(), getProfile()]);
+  return <ProfileChip url={profile.avatar_url} name={profile.display_name} email={user.email} />;
 }
 
 /**

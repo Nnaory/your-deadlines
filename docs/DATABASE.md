@@ -630,12 +630,15 @@ Each item needs a migration and owner approval first (section 15). Every new tab
 - `files.last_opened_at` (nullable `timestamptz`): set when the user opens a link from the app. "Recently added" uses `files.created_at`.
 - `schedules.course_id` (nullable): optional course of an event. Composite foreign key `(course_id, semester_id)` to `courses (id, semester_id)` (new unique constraint `courses_id_semester_key`), so the course must be in the same semester. `on delete set null (course_id)`: deleting a course keeps its events. `db:check` covers these rules (38 checks).
 
+- `profiles` (migration `20261130140020_add_profiles_and_avatar_storage.sql`): `user_id` (primary key), `display_name` (1 to 60 characters), `bio` (up to 500), `avatar_path`. One row per user, created when the profile is first saved. `avatar_path` must start with the user's own id. RLS: a user manages only their own row.
+- Storage bucket `avatars` (same migration): private, 300 KB per file, `image/jpeg`, `image/png`, `image/webp`. Objects are named `<user id>/<random name>`. Storage policies let a user read, upload, replace, and delete only inside their own folder.
+- `notes` (migration `20261130140357_add_notes.sql`): `id`, `user_id`, `note_date`, `body` (1 to 5000 characters), timestamps. Several notes per date, no semester link. RLS: own rows only.
+- `db:check` now has 50 checks, including the isolation of profiles, notes, and avatar folders between two users.
+
 ### Not built yet
 
 | Feature | Data needed | Note |
 |---|---|---|
-| Edit profile | one row per user, for example `profiles` (`user_id` primary key, `display_name`, `bio`, `avatar_path`) | `avatar_path` points to an object in a Supabase Storage bucket (one folder per user, storage policies so a user only touches their own folder). Size and type are limited. The old object is deleted when the photo is replaced or removed. The email stays in Supabase Auth. No username column. |
-| Time notes | `notes` (`id`, `user_id`, `note_date`, `body`, timestamps) | Several notes per user and date are allowed. The newest one shows on the dashboard. Not tied to a semester unless the owner decides so. |
 
 ## 18. Demo Data
 

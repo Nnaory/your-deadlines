@@ -174,14 +174,18 @@ Requested by the owner after trying the Phase 2 build with demo data. Details an
 ### 6. Attendance
 - [x] Course cards sit two per row on large screens; the meeting grid fills the card width and grows downward
 
-### Future (owner plans, design first)
-- [ ] Edit profile: profile photo uploaded by the user, size-limited, stored in Supabase Storage (decided, see below), name, bio, and similar. No username: the email identifies the user. The old photo is deleted from Storage when the user replaces or removes it
-- [ ] Time notes: the user writes a note on a chosen date (for example today). The newest note shows on the dashboard, the rest live in the profile
+### Profile and time notes (built, waiting for owner review)
+- [x] Edit profile (`/profile`): photo, name, bio. No username, the email identifies the user. Sidebar shows a profile chip (photo, name, email); the dashboard greets by first name. On mobile the profile is in the More menu
+- [x] Photo upload: the browser scales the picture to a 384 px square (WebP, JPG fallback) and the server accepts at most 300 KB. The server checks the real file type from the first bytes (JPG, PNG, WebP only), so SVG, HTML, and GIF are refused. Stored in the private `avatars` bucket under `<user id>/<random name>`, shown through a signed address that expires after an hour
+- [x] The old photo object is deleted whenever the photo is replaced or removed (upload new, save path, delete old; a failed save removes the new object again). Checked against the real storage: replace leaves one object, remove leaves none
+- [x] Time notes (section "Time notes" on the profile page): add, edit, delete a note for a chosen date, several per date allowed. The newest note (latest date, then latest written) shows on the dashboard under the quote
+- Checks: 50 `db:check` checks (profile, notes, and avatar folder isolation between users), 11 script checks for image type and profile validation, an end-to-end browser run (upload, replace, refuse non-image, save name and bio, notes, remove) and axe on the profile page and dialogs: no violations
+- Note: deleting a user account does not delete the files in Storage. A future "delete account" feature must remove the photo first
 
 ### Decisions for Phase 2.5 (owner answers)
 1. Deadlines layout: list on the left (2/3), work suggestion on the right (1/3). The earlier "right" was a typing slip
 2. "Recently opened files": approved. Adds a nullable `files.last_opened_at` column (migration)
-3. Profile photo: not a link. The user uploads an image, size-limited, and it is stored in Supabase Storage (treated as our own server). When the user replaces or removes the photo, the old file is deleted from Storage so storage does not fill up. Replaces the earlier "link only" idea. Pinterest-style page links are no longer needed
+3. Profile photo: not a link. The user uploads an image, size-limited, and it is stored in Supabase Storage (treated as our own server). When the user replaces or removes the photo, the old file is deleted from Storage so storage does not fill up. Replaces the earlier "link only" idea. Pinterest-style page links are no longer needed. Built: private bucket, 300 KB limit, signed addresses
 4. Quotes: free API chosen by the agent, shown with the author's name when available. Chosen: DummyJSON `https://dummyjson.com/quotes/random` (no key, English, includes author). A built-in fallback list is used when it is unreachable
 5. Work suggestion scoring: weights in FEATURES.md 16.3 are a proposal, adjust after the owner tries it
 6. Order of work: chosen by the agent, in line with the plan (Schedule, Attendance, Deadlines, Courses, File Manager, Dashboard)

@@ -1,4 +1,5 @@
-MISSING: ## Later (owner plans) # Development Roadmap
+MISSING: - Edit profile (profile photo as a link only, name, bio)
+- Time notes  MISSING: ## Later (owner plans) # Development Roadmap
 
 ## 1. Roadmap Overview
 
