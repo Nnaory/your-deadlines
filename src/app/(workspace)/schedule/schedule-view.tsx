@@ -4,10 +4,12 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Select } from "@/components/ui/select";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { useServerUpdate } from "@/components/ui/use-server-update";
+import type { Course } from "@/lib/data/courses";
 import {
   WEEKDAY_LABELS,
   addDays,
@@ -47,6 +49,7 @@ const CATEGORY_DOT: Record<ScheduleEvent["category"], string> = {
 
 function draftFromEvent(event: ScheduleEvent): ScheduleDraft {
   return {
+    course_id: event.course_id ?? "",
     title: event.title,
     category: event.category,
     date: event.date,
@@ -59,8 +62,9 @@ function draftFromEvent(event: ScheduleEvent): ScheduleDraft {
   };
 }
 
-function emptyDraft(date: string): ScheduleDraft {
+function emptyDraft(date: string, courseId: string): ScheduleDraft {
   return {
+    course_id: courseId,
     title: "",
     category: "class",
     date,
@@ -73,18 +77,27 @@ function emptyDraft(date: string): ScheduleDraft {
   };
 }
 
-type ScheduleViewProps = { semesterId: string; semesterNumber: number; events: ScheduleEvent[] };
+type ScheduleViewProps = {
+  semesterId: string;
+  semesterNumber: number;
+  events: ScheduleEvent[];
+  courses: Course[];
+  initialCourse: string;
+};
 
-export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleViewProps) {
+export function ScheduleView({ semesterId, semesterNumber, events: allEvents, courses, initialCourse }: ScheduleViewProps) {
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [mode, setMode] = useState<Mode>("month");
   const [anchorState, setAnchor] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [side, setSide] = useState<Side>("upcoming");
+  const [courseFilter, setCourseFilter] = useState(initialCourse);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<ScheduleEvent | null>(null);
   const status = useStatusMessage();
-  const serverUpdate = useServerUpdate(events);
+  const serverUpdate = useServerUpdate(allEvents);
+  const events = courseFilter ? allEvents.filter((event) => event.course_id === courseFilter) : allEvents;
+  const courseById = new Map(courses.map((course) => [course.id, course]));
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const tabRefs = useRef<Record<Side, HTMLButtonElement | null>>({ past: null, upcoming: null });
 
@@ -199,9 +212,23 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
             {addButton}
           </div>
 
-          <h2 aria-live="polite" className="mb-3 font-display text-2xl font-semibold">
-            {periodLabel}
-          </h2>
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+            <h2 aria-live="polite" className="font-display text-2xl font-semibold">
+              {periodLabel}
+            </h2>
+            {courses.length > 0 && (
+              <div className="w-56 max-w-full">
+                <Select label="Course" value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
+                  <option value="">All courses</option>
+                  {courses.map((course) => (
+                    <option key={course.id} value={course.id}>
+                      {course.code} · {course.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+          </div>
 
           <div className="overflow-hidden rounded-xl border border-line bg-surface">
             <div className="grid grid-cols-7 border-b border-line bg-surface-muted text-center text-xs font-semibold text-ink-secondary">
@@ -341,7 +368,7 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
             tabIndex={0}
             className="min-h-0 flex-1 overflow-y-auto p-4"
           >
-            {events.length === 0 ? (
+            {allEvents.length === 0 ? (
               <EmptyState
                 as="h3"
                 title="No events yet."
@@ -373,6 +400,7 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
                           key={`${o.event.id}-${o.date}`}
                           occurrence={o}
                           finished={ended(o)}
+                          courseCode={o.event.course_id ? courseById.get(o.event.course_id)?.code : undefined}
                           onEdit={() => setEditing({ mode: "edit", event: o.event })}
                           onDelete={() => setDeleting(o.event)}
                         />
@@ -394,7 +422,8 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
       >
         {editing?.mode === "add" && (
           <ScheduleForm
-            initial={emptyDraft(editing.date)}
+            courses={courses}
+            initial={emptyDraft(editing.date, courseFilter)}
             submitLabel="Add event"
             pendingLabel="Adding…"
             onSubmit={(event) => mutate(() => createScheduleAction({ semesterId, event }))}
@@ -407,6 +436,7 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
         )}
         {editing?.mode === "edit" && (
           <ScheduleForm
+            courses={courses}
             initial={draftFromEvent(editing.event)}
             notice={editing.event.repeat === "weekly" ? "Changes apply to every week of this event." : undefined}
             submitLabel="Save changes"
@@ -446,11 +476,13 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
 function EventRow({
   occurrence,
   finished,
+  courseCode,
   onEdit,
   onDelete,
 }: {
   occurrence: Occurrence;
   finished: boolean;
+  courseCode?: string;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -471,6 +503,7 @@ function EventRow({
             <span aria-hidden="true" className={`size-2 rounded-full ${CATEGORY_DOT[event.category]}`} />
             {CATEGORY_LABELS[event.category]}
           </span>
+          {courseCode && <span className="font-mono">{courseCode}</span>}
           {event.location && (
             <span className="inline-flex min-w-0 items-center gap-1">
               <MapPin aria-hidden="true" className="size-3.5 shrink-0" />

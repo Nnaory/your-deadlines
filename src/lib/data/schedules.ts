@@ -4,7 +4,7 @@ import type { ScheduleEvent } from "@/lib/schedule/occurrences";
 import type { ScheduleInput } from "@/lib/validation/schedule";
 import { toMutationResult, type MutationResult } from "./errors";
 
-const COLUMNS = "id, title, category, location, notes, date, start_time, end_time, repeat, repeat_until";
+const COLUMNS = "id, course_id, title, category, location, notes, date, start_time, end_time, repeat, repeat_until";
 
 /** All events of one semester. RLS scopes to the signed-in user. */
 export async function listSchedules(semesterId: string): Promise<ScheduleEvent[]> {

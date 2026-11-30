@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
-import { createFile, deleteFile, updateFile } from "@/lib/data/files";
+import { createFile, deleteFile, markFileOpened, updateFile } from "@/lib/data/files";
 import { isUuid } from "@/lib/validation/academic";
 import { validateFile, type FileDraft } from "@/lib/validation/file";
 import type { FormResult } from "@/lib/validation/form-result";
@@ -33,6 +33,13 @@ export async function updateFileAction(input: { id: string; file: FileDraft }): 
 
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/** Called when a link is opened. No revalidation: the list does not show this value. */
+export async function markFileOpenedAction(id: string): Promise<void> {
+  await requireUser();
+  if (!isUuid(id)) return;
+  await markFileOpened(id);
 }
 
 export async function deleteFileAction(id: string): Promise<FormResult> {

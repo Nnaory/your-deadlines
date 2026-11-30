@@ -131,6 +131,7 @@ export type Database = {
           course_id: string;
           created_at: string;
           id: string;
+          last_opened_at: string | null;
           meeting_id: string | null;
           title: string;
           updated_at: string;
@@ -142,6 +143,7 @@ export type Database = {
           course_id: string;
           created_at?: string;
           id?: string;
+          last_opened_at?: string | null;
           meeting_id?: string | null;
           title: string;
           updated_at?: string;
@@ -152,6 +154,7 @@ export type Database = {
           course_id?: string;
           created_at?: string;
           id?: string;
+          last_opened_at?: string | null;
           meeting_id?: string | null;
           title?: string;
           updated_at?: string;
@@ -213,6 +216,7 @@ export type Database = {
       schedules: {
         Row: {
           category: string;
+          course_id: string | null;
           created_at: string;
           date: string;
           end_time: string;
@@ -229,6 +233,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           category?: string;
+          course_id?: string | null;
           created_at?: string;
           date: string;
           end_time: string;
@@ -244,6 +249,7 @@ export type Database = {
         };
         Update: {
           category?: string;
+          course_id?: string | null;
           created_at?: string;
           date?: string;
           end_time?: string;
@@ -258,6 +264,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "schedules_course_fkey";
+            columns: ["course_id", "semester_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id", "semester_id"];
+          },
           {
             foreignKeyName: "schedules_semester_id_fkey";
             columns: ["semester_id"];

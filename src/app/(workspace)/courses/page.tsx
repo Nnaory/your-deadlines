@@ -3,6 +3,10 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/ui/page-header";
 import { listCourses } from "@/lib/data/courses";
+import { listFiles } from "@/lib/data/files";
+import { listMeetings } from "@/lib/data/meetings";
+import { listSchedules } from "@/lib/data/schedules";
+import { buildCourseCards } from "@/lib/courses/cards";
 import { getActiveSemester } from "@/lib/data/semesters";
 import { CourseList } from "./course-list";
 
@@ -22,12 +26,17 @@ async function CoursesContent() {
   // empty state; render nothing here.
   const semester = await getActiveSemester();
   if (!semester) return null;
-  const courses = await listCourses(semester.id);
+  const [courses, meetings, files, events] = await Promise.all([
+    listCourses(semester.id),
+    listMeetings(semester.id),
+    listFiles(semester.id),
+    listSchedules(semester.id),
+  ]);
 
   return (
     <>
       <PageHeader eyebrow={`Semester ${semester.number}`} title="Courses" />
-      <CourseList semesterId={semester.id} semesterNumber={semester.number} courses={courses} />
+      <CourseList semesterId={semester.id} semesterNumber={semester.number} courses={buildCourseCards(courses, meetings, files)} events={events} />
     </>
   );
 }

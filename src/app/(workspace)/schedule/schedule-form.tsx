@@ -4,11 +4,13 @@ import { useId, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Field, inputClasses } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
+import type { Course } from "@/lib/data/courses";
 import { UNEXPECTED_ERROR, type FormResult } from "@/lib/validation/form-result";
 import { CATEGORIES, CATEGORY_LABELS, SCHEDULE_LIMITS, type ScheduleDraft } from "@/lib/validation/schedule";
 
 type ScheduleFormProps = {
   initial: ScheduleDraft;
+  courses: Course[];
   /** Shown when editing a repeating event, because the change applies to every week. */
   notice?: string;
   submitLabel: string;
@@ -20,7 +22,7 @@ type ScheduleFormProps = {
 
 type Errors = Partial<Record<keyof ScheduleDraft, string>>;
 
-export function ScheduleForm({ initial, notice, submitLabel, pendingLabel, onSubmit, onDone, onCancel }: ScheduleFormProps) {
+export function ScheduleForm({ initial, courses, notice, submitLabel, pendingLabel, onSubmit, onDone, onCancel }: ScheduleFormProps) {
   const [event, setEvent] = useState<ScheduleDraft>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string>();
@@ -61,6 +63,15 @@ export function ScheduleForm({ initial, notice, submitLabel, pendingLabel, onSub
         required
         error={errors.title}
       />
+
+      <Select label="Course (optional)" value={event.course_id} onChange={set("course_id")} error={errors.course_id}>
+        <option value="">No course</option>
+        {courses.map((course) => (
+          <option key={course.id} value={course.id}>
+            {course.code} · {course.name}
+          </option>
+        ))}
+      </Select>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Select label="Category" value={event.category} onChange={set("category")} error={errors.category}>

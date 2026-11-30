@@ -76,29 +76,32 @@ begin
   -- Schedule -------------------------------------------------------------------
   delete from public.schedules where semester_id = v_sem;
 
-  insert into public.schedules (semester_id, title, category, location, notes, date, start_time, end_time, repeat, repeat_until)
-  select v_sem, s.title, s.category, s.location, s.notes,
+  insert into public.schedules (semester_id, course_id, title, category, location, notes, date, start_time, end_time, repeat, repeat_until)
+  select v_sem, (select c.id from public.courses c where c.semester_id = v_sem and c.code = s.code), s.title, s.category, s.location, s.notes,
          v_start + s.wd, s.st::time, s.en::time, 'weekly', v_start + s.wd + 7 * 15
     from (values
-      ('Pancasila',                    'class', 'Gedung A, A101',   null,                             0, '07:30', '09:10'),
-      ('Matematika',                   'class', 'Gedung B, B203',   null,                             0, '10:00', '11:40'),
-      ('Struktur Diskrit',             'class', 'Gedung B, B101',   'Bawa kalkulator dan catatan.',   1, '08:00', '10:30'),
-      ('Bahasa Inggris',               'class', 'Language Lab',      null,                             1, '13:00', '14:40'),
-      ('Dasar Pemrograman',            'class', 'Lab Komputer 3',    null,                             2, '08:00', '10:30'),
-      ('Aljabar Linear',               'class', 'Gedung A, A205',   null,                             2, '13:00', '15:30'),
-      ('Dasar Sistem',                 'class', 'Gedung B, B104',   null,                             3, '09:00', '11:30'),
-      ('Bahasa Indonesia',             'class', 'Gedung A, A102',   null,                             3, '13:00', '14:40'),
-      ('Praktikum Dasar Pemrograman',  'class', 'Lab Komputer 1',    'Laporan dikumpulkan sebelum praktikum berikutnya.', 4, '08:00', '10:00'),
-      ('Kelompok Belajar Aljabar',     'study', 'Perpustakaan lantai 2', 'Latihan soal matriks bersama.', 4, '13:00', '14:30')
-    ) as s(title, category, location, notes, wd, st, en);
+      ('Pancasila',                    'class', 'Gedung A, A101',   null,                             0, '07:30', '09:10', 'PAN'),
+      ('Matematika',                   'class', 'Gedung B, B203',   null,                             0, '10:00', '11:40', 'MTK'),
+      ('Struktur Diskrit',             'class', 'Gedung B, B101',   'Bawa kalkulator dan catatan.',   1, '08:00', '10:30', 'DISKRIT'),
+      ('Bahasa Inggris',               'class', 'Language Lab',      null,                             1, '13:00', '14:40', 'BING'),
+      ('Dasar Pemrograman',            'class', 'Lab Komputer 3',    null,                             2, '08:00', '10:30', 'DASPRO'),
+      ('Aljabar Linear',               'class', 'Gedung A, A205',   null,                             2, '13:00', '15:30', 'ALIN'),
+      ('Dasar Sistem',                 'class', 'Gedung B, B104',   null,                             3, '09:00', '11:30', 'DASIS'),
+      ('Bahasa Indonesia',             'class', 'Gedung A, A102',   null,                             3, '13:00', '14:40', 'BIN'),
+      ('Praktikum Dasar Pemrograman',  'class', 'Lab Komputer 1',    'Laporan dikumpulkan sebelum praktikum berikutnya.', 4, '08:00', '10:00', 'DASPRO'),
+      ('Kelompok Belajar Aljabar',     'study', 'Perpustakaan lantai 2', 'Latihan soal matriks bersama.', 4, '13:00', '14:30', 'ALIN')
+    ) as s(title, category, location, notes, wd, st, en, code);
 
-  insert into public.schedules (semester_id, title, category, location, notes, date, start_time, end_time)
-  values
-    (v_sem, 'Belajar Diskrit',       'study', 'Perpustakaan',        'Ulang materi logika dan himpunan.', v_week5,     '15:30', '17:00'),
-    (v_sem, 'Rapat Himpunan',        'other', 'Sekretariat Himpunan', null,                               v_week5 + 3, '16:00', '17:30'),
-    (v_sem, 'Kerja Tubes Daspro',    'study', 'Coworking Kampus',    'Gabung kelompok, bagi tugas modul.', v_week5 + 5, '10:00', '13:00'),
-    (v_sem, 'Seminar Karier IT',     'other', 'Aula Utama',          null,                               v_week5 + 9, '13:00', '15:00'),
-    (v_sem, 'Kerja Kelompok Pancasila', 'study', 'Kantin Teknik',    null,                               v_week5 - 9, '14:00', '16:00');
+  insert into public.schedules (semester_id, course_id, title, category, location, notes, date, start_time, end_time)
+  select v_sem, (select c.id from public.courses c where c.semester_id = v_sem and c.code = e.code),
+         e.title, e.category, e.location, e.notes, e.day, e.st::time, e.en::time
+    from (values
+      ('DISKRIT', 'Belajar Diskrit',          'study', 'Perpustakaan',         'Ulang materi logika dan himpunan.',  v_week5,     '15:30', '17:00'),
+      (null,      'Rapat Himpunan',           'other', 'Sekretariat Himpunan', null,                                v_week5 + 3, '16:00', '17:30'),
+      ('DASPRO',  'Kerja Tubes Daspro',       'study', 'Coworking Kampus',     'Gabung kelompok, bagi tugas modul.', v_week5 + 5, '10:00', '13:00'),
+      (null,      'Seminar Karier IT',        'other', 'Aula Utama',           null,                                v_week5 + 9, '13:00', '15:00'),
+      ('PAN',     'Kerja Kelompok Pancasila', 'study', 'Kantin Teknik',        null,                                v_week5 - 9, '14:00', '16:00')
+    ) as e(code, title, category, location, notes, day, st, en);
 
   -- Deadlines ------------------------------------------------------------------
   delete from public.deadlines where semester_id = v_sem;

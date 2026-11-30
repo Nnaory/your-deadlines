@@ -4,6 +4,7 @@ export type ScheduleEvent = {
   id: string;
   title: string;
   category: "class" | "study" | "other";
+  course_id: string | null;
   location: string | null;
   notes: string | null;
   date: string;

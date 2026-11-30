@@ -13,6 +13,7 @@ export const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number], string> = {
 };
 
 export type ScheduleInput = {
+  course_id: string | null;
   title: string;
   category: (typeof CATEGORIES)[number];
   date: string;
@@ -24,7 +25,9 @@ export type ScheduleInput = {
   repeat_until: string | null;
 };
 
+/** `course_id` is "" when the event is not tied to a course. */
 export type ScheduleDraft = {
+  course_id: string;
   title: string;
   category: string;
   date: string;
@@ -38,12 +41,14 @@ export type ScheduleDraft = {
 
 export type ScheduleErrors = Partial<Record<keyof ScheduleDraft, string>>;
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function validateSchedule(draft: Partial<ScheduleDraft>): { value?: ScheduleInput; errors: ScheduleErrors } {
   const errors: ScheduleErrors = {};
   const text = (value: unknown) => String(value ?? "").trim();
 
+  const courseId = text(draft.course_id);
   const title = text(draft.title);
   const category = text(draft.category);
   const date = text(draft.date);
@@ -54,6 +59,7 @@ export function validateSchedule(draft: Partial<ScheduleDraft>): { value?: Sched
   const repeat = text(draft.repeat) || "none";
   const repeatUntil = text(draft.repeat_until);
 
+  if (courseId && !UUID_PATTERN.test(courseId)) errors.course_id = "Choose a course from the list.";
   if (!title) errors.title = "Enter the event name.";
   else if (title.length > SCHEDULE_LIMITS.title) errors.title = `Keep it under ${SCHEDULE_LIMITS.title} characters.`;
 
@@ -80,6 +86,7 @@ export function validateSchedule(draft: Partial<ScheduleDraft>): { value?: Sched
   return {
     errors,
     value: {
+      course_id: courseId || null,
       title,
       category: category as ScheduleInput["category"],
       date,

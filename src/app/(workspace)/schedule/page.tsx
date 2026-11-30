@@ -3,29 +3,39 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/ui/page-header";
 import { getActiveSemester } from "@/lib/data/semesters";
+import { listCourses } from "@/lib/data/courses";
 import { listSchedules } from "@/lib/data/schedules";
 import { ScheduleView } from "./schedule-view";
 
 export const metadata: Metadata = { title: "Schedule · Your Deadlines" };
 
-export default function SchedulePage() {
+export default function SchedulePage({ searchParams }: PageProps<"/schedule">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <ScheduleContent />
+      <ScheduleContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ScheduleContent() {
+async function ScheduleContent({ searchParams }: Pick<PageProps<"/schedule">, "searchParams">) {
+  const { course } = await searchParams;
   // Without a semester the layout gate shows the empty state; render nothing here.
   const semester = await getActiveSemester();
   if (!semester) return null;
-  const events = await listSchedules(semester.id);
+  const [events, courses] = await Promise.all([listSchedules(semester.id), listCourses(semester.id)]);
+  // A course id in the address filters the calendar. Unknown ids are ignored.
+  const initialCourse = typeof course === "string" && courses.some((c) => c.id === course) ? course : "";
 
   return (
     <>
       <PageHeader eyebrow={`Semester ${semester.number}`} title="Schedule" />
-      <ScheduleView semesterId={semester.id} semesterNumber={semester.number} events={events} />
+      <ScheduleView
+        semesterId={semester.id}
+        semesterNumber={semester.number}
+        events={events}
+        courses={courses}
+        initialCourse={initialCourse}
+      />
     </>
   );
 }

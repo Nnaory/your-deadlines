@@ -69,6 +69,39 @@ begin
   begin insert into public.attendance (meeting_id, status) values (meeting_a2, 'sick'); exception when check_violation then failed := true; end;
   if not failed then raise exception 'RLS_CHECK_FAILED: attendance status "sick" accepted'; end if; checks := checks + 1;
 
+  -- schedule may point to a course of the same semester
+  insert into public.schedules (semester_id, course_id, title, category, date, start_time, end_time)
+    values (sem_a, course_a, 'Algorithms lab', 'class', '2026-12-02', '10:00', '11:40');
+  checks := checks + 1;
+
+  -- ...but not to a course of another semester
+  declare sem_a2 uuid; course_other uuid;
+  begin
+    insert into public.semesters (number) values (2) returning id into sem_a2;
+    insert into public.courses (semester_id, name, code, sks) values (sem_a2, 'Other', 'IF201', 2) returning id into course_other;
+    failed := false;
+    begin
+      insert into public.schedules (semester_id, course_id, title, category, date, start_time, end_time)
+        values (sem_a, course_other, 'Wrong course', 'class', '2026-12-03', '10:00', '11:40');
+    exception when foreign_key_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: schedule linked to a course of another semester'; end if; checks := checks + 1;
+    delete from public.semesters where id = sem_a2;
+  end;
+
+  -- deleting the course keeps the event and clears the link
+  delete from public.courses where id = course_a2;
+  insert into public.courses (semester_id, name, code, sks) values (sem_a, 'Temp', 'IF199', 1) returning id into course_a2;
+  insert into public.schedules (semester_id, course_id, title, category, date, start_time, end_time)
+    values (sem_a, course_a2, 'Temp class', 'class', '2026-12-04', '10:00', '11:40');
+  delete from public.courses where id = course_a2;
+  select count(*) into n from public.schedules where title = 'Temp class' and course_id is null;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: deleting a course should clear schedules.course_id, kept=%', n; end if; checks := checks + 1;
+
+  -- files.last_opened_at can be set by the owner
+  update public.files set last_opened_at = now() where title = 'Slides 1';
+  select count(*) into n from public.files where last_opened_at is not null;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: last_opened_at not saved'; end if; checks := checks + 1;
+
   failed := false;
   begin
     insert into public.files (course_id, category, title, url) values (course_a, 'material', 'Bad', 'javascript:alert(1)');

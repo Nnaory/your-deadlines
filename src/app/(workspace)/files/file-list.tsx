@@ -1,30 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Select } from "@/components/ui/select";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Course } from "@/lib/data/courses";
 import type { FileLink } from "@/lib/data/files";
 import type { Meeting } from "@/lib/data/meetings";
-import { FILE_CATEGORIES, FILE_CATEGORY_LABELS, urlDomain, type FileDraft } from "@/lib/validation/file";
+import { FILE_CATEGORIES, FILE_CATEGORY_LABELS, urlDomain, type FileCategory, type FileDraft } from "@/lib/validation/file";
 import type { FormResult } from "@/lib/validation/form-result";
-import { createFileAction, deleteFileAction, updateFileAction } from "./actions";
+import { createFileAction, deleteFileAction, markFileOpenedAction, updateFileAction } from "./actions";
 import { FileForm } from "./file-form";
 
 type Editing = { mode: "add" } | { mode: "edit"; file: FileLink } | null;
+type Filter = "all" | FileCategory;
 
-type FileListProps = { semesterNumber: number; courses: Course[]; meetings: Meeting[]; files: FileLink[] };
+type FileListProps = {
+  semesterNumber: number;
+  /** The folder being shown. Only its links are listed. */
+  course: Course;
+  courses: Course[];
+  meetings: Meeting[];
+  files: FileLink[];
+};
 
-export function FileList({ semesterNumber, courses, meetings, files }: FileListProps) {
-  const [courseFilter, setCourseFilter] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
+export function FileList({ semesterNumber, course, courses, meetings, files }: FileListProps) {
+  const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<FileLink | null>(null);
   const status = useStatusMessage();
@@ -37,26 +42,9 @@ export function FileList({ semesterNumber, courses, meetings, files }: FileListP
     return result;
   }
 
-  if (courses.length === 0) {
-    return (
-      <EmptyState
-        title="Add a course first."
-        description={`Links are organized by course. Semester ${semesterNumber} has none yet.`}
-        action={
-          <Link href="/courses" className={buttonClasses("primary")}>
-            Go to Courses
-          </Link>
-        }
-      />
-    );
-  }
-
-  const courseById = new Map(courses.map((course) => [course.id, course]));
   const meetingById = new Map(meetings.map((meeting) => [meeting.id, meeting]));
-  const visible = files.filter(
-    (file) => (!courseFilter || file.course_id === courseFilter) && (!categoryFilter || file.category === categoryFilter),
-  );
-  const filtered = courseFilter !== "" || categoryFilter !== "";
+  const visible = files.filter((file) => filter === "all" || file.category === filter);
+  const count = (category: Filter) => (category === "all" ? files.length : files.filter((f) => f.category === category).length);
 
   const addButton = (
     <button type="button" onClick={() => setEditing({ mode: "add" })} className={buttonClasses("primary")}>
@@ -66,37 +54,38 @@ export function FileList({ semesterNumber, courses, meetings, files }: FileListP
   );
 
   const draftFor = (file?: FileLink): FileDraft => ({
-    course_id: file?.course_id ?? (courseFilter || (courses.length === 1 ? courses[0].id : "")),
+    course_id: file?.course_id ?? course.id,
     meeting_id: file?.meeting_id ?? "",
-    category: file?.category ?? (categoryFilter || "material"),
+    category: file?.category ?? (filter === "all" ? "material" : filter),
     title: file?.title ?? "",
     url: file?.url ?? "",
   });
 
+  /** Fire and forget: the link opens either way. */
+  const remember = (file: FileLink) => {
+    markFileOpenedAction(file.id).catch(() => {});
+  };
+
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-wrap gap-3">
-          <div className="w-52 max-w-full">
-            <Select label="Course" value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
-              <option value="">All courses</option>
-              {courses.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.code} · {course.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="w-40 max-w-full">
-            <Select label="Category" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-              <option value="">All categories</option>
-              {FILE_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {FILE_CATEGORY_LABELS[category]}
-                </option>
-              ))}
-            </Select>
-          </div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label="Filter by type" className="flex flex-wrap gap-2">
+          {(["all", ...FILE_CATEGORIES] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={filter === option}
+              onClick={() => setFilter(option)}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors ${
+                filter === option
+                  ? "border-accent bg-accent text-accent-contrast"
+                  : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-muted"
+              }`}
+            >
+              {option === "all" ? "All" : FILE_CATEGORY_LABELS[option]}
+              <span className="font-mono text-xs">{count(option)}</span>
+            </button>
+          ))}
         </div>
         {files.length > 0 && addButton}
       </div>
@@ -105,30 +94,20 @@ export function FileList({ semesterNumber, courses, meetings, files }: FileListP
 
       {files.length === 0 ? (
         <EmptyState
-          title="No links yet."
-          description="Keep Google Drive links to materials, tasks, and summaries in one place."
+          title="This folder is empty."
+          description={`Add links to materials, tasks, and summaries of ${course.name}.`}
           action={addButton}
         />
       ) : visible.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-6 text-sm text-ink-secondary">
-          No links match these filters.{" "}
-          {filtered && (
-            <button
-              type="button"
-              className="font-medium text-accent underline"
-              onClick={() => {
-                setCourseFilter("");
-                setCategoryFilter("");
-              }}
-            >
-              Clear filters
-            </button>
-          )}
+          No {FILE_CATEGORY_LABELS[filter as FileCategory].toLowerCase()} links in this folder.{" "}
+          <button type="button" className="font-medium text-accent underline" onClick={() => setFilter("all")}>
+            Show all
+          </button>
         </p>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {visible.map((file) => {
-            const course = courseById.get(file.course_id);
             const meeting = file.meeting_id ? meetingById.get(file.meeting_id) : undefined;
             return (
               <li key={file.id} className="flex items-center gap-1 px-2 py-1 sm:px-3">
@@ -136,6 +115,8 @@ export function FileList({ semesterNumber, courses, meetings, files }: FileListP
                   href={file.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => remember(file)}
+                  onAuxClick={() => remember(file)}
                   className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface-muted"
                 >
                   <ExternalLink aria-hidden="true" className="size-4 shrink-0 text-ink-secondary" />
@@ -146,7 +127,6 @@ export function FileList({ semesterNumber, courses, meetings, files }: FileListP
                     </span>
                     <span className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
                       <span>{FILE_CATEGORY_LABELS[file.category]}</span>
-                      {course && <span className="font-mono">{course.code}</span>}
                       {meeting && <span>Meeting {meeting.number}</span>}
                       <span className="truncate font-mono">{urlDomain(file.url)}</span>
                     </span>
@@ -178,7 +158,7 @@ export function FileList({ semesterNumber, courses, meetings, files }: FileListP
         open={editing !== null}
         onClose={() => setEditing(null)}
         title={editing?.mode === "edit" ? "Edit link" : "Add link"}
-        description={editing?.mode === "add" ? `Semester ${semesterNumber}` : undefined}
+        description={editing?.mode === "add" ? `${course.code} · Semester ${semesterNumber}` : undefined}
       >
         {editing?.mode === "add" && (
           <FileForm
