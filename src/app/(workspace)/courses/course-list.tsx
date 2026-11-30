@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -66,7 +67,11 @@ export function CourseList({ semesterId, semesterNumber, courses }: CourseListPr
           {courses.map((course) => (
             <li key={course.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{course.name}</p>
+                <p className="truncate font-medium">
+                  <Link href={`/courses/${course.id}`} className="hover:text-accent hover:underline">
+                    {course.name}
+                  </Link>
+                </p>
                 <p className="text-sm text-ink-secondary">
                   <span className="font-mono">{course.code}</span>
                   <span aria-hidden="true"> · </span>

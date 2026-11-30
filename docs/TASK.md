@@ -95,7 +95,7 @@ Notes in `docs/DESIGN.md` §18.
 ### Courses
 - [x] Create / edit / delete / list (name, code, SKS only, no lecturer, section, or notes) in dialogs; delete asks for confirmation
 - [x] Course count and total SKS; code unique per semester
-- [ ] Course detail: meetings, materials, progress (after Attendance & Meetings)
+- [x] Course detail (`/courses/[id]`, read-only): attendance summary, `Summary x/y` progress, meetings with their links, other links. Opened from the course name
 
 Verified in Edge (43 browser checks: create flow and validation, course CRUD, semester switch/rename/delete, returning-user login, mobile bottom sheet, no console errors) and `npm run db:check` (34 checks).
 
@@ -130,8 +130,8 @@ Verified in Edge (43 browser checks: create flow and validation, course CRUD, se
 
 ### Cross-cutting
 - [x] Data access layer separated from UI (`src/lib/data`, see `docs/ARCHITECTURE.md` §15)
-- [~] Input validation on every form (semesters and courses done; shared module `src/lib/validation`)
-- [~] Delete confirmations, save feedback (`ConfirmDialog`, `StatusMessage`; done for semesters and courses)
+- [x] Input validation on every form (shared modules in `src/lib/validation`, same limits as the database CHECKs)
+- [x] Delete confirmations, save feedback (`ConfirmDialog`, `StatusMessage`; all features)
 - [ ] Accessibility pass (keyboard, focus, contrast, not color-only status)
 - [ ] Responsive pass (mobile ≥ 44px touch targets)
 - [ ] Update `docs/` for any decision made during implementation
