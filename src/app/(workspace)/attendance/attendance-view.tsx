@@ -119,7 +119,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
       <Legend />
       <StatusMessage message={status.message} />
 
-      <div className="flex flex-col gap-6">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         {courses.map((course) => {
           const list = meetings.filter((meeting) => meeting.course_id === course.id);
           const present = list.filter((m) => m.attendance === "present").length;
@@ -171,7 +171,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                       </>
                     )}
                   </p>
-                  <ul className="flex flex-wrap gap-2">
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2">
                     {list.map((meeting) => {
                       const state = tileState(meeting, today);
                       return (
@@ -183,7 +183,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                               meeting.date ? `, ${formatLongDate(meeting.date)}` : ""
                             }`}
                             title={`Meeting ${meeting.number} · ${STATE_LABELS[state]}`}
-                            className={`flex size-12 flex-col items-center justify-center gap-0.5 rounded-lg transition-opacity hover:opacity-80 ${TILE_CLASSES[state]}`}
+                            className={`flex h-12 w-full min-w-12 flex-col items-center justify-center gap-0.5 rounded-lg transition-opacity hover:opacity-80 ${TILE_CLASSES[state]}`}
                           >
                             <span className="font-mono text-sm leading-none font-medium">{meeting.number}</span>
                             <StateIcon state={state} className="size-3.5" />

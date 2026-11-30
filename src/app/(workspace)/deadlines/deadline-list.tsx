@@ -10,12 +10,14 @@ import { StatusMessage, useStatusMessage } from "@/components/ui/status-message"
 import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Deadline } from "@/lib/data/deadlines";
 import { groupDeadlines, type DeadlineGroupKey } from "@/lib/deadlines/groups";
+import { suggestWork } from "@/lib/deadlines/suggestions";
 import { formatLongDate } from "@/lib/schedule/dates";
 import { localNow, subscribeMinute } from "@/lib/schedule/local";
 import type { FormResult } from "@/lib/validation/form-result";
 import { PRIORITY_LABELS, type DeadlineDraft } from "@/lib/validation/deadline";
 import { createDeadlineAction, deleteDeadlineAction, setDeadlineDoneAction, updateDeadlineAction } from "./actions";
 import { DeadlineForm } from "./deadline-form";
+import { SuggestionPanel } from "./suggestion-panel";
 
 type Editing = { mode: "add" } | { mode: "edit"; deadline: Deadline } | null;
 
@@ -61,10 +63,10 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
     setToggleError(null);
     try {
       const result = await mutate(() => setDeadlineDoneAction({ id: deadline.id, isDone: !deadline.is_done }));
-      if (!result.ok) setToggleError(result.error ?? "Couldnâ€™t update the deadline.");
+      if (!result.ok) setToggleError(result.error ?? "Couldn’t update the deadline.");
       else status.show(deadline.is_done ? "Marked as not done." : "Marked as done.");
     } catch {
-      setToggleError("Couldnâ€™t update the deadline. Check your connection and try again.");
+      setToggleError("Couldn’t update the deadline. Check your connection and try again.");
     } finally {
       setToggling(null);
     }
@@ -77,6 +79,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
   const [date, time] = nowText.split(" ");
   const groups = groupDeadlines(deadlines, { date, time });
   const openCount = deadlines.length - groups.completed.length;
+  const suggestions = suggestWork(deadlines, { date, time });
 
   const addButton = (
     <button type="button" onClick={() => setEditing({ mode: "add" })} className={buttonClasses("primary")}>
@@ -87,12 +90,14 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
 
   return (
     <>
+      <div className={deadlines.length > 0 ? "grid gap-6 lg:grid-cols-3 lg:items-start" : ""}>
+      <div className="order-2 min-w-0 lg:order-1 lg:col-span-2">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-secondary">
           <span className="font-mono text-ink">{openCount}</span> open
           {groups.overdue.length > 0 && (
             <>
-              {" Â· "}
+              {" · "}
               <span className="font-medium text-danger">
                 <span className="font-mono">{groups.overdue.length}</span> overdue
               </span>
@@ -193,6 +198,14 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
         </div>
       )}
 
+      </div>
+      {deadlines.length > 0 && (
+        <aside aria-label="Work suggestion" className="order-1 lg:sticky lg:top-6 lg:order-2">
+          <SuggestionPanel suggestions={suggestions} />
+        </aside>
+      )}
+      </div>
+
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}
@@ -203,7 +216,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
           <DeadlineForm
             initial={{ ...draftFrom(), due_date: date }}
             submitLabel="Add deadline"
-            pendingLabel="Addingâ€¦"
+            pendingLabel="Adding…"
             onSubmit={(deadline) => mutate(() => createDeadlineAction({ semesterId, deadline }))}
             onDone={() => {
               setEditing(null);
@@ -216,7 +229,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
           <DeadlineForm
             initial={draftFrom(editing.deadline)}
             submitLabel="Save changes"
-            pendingLabel="Savingâ€¦"
+            pendingLabel="Saving…"
             onSubmit={(deadline) => mutate(() => updateDeadlineAction({ id: editing.deadline.id, deadline }))}
             onDone={() => {
               setEditing(null);
@@ -231,13 +244,13 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
         open={deleting !== null}
         onClose={() => setDeleting(null)}
         title={`Delete ${deleting?.title ?? "deadline"}?`}
-        description="This canâ€™t be undone."
+        description="This can’t be undone."
         confirmLabel="Delete deadline"
         onConfirm={async () => {
           if (!deleting) return;
           const deadline = deleting;
           const result = await mutate(() => deleteDeadlineAction(deadline.id));
-          if (!result.ok) return result.error ?? "Couldnâ€™t delete the deadline.";
+          if (!result.ok) return result.error ?? "Couldn’t delete the deadline.";
           status.show("Deadline deleted.");
         }}
       />

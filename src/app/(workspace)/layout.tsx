@@ -28,7 +28,7 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface lg:flex">
+      <aside aria-label="Sidebar" className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface lg:flex">
         <div className="px-5 pt-6 pb-5">
           <Link href="/" className="font-display text-2xl font-semibold tracking-tight">
             Your Deadlines
