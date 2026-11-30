@@ -30,7 +30,7 @@ async function ScheduleContent({ searchParams }: Pick<PageProps<"/schedule">, "s
 
   return (
     <>
-      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title="Schedule" />
+      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title={t("nav.schedule")} />
       <ScheduleView
         semesterId={semester.id}
         semesterNumber={semester.number}

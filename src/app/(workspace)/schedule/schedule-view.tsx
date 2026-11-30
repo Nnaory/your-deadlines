@@ -10,19 +10,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Course } from "@/lib/data/courses";
-import {
-  WEEKDAY_LABELS,
-  addDays,
-  addMonths,
-  dayOfMonth,
-  formatLongDate,
-  formatMonthYear,
-  formatWeekRange,
-  monthGridDays,
-  relativeDayLabel,
-  startOfMonth,
-  weekDays,
-} from "@/lib/schedule/dates";
+import { msg } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
+import { addDays, addMonths, dayOfMonth, monthGridDays, startOfMonth, weekDays } from "@/lib/schedule/dates";
 import { localNow, subscribeMinute } from "@/lib/schedule/local";
 import { groupByDate, occurrencesInRange, shortTime, type Occurrence, type ScheduleEvent } from "@/lib/schedule/occurrences";
 import type { FormResult } from "@/lib/validation/form-result";
@@ -36,9 +26,9 @@ type Editing = { mode: "add"; date: string } | { mode: "edit"; event: ScheduleEv
 
 /** How far the side list looks back and ahead. Weekly events can repeat without an end. */
 const LIST_DAYS = 30;
-const SIDES: { value: Side; label: string }[] = [
-  { value: "past", label: "Past" },
-  { value: "upcoming", label: "Upcoming" },
+const SIDES: { value: Side; key: "sch.past" | "sch.upcoming" }[] = [
+  { value: "past", key: "sch.past" },
+  { value: "upcoming", key: "sch.upcoming" },
 ];
 
 const CATEGORY_DOT: Record<ScheduleEvent["category"], string> = {
@@ -86,6 +76,7 @@ type ScheduleViewProps = {
 };
 
 export function ScheduleView({ semesterId, semesterNumber, events: allEvents, courses, initialCourse }: ScheduleViewProps) {
+  const { t, tp, tm, fmt } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [mode, setMode] = useState<Mode>("month");
   const [anchorState, setAnchor] = useState<string | null>(null);
@@ -120,7 +111,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
   const byDate = groupByDate(occurrencesInRange(events, days[0], days[days.length - 1]));
   const inPeriod = (date: string) =>
     mode === "month" ? date.slice(0, 7) === anchor.slice(0, 7) : date >= days[0] && date <= days[days.length - 1];
-  const periodLabel = mode === "month" ? formatMonthYear(anchor) : formatWeekRange(anchor);
+  const periodLabel = mode === "month" ? fmt.monthYear(anchor) : fmt.weekRange(anchor);
 
   // Side list: time based, so it always answers "what is done and what is next".
   const ended = (o: Occurrence) => o.date < today || (o.date === today && o.event.end_time.slice(0, 5) <= time);
@@ -154,7 +145,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
   const addButton = (
     <button type="button" onClick={() => setEditing({ mode: "add", date: addDate })} className={buttonClasses("primary")}>
       <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      Add event
+      {t("sch.addEvent")}
     </button>
   );
 
@@ -168,7 +159,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
               <button
                 type="button"
                 onClick={() => step(-1)}
-                aria-label={mode === "month" ? "Previous month" : "Previous week"}
+                aria-label={mode === "month" ? t("sch.prevMonth") : t("sch.prevWeek")}
                 className={buttonClasses("secondary", "w-11 px-0")}
               >
                 <ChevronLeft aria-hidden="true" className="size-4" />
@@ -176,7 +167,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
               <button
                 type="button"
                 onClick={() => step(1)}
-                aria-label={mode === "month" ? "Next month" : "Next week"}
+                aria-label={mode === "month" ? t("sch.nextMonth") : t("sch.nextWeek")}
                 className={buttonClasses("secondary", "w-11 px-0")}
               >
                 <ChevronRight aria-hidden="true" className="size-4" />
@@ -189,11 +180,11 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                 }}
                 className={buttonClasses("ghost")}
               >
-                Today
+                {t("common.today")}
               </button>
             </div>
 
-            <div role="group" aria-label="Calendar view" className="flex rounded-lg border border-line bg-surface p-0.5">
+            <div role="group" aria-label={t("sch.calendarView")} className="flex rounded-lg border border-line bg-surface p-0.5">
               {(["month", "week"] as const).map((option) => (
                 <button
                   key={option}
@@ -204,7 +195,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                     mode === option ? "bg-accent text-accent-contrast" : "text-ink-secondary hover:text-ink"
                   }`}
                 >
-                  {option}
+                  {t(option === "month" ? "sch.month" : "sch.week")}
                 </button>
               ))}
             </div>
@@ -218,8 +209,8 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
             </h2>
             {courses.length > 0 && (
               <div className="w-56 max-w-full">
-                <Select label="Course" value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
-                  <option value="">All courses</option>
+                <Select label={t("sch.course")} value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
+                  <option value="">{t("sch.allCourses")}</option>
                   {courses.map((course) => (
                     <option key={course.id} value={course.id}>
                       {course.code} · {course.name}
@@ -232,7 +223,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
 
           <div className="overflow-hidden rounded-xl border border-line bg-surface">
             <div className="grid grid-cols-7 border-b border-line bg-surface-muted text-center text-xs font-semibold text-ink-secondary">
-              {WEEKDAY_LABELS.map((label) => (
+              {fmt.weekdays().map((label) => (
                 <div key={label} className="py-2">
                   {label}
                 </div>
@@ -244,9 +235,9 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                 const outside = mode === "month" && !inPeriod(day);
                 const isToday = day === today;
                 const isSelected = day === selected;
-                const label = `${formatLongDate(day)}, ${
-                  dayEvents.length === 0 ? "no events" : `${dayEvents.length} ${dayEvents.length === 1 ? "event" : "events"}`
-                }${isToday ? ", today" : ""}`;
+                const label = `${fmt.long(day)}, ${
+                  dayEvents.length === 0 ? t("sch.noEvents") : tp("sch.eventCount", dayEvents.length)
+                }${isToday ? `, ${t("sch.todaySuffix")}` : ""}`;
                 const limit = mode === "month" ? 2 : 6;
 
                 return (
@@ -288,7 +279,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                         </span>
                       ))}
                       {dayEvents.length > limit && (
-                        <span className="px-1 text-xs text-ink-secondary">+{dayEvents.length - limit} more</span>
+                        <span className="px-1 text-xs text-ink-secondary">{t("sch.more", { count: dayEvents.length - limit })}</span>
                       )}
                     </span>
                   </button>
@@ -320,23 +311,23 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
         >
           <div className="border-b border-line p-4">
             <h2 id="schedule-list-title" className="mb-3 font-display text-xl font-semibold">
-              {selected ? formatLongDate(selected) : "Events"}
+              {selected ? fmt.long(selected) : t("sch.events")}
             </h2>
             {selected ? (
               <button type="button" onClick={() => setSelected(null)} className={buttonClasses("secondary", "w-full")}>
-                Back to {side === "past" ? "past" : "upcoming"} events
+                {side === "past" ? t("sch.backPast") : t("sch.backUpcoming")}
               </button>
             ) : (
               <div
                 role="tablist"
-                aria-label="Which events to show"
+                aria-label={t("sch.whichAria")}
                 className="grid grid-cols-2 rounded-lg border border-line bg-surface-muted p-0.5"
                 onKeyDown={(e) => {
                   if (e.key === "ArrowLeft") chooseSide("past", true);
                   if (e.key === "ArrowRight") chooseSide("upcoming", true);
                 }}
               >
-                {SIDES.map(({ value, label }) => (
+                {SIDES.map(({ value, key }) => (
                   <button
                     key={value}
                     ref={(el) => {
@@ -353,7 +344,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                       side === value ? "bg-accent text-accent-contrast" : "text-ink-secondary hover:text-ink"
                     }`}
                   >
-                    {label}
+                    {t(key)}
                     <span className="ml-1.5 font-mono text-xs">{value === "past" ? pastItems.length : upcomingItems.length}</span>
                   </button>
                 ))}
@@ -371,18 +362,18 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
             {allEvents.length === 0 ? (
               <EmptyState
                 as="h3"
-                title="No events yet."
-                description={`Add classes, study sessions, and other plans for Semester ${semesterNumber}.`}
+                title={t("sch.emptyTitle")}
+                description={t("sch.emptyBody", { number: semesterNumber })}
                 action={addButton}
               />
             ) : listItems.length === 0 ? (
               <p className="flex items-center gap-2 text-sm text-ink-secondary">
                 <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
                 {selected
-                  ? "Nothing planned for this day."
+                  ? t("sch.nothingDay")
                   : side === "past"
-                    ? `No events in the last ${LIST_DAYS} days.`
-                    : `No events in the next ${LIST_DAYS} days.`}
+                    ? t("sch.nonePast", { days: LIST_DAYS })
+                    : t("sch.noneUpcoming", { days: LIST_DAYS })}
               </p>
             ) : (
               <div className="flex flex-col gap-4">
@@ -390,8 +381,8 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                   <div key={date}>
                     {!selected && (
                       <h3 className="mb-1.5 text-sm font-semibold text-ink-secondary">
-                        {relativeDayLabel(date, today)}
-                        <span className="font-normal"> · {formatLongDate(date).split(", ")[1]}</span>
+                        {fmt.relative(date, today)}
+                        <span className="font-normal"> · {fmt.dayMonthYear(date)}</span>
                       </h3>
                     )}
                     <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface-raised">
@@ -417,19 +408,19 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing?.mode === "edit" ? "Edit event" : "Add event"}
-        description={editing?.mode === "add" ? `Semester ${semesterNumber}` : undefined}
+        title={editing?.mode === "edit" ? t("sch.editTitle") : t("sch.addEvent")}
+        description={editing?.mode === "add" ? t("semester.name", { number: semesterNumber }) : undefined}
       >
         {editing?.mode === "add" && (
           <ScheduleForm
             courses={courses}
             initial={emptyDraft(editing.date, courseFilter)}
-            submitLabel="Add event"
-            pendingLabel="Adding…"
+            submitLabel={t("sch.addEvent")}
+            pendingLabel={t("common.adding")}
             onSubmit={(event) => mutate(() => createScheduleAction({ semesterId, event }))}
             onDone={() => {
               setEditing(null);
-              status.show("Event added.");
+              status.show(t("sch.added"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -438,13 +429,13 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
           <ScheduleForm
             courses={courses}
             initial={draftFromEvent(editing.event)}
-            notice={editing.event.repeat === "weekly" ? "Changes apply to every week of this event." : undefined}
-            submitLabel="Save changes"
-            pendingLabel="Saving…"
+            notice={editing.event.repeat === "weekly" ? msg("sch.weeklyNotice") : undefined}
+            submitLabel={t("common.saveChanges")}
+            pendingLabel={t("common.saving")}
             onSubmit={(event) => mutate(() => updateScheduleAction({ id: editing.event.id, event }))}
             onDone={() => {
               setEditing(null);
-              status.show("Changes saved.");
+              status.show(t("common.changesSaved"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -454,19 +445,15 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
-        title={`Delete ${deleting?.title ?? "event"}?`}
-        description={
-          deleting?.repeat === "weekly"
-            ? "Every week of this event is deleted. This can’t be undone."
-            : "This can’t be undone."
-        }
-        confirmLabel="Delete event"
+        title={t("sch.deleteTitle", { title: deleting?.title ?? "" })}
+        description={deleting?.repeat === "weekly" ? t("sch.deleteBodyWeekly") : t("sch.deleteBody")}
+        confirmLabel={t("sch.deleteConfirm")}
         onConfirm={async () => {
           if (!deleting) return;
           const event = deleting;
           const result = await mutate(() => deleteScheduleAction(event.id));
-          if (!result.ok) return result.error ?? "Couldn’t delete the event.";
-          status.show("Event deleted.");
+          if (!result.ok) return result.error ? tm(result.error) : t("sch.deleteFailed");
+          status.show(t("sch.deleted"));
         }}
       />
     </>
@@ -486,6 +473,7 @@ function EventRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useT();
   const { event } = occurrence;
   return (
     <li className="flex items-center gap-1 px-3 py-2.5">
@@ -493,15 +481,15 @@ function EventRow({
         <p className="font-mono text-sm text-ink-secondary">
           {shortTime(event.start_time)}
           <span aria-hidden="true">–</span>
-          <span className="sr-only"> to </span>
+          <span className="sr-only"> {t("sch.to")} </span>
           {shortTime(event.end_time)}
-          {finished && <span className="ml-2 font-sans text-xs">Finished</span>}
+          {finished && <span className="ml-2 font-sans text-xs">{t("sch.finished")}</span>}
         </p>
         <p className={`font-medium ${finished ? "text-ink-secondary" : ""}`}>{event.title}</p>
         <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className={`size-2 rounded-full ${CATEGORY_DOT[event.category]}`} />
-            {CATEGORY_LABELS[event.category]}
+            {t(CATEGORY_LABELS[event.category])}
           </span>
           {courseCode && <span className="font-mono">{courseCode}</span>}
           {event.location && (
@@ -513,19 +501,19 @@ function EventRow({
           {event.repeat === "weekly" && (
             <span className="inline-flex items-center gap-1">
               <Repeat aria-hidden="true" className="size-3.5" />
-              Weekly
+              {t("sch.weekly")}
             </span>
           )}
         </p>
       </div>
       <div className="flex shrink-0 flex-col">
-        <button type="button" onClick={onEdit} aria-label={`Edit ${event.title}`} className={buttonClasses("ghost", "px-3")}>
+        <button type="button" onClick={onEdit} aria-label={t("sch.editAria", { title: event.title })} className={buttonClasses("ghost", "px-3")}>
           <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
         </button>
         <button
           type="button"
           onClick={onDelete}
-          aria-label={`Delete ${event.title}`}
+          aria-label={t("sch.deleteAria", { title: event.title })}
           className={buttonClasses("ghost", "px-3 hover:text-danger")}
         >
           <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
