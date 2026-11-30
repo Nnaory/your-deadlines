@@ -62,15 +62,15 @@ export function Dashboard({ events, deadlines }: { events: ScheduleEvent[]; dead
               {todayEvents.map(({ event }) => {
                 const ended = event.end_time.slice(0, 5) <= time;
                 return (
-                  <li key={event.id} className={`flex items-center gap-4 px-4 py-3 sm:px-5 ${ended ? "opacity-60" : ""}`}>
-                    <div className="w-24 shrink-0 font-mono text-sm text-ink-secondary">
+                  <li key={event.id} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+                    <div className="shrink-0 font-mono text-sm text-ink-secondary sm:w-24">
                       {shortTime(event.start_time)}
                       <span aria-hidden="true">–</span>
                       <span className="sr-only"> to </span>
                       {shortTime(event.end_time)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{event.title}</p>
+                      <p className={`font-medium sm:truncate ${ended ? "text-ink-secondary line-through decoration-1" : ""}`}>{event.title}</p>
                       <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
                         <span>{CATEGORY_LABELS[event.category]}</span>
                         {event.location && (

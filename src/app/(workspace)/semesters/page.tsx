@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
@@ -8,7 +10,15 @@ import { SemesterList } from "./semester-list";
 
 export const metadata: Metadata = { title: "Semesters · Your Deadlines" };
 
-export default async function SemestersPage() {
+export default function SemestersPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <SemestersContent />
+    </Suspense>
+  );
+}
+
+async function SemestersContent() {
   const [active, semesters] = await Promise.all([getActiveSemester(), listSemesterSummaries()]);
   // Rendered in parallel with the layout gate; nothing to show without a semester.
   if (!active) return null;

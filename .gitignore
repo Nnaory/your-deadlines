@@ -49,3 +49,6 @@ supabase/.branches/
 
 # local dev server log
 .dev.log
+
+# local data backups
+.backup/

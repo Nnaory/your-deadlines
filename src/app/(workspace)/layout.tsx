@@ -40,10 +40,14 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </div>
         <div className="flex-1 overflow-y-auto px-3">
-          <SidebarNav group="main" />
+          <Suspense fallback={<Skeleton className="h-64" />}>
+            <SidebarNav group="main" />
+          </Suspense>
         </div>
         <div className="flex flex-col gap-1 border-t border-line px-3 py-4">
-          <SidebarNav group="settings" />
+          <Suspense fallback={<Skeleton className="h-11" />}>
+            <SidebarNav group="settings" />
+          </Suspense>
           <SignOutButton variant="ghost" />
         </div>
       </aside>
@@ -51,7 +55,9 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile / tablet top bar */}
         <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-2 backdrop-blur-none lg:hidden">
-          <MobileTitle />
+          <Suspense fallback={<Skeleton className="h-7 w-28" />}>
+            <MobileTitle />
+          </Suspense>
           <div className="w-40">
             <Suspense fallback={<Skeleton className="h-11" />}>
               <SemesterSwitcher compact />
@@ -69,7 +75,9 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
         </main>
       </div>
 
-      <BottomNav />
+      <Suspense fallback={null}>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }

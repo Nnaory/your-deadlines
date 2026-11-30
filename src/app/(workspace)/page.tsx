@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/ui/page-header";
 import { listDeadlines } from "@/lib/data/deadlines";
 import { listSchedules } from "@/lib/data/schedules";
@@ -7,7 +9,15 @@ import { Dashboard } from "./dashboard";
 
 export const metadata: Metadata = { title: "Dashboard · Your Deadlines" };
 
-export default async function DashboardPage() {
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+async function DashboardContent() {
   // Without a semester the layout gate shows the empty state; render nothing here.
   const semester = await getActiveSemester();
   if (!semester) return null;

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/ui/page-header";
 import { listCourses } from "@/lib/data/courses";
 import { getActiveSemester } from "@/lib/data/semesters";
@@ -6,7 +8,15 @@ import { CourseList } from "./course-list";
 
 export const metadata: Metadata = { title: "Courses · Your Deadlines" };
 
-export default async function CoursesPage() {
+export default function CoursesPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <CoursesContent />
+    </Suspense>
+  );
+}
+
+async function CoursesContent() {
   // Pages render in parallel with the layout, so the layout's semester gate
   // does not stop this from running. Without a semester the gate shows the
   // empty state; render nothing here.

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink, X } from "lucide-react";
@@ -15,7 +17,15 @@ import { FILE_CATEGORIES, FILE_CATEGORY_LABELS, urlDomain } from "@/lib/validati
 
 export const metadata: Metadata = { title: "Course · Your Deadlines" };
 
-export default async function CourseDetailPage({ params }: PageProps<"/courses/[id]">) {
+export default function CourseDetailPage({ params }: PageProps<"/courses/[id]">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <CourseDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CourseDetailContent({ params }: Pick<PageProps<"/courses/[id]">, "params">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
 
@@ -98,7 +108,7 @@ export default async function CourseDetailPage({ params }: PageProps<"/courses/[
           <h2 id="meetings-heading" className="font-display text-xl font-semibold">
             Meetings
           </h2>
-          <Link href="/attendance" className="text-sm font-medium text-accent underline">
+          <Link href="/attendance" className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline">
             Record attendance
           </Link>
         </div>
@@ -150,7 +160,7 @@ export default async function CourseDetailPage({ params }: PageProps<"/courses/[
           <h2 id="links-heading" className="font-display text-xl font-semibold">
             Other links
           </h2>
-          <Link href="/files" className="text-sm font-medium text-accent underline">
+          <Link href="/files" className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline">
             Manage files
           </Link>
         </div>

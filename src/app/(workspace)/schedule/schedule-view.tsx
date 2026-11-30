@@ -164,7 +164,7 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
               type="button"
               aria-pressed={mode === option}
               onClick={() => changeMode(option)}
-              className={`min-h-10 rounded-md px-4 text-sm font-medium capitalize transition-colors ${
+              className={`min-h-11 rounded-md px-4 text-sm font-medium capitalize transition-colors ${
                 mode === option ? "bg-accent text-accent-contrast" : "text-ink-secondary hover:text-ink"
               }`}
             >
@@ -203,14 +203,15 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
               <button
                 key={day}
                 type="button"
-                aria-label={label}
                 aria-pressed={isSelected}
                 onClick={() => setSelected(isSelected ? null : day)}
                 className={`flex flex-col items-center gap-1 border-b border-r border-line p-1 text-left transition-colors hover:bg-surface-muted sm:items-stretch sm:p-1.5 ${
                   mode === "month" ? "min-h-14 sm:min-h-24" : "min-h-20 sm:min-h-48"
                 } ${isSelected ? "bg-accent-soft" : ""} ${outside ? "text-ink-muted" : ""}`}
               >
+                <span className="sr-only">{label}</span>
                 <span
+                  aria-hidden="true"
                   className={`flex size-7 items-center justify-center self-center rounded-full font-mono text-sm sm:self-start ${
                     isToday ? "bg-accent text-accent-contrast" : ""
                   }`}
@@ -368,14 +369,15 @@ function EventRow({
   const { event } = occurrence;
   return (
     <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
-      <div className="w-24 shrink-0 font-mono text-sm text-ink-secondary">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
+      <div className="shrink-0 font-mono text-sm text-ink-secondary sm:w-24">
         {shortTime(event.start_time)}
         <span aria-hidden="true">–</span>
         <span className="sr-only"> to </span>
         {shortTime(event.end_time)}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{event.title}</p>
+        <p className="font-medium sm:truncate">{event.title}</p>
         <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className={`size-2 rounded-full ${CATEGORY_DOT[event.category]}`} />
@@ -394,6 +396,7 @@ function EventRow({
             </span>
           )}
         </p>
+      </div>
       </div>
       <button type="button" onClick={onEdit} aria-label={`Edit ${event.title}`} className={buttonClasses("ghost", "px-3")}>
         <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />

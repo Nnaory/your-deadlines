@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { SignOutButton } from "@/components/shell/sign-out-button";
 import { ThemeSelector } from "@/components/theme/theme-selector";
 import { PageHeader } from "@/components/ui/page-header";
@@ -6,7 +8,15 @@ import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Settings · Your Deadlines" };
 
-export default async function SettingsPage() {
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <SettingsContent />
+    </Suspense>
+  );
+}
+
+async function SettingsContent() {
   const user = await requireUser();
 
   return (
