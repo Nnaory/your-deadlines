@@ -786,7 +786,7 @@ Permintaan setelah pengguna mencoba build Phase 2 dengan data demo. Alasan umum:
 
 - Dashboard terlihat kosong. Tambahkan isi yang berguna, tetapi tata letak harus tetap bagus, unik, menarik, dan tidak biasa (bukan kumpulan kartu statistik generik).
 - **Kotak kursus:** semua kursus sebagai kotak. Jika dipilih, muncul info singkat kursus dan navigasi ke Attendance, File Manager (sudah terfilter ke kursus itu), Schedule (terfilter ke kursus itu), dan lainnya.
-- **Kutipan acak** (bahasa Inggris, API kutipan internasional) yang berubah tiap refresh atau halaman dibuka. Posisinya disesuaikan agar nyaman dilihat.
+- **Kutipan acak** (bahasa Inggris, API kutipan internasional) yang berubah tiap refresh atau halaman dibuka, disertai nama pembuat kutipan bila ada. Posisinya disesuaikan agar nyaman dilihat.
 - **File terbaru diunggah** dan **file terbaru dibuka**.
 - Ide tambahan yang cocok dengan layout. Catatan waktu terbaru bila fitur itu ada.
 
@@ -799,7 +799,7 @@ Permintaan setelah pengguna mencoba build Phase 2 dengan data demo. Alasan umum:
 ### 19.3 Deadlines
 
 - Daftar deadline (Overdue, Today, Upcoming, Completed) memakai sekitar 2/3 layar. Di sebelahnya ada panel **saran pengerjaan** (sekitar 1/3) yang memperhitungkan prioritas dan batas waktu (aturan di `FEATURES.md` 16.3).
-- Posisi: pengguna menulis daftar di "2/3 layar kanan" dan saran "di kanannya". Dua kalimat itu tidak bisa dipenuhi bersamaan. Usulan: daftar di kiri (2/3), panel saran di kanan (1/3), konsisten dengan Schedule. Perlu konfirmasi pengguna sebelum dibuat.
+- Posisi (dikonfirmasi pengguna): daftar di kiri (2/3), panel saran di kanan (1/3). Kata "kanan" pada permintaan awal adalah salah ketik.
 - Mobile: panel saran di atas daftar, ringkas.
 
 ### 19.4 Courses
@@ -817,7 +817,7 @@ Permintaan setelah pengguna mencoba build Phase 2 dengan data demo. Alasan umum:
 
 ### 19.7 Masa depan: profil dan catatan waktu
 
-- **Edit profil:** foto profil wajib berupa tautan agar tidak memakai penyimpanan apa pun (dari internet atau platform foto terkenal seperti Pinterest). Nama, bio, dan sebagainya bisa diedit. Tidak ada username, pengenalnya adalah email.
+- **Edit profil:** foto profil diunggah pengguna, ukurannya dibatasi, dan disimpan di Supabase Storage (dianggap sebagai server sendiri). Foto lama dihapus dari Storage saat pengguna mengganti atau menghapus foto. Nama, bio, dan sebagainya bisa diedit. Tidak ada username, pengenalnya adalah email.
 - **Catatan waktu:** pengguna menulis catatan pada tanggal tertentu. Satu catatan terbaru tampil di dashboard, sisanya di profil.
 
 ### 19.8 Hasil pass aksesibilitas dan responsif (v1)

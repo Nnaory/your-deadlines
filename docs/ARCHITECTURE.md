@@ -563,6 +563,6 @@ Conventions learned while building the MVP. They add to section 15.
 
 ### Deferred decisions for the planned features (owner approval needed)
 
-- **Quotes API** (dashboard): provider, caching, and the fallback list. The call should run on the server and must not block the page (own `<Suspense>`).
-- **Recently opened files:** the app has to record opens, which needs a database change (`DATABASE.md` section 17).
-- **Profile photo links:** the app stores a URL only. Showing an image from any host needs a plain `<img>` (the Next.js image optimizer would need every host listed and would store a copy in its cache). Pinterest and similar page links are not image files. Resolving them on the server means fetching a user-supplied URL, which needs SSRF protection (allow-list of hosts, no private addresses, size and time limits). Until decided, only direct image links are safe to accept.
+- **Quotes API** (dashboard): decided. DummyJSON `quotes/random` (free, no key, returns text and author), called on the server with a short timeout, inside its own `<Suspense>` so it never blocks the page. A built-in list is the fallback.
+- **Recently opened files:** decided. Opens are recorded in `files.last_opened_at` (`DATABASE.md` section 17).
+- **Profile photo:** decided. The user uploads an image to a Supabase Storage bucket. Needs: a private or public bucket decision, storage policies per user folder, a size limit and an allowed type list checked on the server (not only in the browser), and deleting the old object whenever the photo is replaced or removed. Planned for the profile feature, not built yet.

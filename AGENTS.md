@@ -49,7 +49,7 @@ Run `typecheck` and `lint` after every change. Run `db:check` after any schema o
 - The database is the final guard: RLS on every table, versioned migrations only. Never edit an applied migration.
 - Own Tailwind components with semantic tokens (`bg-surface`, `text-ink`, ...). Lucide icons. No UI or form library.
 - Accessibility is part of done: keyboard use, visible focus, AA contrast, touch targets of at least 44 px, status never shown by color alone. Do not use `opacity` to mark a state.
-- External links are stored as URLs only (http/https). Never store file contents or images.
+- External links are stored as URLs only (http/https). Never store file contents. The only planned exception is the profile photo, which the user uploads to Supabase Storage (size-limited; delete the old object on replace or remove).
 
 ## Safety
 

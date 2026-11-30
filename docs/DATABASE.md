@@ -627,8 +627,8 @@ Nothing here exists yet. Each item needs a migration and owner approval first (s
 
 | Feature | Data needed | Note |
 |---|---|---|
-| Recently opened files | a timestamp per link, for example `files.last_opened_at` (nullable) | Updated when the user opens a link. "Recently uploaded" already works from `files.created_at`. |
-| Edit profile | one row per user, for example `profiles` (`user_id` primary key, `display_name`, `bio`, `avatar_url`) | `avatar_url` is a link only. No image is stored. Validate `https` and length at the boundary. The email stays in Supabase Auth. No username column. |
+| Recently opened files | `files.last_opened_at` (nullable timestamptz) | Approved. Updated when the user opens a link. "Recently uploaded" already works from `files.created_at`. |
+| Edit profile | one row per user, for example `profiles` (`user_id` primary key, `display_name`, `bio`, `avatar_path`) | `avatar_path` points to an object in a Supabase Storage bucket (one folder per user, storage policies so a user only touches their own folder). Size and type are limited. The old object is deleted when the photo is replaced or removed. The email stays in Supabase Auth. No username column. |
 | Time notes | `notes` (`id`, `user_id`, `note_date`, `body`, timestamps) | Several notes per user and date are allowed. The newest one shows on the dashboard. Not tied to a semester unless the owner decides so. |
 
 ## 18. Demo Data

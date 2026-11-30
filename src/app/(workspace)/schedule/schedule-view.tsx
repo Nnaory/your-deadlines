@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -16,12 +16,12 @@ import {
   formatLongDate,
   formatMonthYear,
   formatWeekRange,
-  formatWeekday,
   monthGridDays,
+  relativeDayLabel,
   startOfMonth,
   weekDays,
 } from "@/lib/schedule/dates";
-import { localToday, subscribeNever } from "@/lib/schedule/local";
+import { localNow, subscribeMinute } from "@/lib/schedule/local";
 import { groupByDate, occurrencesInRange, shortTime, type Occurrence, type ScheduleEvent } from "@/lib/schedule/occurrences";
 import type { FormResult } from "@/lib/validation/form-result";
 import { CATEGORY_LABELS, type ScheduleDraft } from "@/lib/validation/schedule";
@@ -29,7 +29,15 @@ import { createScheduleAction, deleteScheduleAction, updateScheduleAction } from
 import { ScheduleForm } from "./schedule-form";
 
 type Mode = "month" | "week";
+type Side = "past" | "upcoming";
 type Editing = { mode: "add"; date: string } | { mode: "edit"; event: ScheduleEvent } | null;
+
+/** How far the side list looks back and ahead. Weekly events can repeat without an end. */
+const LIST_DAYS = 30;
+const SIDES: { value: Side; label: string }[] = [
+  { value: "past", label: "Past" },
+  { value: "upcoming", label: "Upcoming" },
+];
 
 const CATEGORY_DOT: Record<ScheduleEvent["category"], string> = {
   class: "bg-accent",
@@ -68,15 +76,20 @@ function emptyDraft(date: string): ScheduleDraft {
 type ScheduleViewProps = { semesterId: string; semesterNumber: number; events: ScheduleEvent[] };
 
 export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleViewProps) {
-  const today = useSyncExternalStore(subscribeNever, localToday, () => null);
+  const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [mode, setMode] = useState<Mode>("month");
   const [anchorState, setAnchor] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [side, setSide] = useState<Side>("upcoming");
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<ScheduleEvent | null>(null);
   const status = useStatusMessage();
   const serverUpdate = useServerUpdate(events);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const tabRefs = useRef<Record<Side, HTMLButtonElement | null>>({ past: null, upcoming: null });
 
+  const today = nowText?.slice(0, 10) ?? null;
+  const time = nowText?.slice(11, 16) ?? null;
   const anchor = anchorState ?? today;
 
   async function mutate<T extends FormResult<string>>(action: () => Promise<T>): Promise<T> {
@@ -86,20 +99,25 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
     return result;
   }
 
-  if (!today || !anchor) {
+  if (!today || !time || !anchor) {
     return <div aria-hidden="true" className="h-96 animate-pulse rounded-xl border border-line bg-surface" />;
   }
 
   const days = mode === "month" ? monthGridDays(anchor) : weekDays(anchor);
-  const rangeFrom = days[0];
-  const rangeTo = days[days.length - 1];
-  const occurrences = occurrencesInRange(events, rangeFrom, rangeTo);
-  const byDate = groupByDate(occurrences);
-
+  const byDate = groupByDate(occurrencesInRange(events, days[0], days[days.length - 1]));
   const inPeriod = (date: string) =>
-    mode === "month" ? date.slice(0, 7) === anchor.slice(0, 7) : date >= rangeFrom && date <= rangeTo;
-  const periodOccurrences = occurrences.filter((o) => inPeriod(o.date));
+    mode === "month" ? date.slice(0, 7) === anchor.slice(0, 7) : date >= days[0] && date <= days[days.length - 1];
   const periodLabel = mode === "month" ? formatMonthYear(anchor) : formatWeekRange(anchor);
+
+  // Side list: time based, so it always answers "what is done and what is next".
+  const ended = (o: Occurrence) => o.date < today || (o.date === today && o.event.end_time.slice(0, 5) <= time);
+  const nearby = occurrencesInRange(events, addDays(today, -LIST_DAYS), addDays(today, LIST_DAYS));
+  const pastItems = nearby.filter(ended).reverse();
+  const upcomingItems = nearby.filter((o) => !ended(o));
+  const sideItems = side === "past" ? pastItems : upcomingItems;
+  const selectedItems = selected ? (groupByDate(occurrencesInRange(events, selected, selected)).get(selected) ?? []) : null;
+  const listItems = selectedItems ?? sideItems;
+  const listGroups = [...groupByDate(listItems).entries()];
 
   function step(direction: -1 | 1) {
     setAnchor(mode === "month" ? addMonths(anchor!, direction) : addDays(anchor!, direction * 7));
@@ -108,16 +126,18 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
 
   function changeMode(next: Mode) {
     if (next === mode) return;
-    // Keep the user's place: the selected day, else today when it is in view, else the anchor.
     const focus = selected ?? (anchor!.slice(0, 7) === today!.slice(0, 7) ? today! : anchor!);
     setAnchor(focus);
     setMode(next);
   }
 
-  const addDate = selected ?? (inPeriod(today) ? today : startOfMonth(anchor));
-  const visible = selected ? periodOccurrences.filter((o) => o.date === selected) : periodOccurrences;
-  const visibleByDate = [...groupByDate(visible).entries()];
+  function chooseSide(next: Side, focus = false) {
+    setSide(next);
+    setSelected(null);
+    if (focus) tabRefs.current[next]?.focus();
+  }
 
+  const addDate = selected ?? (inPeriod(today) ? today : startOfMonth(anchor));
   const addButton = (
     <button type="button" onClick={() => setEditing({ mode: "add", date: addDate })} className={buttonClasses("primary")}>
       <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -127,178 +147,244 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label={mode === "month" ? "Previous month" : "Previous week"}
-            className={buttonClasses("secondary", "w-11 px-0")}
-          >
-            <ChevronLeft aria-hidden="true" className="size-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => step(1)}
-            aria-label={mode === "month" ? "Next month" : "Next week"}
-            className={buttonClasses("secondary", "w-11 px-0")}
-          >
-            <ChevronRight aria-hidden="true" className="size-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setAnchor(today);
-              setSelected(null);
-            }}
-            className={buttonClasses("ghost")}
-          >
-            Today
-          </button>
-        </div>
-
-        <div role="group" aria-label="Calendar view" className="flex rounded-lg border border-line bg-surface p-0.5">
-          {(["month", "week"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={mode === option}
-              onClick={() => changeMode(option)}
-              className={`min-h-11 rounded-md px-4 text-sm font-medium capitalize transition-colors ${
-                mode === option ? "bg-accent text-accent-contrast" : "text-ink-secondary hover:text-ink"
-              }`}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-
-        {addButton}
-      </div>
-
-      <h2 aria-live="polite" className="mb-3 font-display text-2xl font-semibold">
-        {periodLabel}
-      </h2>
-
-      <div className="overflow-hidden rounded-xl border border-line bg-surface">
-        <div className="grid grid-cols-7 border-b border-line bg-surface-muted text-center text-xs font-semibold text-ink-secondary">
-          {WEEKDAY_LABELS.map((label) => (
-            <div key={label} className="py-2">
-              {label}
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-7">
-          {days.map((day) => {
-            const dayEvents = byDate.get(day) ?? [];
-            const outside = mode === "month" && !inPeriod(day);
-            const isToday = day === today;
-            const isSelected = day === selected;
-            const label = `${formatLongDate(day)}, ${
-              dayEvents.length === 0 ? "no events" : `${dayEvents.length} ${dayEvents.length === 1 ? "event" : "events"}`
-            }${isToday ? ", today" : ""}`;
-            const limit = mode === "month" ? 2 : 6;
-
-            return (
+      <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
+        {/* Calendar, about two thirds */}
+        <div className="min-w-0 lg:col-span-2">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-1">
               <button
-                key={day}
                 type="button"
-                aria-pressed={isSelected}
-                onClick={() => setSelected(isSelected ? null : day)}
-                className={`flex flex-col items-center gap-1 border-b border-r border-line p-1 text-left transition-colors hover:bg-surface-muted sm:items-stretch sm:p-1.5 ${
-                  mode === "month" ? "min-h-14 sm:min-h-24" : "min-h-20 sm:min-h-48"
-                } ${isSelected ? "bg-accent-soft" : ""} ${outside ? "text-ink-muted" : ""}`}
+                onClick={() => step(-1)}
+                aria-label={mode === "month" ? "Previous month" : "Previous week"}
+                className={buttonClasses("secondary", "w-11 px-0")}
               >
-                <span className="sr-only">{label}</span>
-                <span
-                  aria-hidden="true"
-                  className={`flex size-7 items-center justify-center self-center rounded-full font-mono text-sm sm:self-start ${
-                    isToday ? "bg-accent text-accent-contrast" : ""
+                <ChevronLeft aria-hidden="true" className="size-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                aria-label={mode === "month" ? "Next month" : "Next week"}
+                className={buttonClasses("secondary", "w-11 px-0")}
+              >
+                <ChevronRight aria-hidden="true" className="size-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAnchor(today);
+                  setSelected(null);
+                }}
+                className={buttonClasses("ghost")}
+              >
+                Today
+              </button>
+            </div>
+
+            <div role="group" aria-label="Calendar view" className="flex rounded-lg border border-line bg-surface p-0.5">
+              {(["month", "week"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={mode === option}
+                  onClick={() => changeMode(option)}
+                  className={`min-h-11 rounded-md px-4 text-sm font-medium capitalize transition-colors ${
+                    mode === option ? "bg-accent text-accent-contrast" : "text-ink-secondary hover:text-ink"
                   }`}
                 >
-                  {dayOfMonth(day)}
-                </span>
+                  {option}
+                </button>
+              ))}
+            </div>
 
-                {/* Small screens: dots only. The list below carries the details. */}
-                <span aria-hidden="true" className="flex gap-0.5 sm:hidden">
-                  {dayEvents.slice(0, 3).map((o, i) => (
-                    <span key={i} className={`size-1.5 rounded-full ${CATEGORY_DOT[o.event.category]}`} />
-                  ))}
-                </span>
-
-                <span aria-hidden="true" className="hidden min-w-0 flex-col gap-0.5 sm:flex">
-                  {dayEvents.slice(0, limit).map((o) => (
-                    <span
-                      key={o.event.id}
-                      className="flex min-w-0 items-center gap-1 rounded bg-surface-raised px-1 py-0.5 text-xs"
-                    >
-                      <span className={`size-1.5 shrink-0 rounded-full ${CATEGORY_DOT[o.event.category]}`} />
-                      <span className="shrink-0 font-mono text-ink-secondary">{shortTime(o.event.start_time)}</span>
-                      <span className="truncate">{o.event.title}</span>
-                    </span>
-                  ))}
-                  {dayEvents.length > limit && (
-                    <span className="px-1 text-xs text-ink-secondary">+{dayEvents.length - limit} more</span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <StatusMessage message={status.message} />
-
-      <section aria-labelledby="schedule-list-title" className="mt-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="schedule-list-title" className="font-display text-xl font-semibold">
-            {selected ? formatLongDate(selected) : `Events, ${periodLabel}`}
-          </h2>
-          {selected && (
-            <button type="button" onClick={() => setSelected(null)} className={buttonClasses("ghost", "text-accent")}>
-              Show whole {mode}
-            </button>
-          )}
-        </div>
-
-        {visible.length === 0 ? (
-          events.length === 0 ? (
-            <EmptyState
-              as="h3"
-              title="No events yet."
-              description={`Add classes, study sessions, and other plans for Semester ${semesterNumber}.`}
-              action={addButton}
-            />
-          ) : (
-            <p className="flex items-center gap-2 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-6 text-sm text-ink-secondary">
-              <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
-              {selected ? "Nothing planned for this day." : `Nothing planned for this ${mode}.`}
-            </p>
-          )
-        ) : (
-          <div className="flex flex-col gap-4">
-            {visibleByDate.map(([date, items]) => (
-              <div key={date}>
-                {!selected && (
-                  <h3 className="mb-1.5 text-sm font-semibold text-ink-secondary">
-                    {formatWeekday(date)}, {formatLongDate(date).split(", ")[1]}
-                  </h3>
-                )}
-                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-                  {items.map((o) => (
-                    <EventRow
-                      key={`${o.event.id}-${o.date}`}
-                      occurrence={o}
-                      onEdit={() => setEditing({ mode: "edit", event: o.event })}
-                      onDelete={() => setDeleting(o.event)}
-                    />
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {addButton}
           </div>
-        )}
-      </section>
+
+          <h2 aria-live="polite" className="mb-3 font-display text-2xl font-semibold">
+            {periodLabel}
+          </h2>
+
+          <div className="overflow-hidden rounded-xl border border-line bg-surface">
+            <div className="grid grid-cols-7 border-b border-line bg-surface-muted text-center text-xs font-semibold text-ink-secondary">
+              {WEEKDAY_LABELS.map((label) => (
+                <div key={label} className="py-2">
+                  {label}
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7">
+              {days.map((day) => {
+                const dayEvents = byDate.get(day) ?? [];
+                const outside = mode === "month" && !inPeriod(day);
+                const isToday = day === today;
+                const isSelected = day === selected;
+                const label = `${formatLongDate(day)}, ${
+                  dayEvents.length === 0 ? "no events" : `${dayEvents.length} ${dayEvents.length === 1 ? "event" : "events"}`
+                }${isToday ? ", today" : ""}`;
+                const limit = mode === "month" ? 2 : 6;
+
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelected(isSelected ? null : day)}
+                    className={`flex flex-col items-center gap-1 border-b border-r border-line p-1 text-left transition-colors hover:bg-surface-muted sm:items-stretch sm:p-1.5 ${
+                      mode === "month" ? "min-h-14 sm:min-h-24" : "min-h-20 sm:min-h-48"
+                    } ${isSelected ? "bg-accent-soft" : ""} ${outside ? (isSelected ? "text-ink-secondary" : "text-ink-muted") : ""}`}
+                  >
+                    <span className="sr-only">{label}</span>
+                    <span
+                      aria-hidden="true"
+                      className={`flex size-7 items-center justify-center self-center rounded-full font-mono text-sm sm:self-start ${
+                        isToday ? "bg-accent text-accent-contrast" : ""
+                      }`}
+                    >
+                      {dayOfMonth(day)}
+                    </span>
+
+                    {/* Small screens: dots only. The list carries the details. */}
+                    <span aria-hidden="true" className="flex gap-0.5 sm:hidden">
+                      {dayEvents.slice(0, 3).map((o, i) => (
+                        <span key={i} className={`size-1.5 rounded-full ${CATEGORY_DOT[o.event.category]}`} />
+                      ))}
+                    </span>
+
+                    <span aria-hidden="true" className="hidden min-w-0 flex-col gap-0.5 sm:flex">
+                      {dayEvents.slice(0, limit).map((o) => (
+                        <span
+                          key={o.event.id}
+                          className="flex min-w-0 items-center gap-1 rounded bg-surface-raised px-1 py-0.5 text-xs"
+                        >
+                          <span className={`size-1.5 shrink-0 rounded-full ${CATEGORY_DOT[o.event.category]}`} />
+                          <span className="hidden shrink-0 font-mono text-ink-secondary 2xl:inline">{shortTime(o.event.start_time)}</span>
+                          <span className="truncate">{o.event.title}</span>
+                        </span>
+                      ))}
+                      {dayEvents.length > limit && (
+                        <span className="px-1 text-xs text-ink-secondary">+{dayEvents.length - limit} more</span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <StatusMessage message={status.message} />
+        </div>
+
+        {/* Event list, about one third. Only this panel scrolls on large screens. */}
+        <section
+          aria-labelledby="schedule-list-title"
+          className="flex min-w-0 flex-col rounded-xl border border-line bg-surface lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)]"
+          onTouchStart={(e) => {
+            touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }}
+          onTouchEnd={(e) => {
+            const start = touchStart.current;
+            touchStart.current = null;
+            if (!start || selected) return;
+            const dx = e.changedTouches[0].clientX - start.x;
+            const dy = e.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            // Swipe right shows what is on the left (past); swipe left shows upcoming.
+            chooseSide(dx > 0 ? "past" : "upcoming");
+          }}
+        >
+          <div className="border-b border-line p-4">
+            <h2 id="schedule-list-title" className="mb-3 font-display text-xl font-semibold">
+              {selected ? formatLongDate(selected) : "Events"}
+            </h2>
+            {selected ? (
+              <button type="button" onClick={() => setSelected(null)} className={buttonClasses("secondary", "w-full")}>
+                Back to {side === "past" ? "past" : "upcoming"} events
+              </button>
+            ) : (
+              <div
+                role="tablist"
+                aria-label="Which events to show"
+                className="grid grid-cols-2 rounded-lg border border-line bg-surface-muted p-0.5"
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowLeft") chooseSide("past", true);
+                  if (e.key === "ArrowRight") chooseSide("upcoming", true);
+                }}
+              >
+                {SIDES.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    ref={(el) => {
+                      tabRefs.current[value] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`side-tab-${value}`}
+                    aria-selected={side === value}
+                    aria-controls="schedule-list-panel"
+                    tabIndex={side === value ? 0 : -1}
+                    onClick={() => chooseSide(value)}
+                    className={`min-h-11 rounded-md text-sm font-medium transition-colors ${
+                      side === value ? "bg-accent text-accent-contrast" : "text-ink-secondary hover:text-ink"
+                    }`}
+                  >
+                    {label}
+                    <span className="ml-1.5 font-mono text-xs">{value === "past" ? pastItems.length : upcomingItems.length}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div
+            id="schedule-list-panel"
+            role={selected ? undefined : "tabpanel"}
+            aria-labelledby={selected ? undefined : `side-tab-${side}`}
+            tabIndex={0}
+            className="min-h-0 flex-1 overflow-y-auto p-4"
+          >
+            {events.length === 0 ? (
+              <EmptyState
+                as="h3"
+                title="No events yet."
+                description={`Add classes, study sessions, and other plans for Semester ${semesterNumber}.`}
+                action={addButton}
+              />
+            ) : listItems.length === 0 ? (
+              <p className="flex items-center gap-2 text-sm text-ink-secondary">
+                <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
+                {selected
+                  ? "Nothing planned for this day."
+                  : side === "past"
+                    ? `No events in the last ${LIST_DAYS} days.`
+                    : `No events in the next ${LIST_DAYS} days.`}
+              </p>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {listGroups.map(([date, items]) => (
+                  <div key={date}>
+                    {!selected && (
+                      <h3 className="mb-1.5 text-sm font-semibold text-ink-secondary">
+                        {relativeDayLabel(date, today)}
+                        <span className="font-normal"> · {formatLongDate(date).split(", ")[1]}</span>
+                      </h3>
+                    )}
+                    <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface-raised">
+                      {items.map((o) => (
+                        <EventRow
+                          key={`${o.event.id}-${o.date}`}
+                          occurrence={o}
+                          finished={ended(o)}
+                          onEdit={() => setEditing({ mode: "edit", event: o.event })}
+                          onDelete={() => setDeleting(o.event)}
+                        />
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
 
       <Dialog
         open={editing !== null}
@@ -359,25 +445,27 @@ export function ScheduleView({ semesterId, semesterNumber, events }: ScheduleVie
 
 function EventRow({
   occurrence,
+  finished,
   onEdit,
   onDelete,
 }: {
   occurrence: Occurrence;
+  finished: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   const { event } = occurrence;
   return (
-    <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
-      <div className="shrink-0 font-mono text-sm text-ink-secondary sm:w-24">
-        {shortTime(event.start_time)}
-        <span aria-hidden="true">–</span>
-        <span className="sr-only"> to </span>
-        {shortTime(event.end_time)}
-      </div>
+    <li className="flex items-center gap-1 px-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <p className="font-medium sm:truncate">{event.title}</p>
+        <p className="font-mono text-sm text-ink-secondary">
+          {shortTime(event.start_time)}
+          <span aria-hidden="true">–</span>
+          <span className="sr-only"> to </span>
+          {shortTime(event.end_time)}
+          {finished && <span className="ml-2 font-sans text-xs">Finished</span>}
+        </p>
+        <p className={`font-medium ${finished ? "text-ink-secondary" : ""}`}>{event.title}</p>
         <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className={`size-2 rounded-full ${CATEGORY_DOT[event.category]}`} />
@@ -397,18 +485,19 @@ function EventRow({
           )}
         </p>
       </div>
+      <div className="flex shrink-0 flex-col">
+        <button type="button" onClick={onEdit} aria-label={`Edit ${event.title}`} className={buttonClasses("ghost", "px-3")}>
+          <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label={`Delete ${event.title}`}
+          className={buttonClasses("ghost", "px-3 hover:text-danger")}
+        >
+          <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        </button>
       </div>
-      <button type="button" onClick={onEdit} aria-label={`Edit ${event.title}`} className={buttonClasses("ghost", "px-3")}>
-        <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      </button>
-      <button
-        type="button"
-        onClick={onDelete}
-        aria-label={`Delete ${event.title}`}
-        className={buttonClasses("ghost", "px-3 hover:text-danger")}
-      >
-        <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      </button>
     </li>
   );
 }

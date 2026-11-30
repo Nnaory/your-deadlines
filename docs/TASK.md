@@ -174,15 +174,16 @@ Requested by the owner after trying the Phase 2 build with demo data. Details an
 - [ ] Course cards are shorter and sit two per row; the meeting grid grows downward to fit
 
 ### Future (owner plans, design first)
-- [ ] Edit profile: profile photo (link only, never stored in the app or in Supabase Storage; a direct image link or a link from well-known photo sites such as Pinterest), name, bio, and similar. No username: the email identifies the user
+- [ ] Edit profile: profile photo uploaded by the user, size-limited, stored in Supabase Storage (decided, see below), name, bio, and similar. No username: the email identifies the user. The old photo is deleted from Storage when the user replaces or removes it
 - [ ] Time notes: the user writes a note on a chosen date (for example today). The newest note shows on the dashboard, the rest live in the profile
 
-### Open decisions for Phase 2.5
-1. Quotes API: which free service, caching, and the fallback quote list when it is unreachable
-2. "Recently opened files": needs to record when a link is opened (a small table or a column such as `last_opened_at`). Needs a migration and owner approval
-3. Profile photo from Pinterest and similar sites: a pin page URL is not an image URL. Getting the image means fetching the page on the server (risks: SSRF, hotlink blocking). Options: accept only direct image links, or resolve known sites on the server with strict limits
-4. Work suggestion scoring: the weights in FEATURES.md 16.3 are a proposal
-5. Position of the suggestion panel on Deadlines (see DESIGN.md 19.3)
+### Decisions for Phase 2.5 (owner answers)
+1. Deadlines layout: list on the left (2/3), work suggestion on the right (1/3). The earlier "right" was a typing slip
+2. "Recently opened files": approved. Adds a nullable `files.last_opened_at` column (migration)
+3. Profile photo: not a link. The user uploads an image, size-limited, and it is stored in Supabase Storage (treated as our own server). When the user replaces or removes the photo, the old file is deleted from Storage so storage does not fill up. Replaces the earlier "link only" idea. Pinterest-style page links are no longer needed
+4. Quotes: free API chosen by the agent, shown with the author's name when available. Chosen: DummyJSON `https://dummyjson.com/quotes/random` (no key, English, includes author). A built-in fallback list is used when it is unreachable
+5. Work suggestion scoring: weights in FEATURES.md 16.3 are a proposal, adjust after the owner tries it
+6. Order of work: chosen by the agent, in line with the plan (Schedule, Attendance, Deadlines, Courses, File Manager, Dashboard)
 ## Backlog / v2+ (not in v1)
 
 Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but avoid choices that block these.

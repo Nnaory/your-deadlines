@@ -662,7 +662,7 @@ The dashboard should not look empty. It keeps Today's Schedule and Upcoming Dead
   - File Manager, already filtered to that course
   - Schedule, filtered to that course
   - Course detail
-- **Random quote.** An English quote from an international quotes API. A new quote appears on every refresh or page open. Placement is chosen for good composition. A built-in fallback list is used when the API cannot be reached.
+- **Random quote.** An English quote from an international quotes API (DummyJSON, free, no key). A new quote appears on every refresh or page open and is shown with the name of its author when there is one. Placement is chosen for good composition. A built-in fallback list is used when the API cannot be reached.
 - **Recently uploaded files.** The latest links added to the File Manager.
 - **Recently opened files.** The links the user opened last. This needs the app to remember when a link is opened (see `DATABASE.md` section 17).
 - **Other useful items** that suit the layout, for example "this week at a glance" or an attendance streak. The dashboard must stay unique and attractive, not a generic grid of statistic cards.
@@ -707,9 +707,8 @@ The dashboard should not look empty. It keeps Today's Schedule and Upcoming Dead
 Planned by the owner. Design and decisions come before any code.
 
 - **Edit profile.**
-  - Profile photo is a link only. The app never stores the image, and nothing uses Supabase Storage, so it takes no storage.
-  - The link may point to an image on the internet or to a well-known photo platform such as Pinterest, so these links should be supported.
+  - Profile photo is an uploaded image. The size is limited (small file, a few users) and the file is stored in Supabase Storage, treated as the app's own server. When the user replaces or removes the photo, the old file is deleted from Storage so it does not fill up. (Changed from "link only" by the owner.)
   - Editable fields: name, bio, and similar. There is no username. The email identifies the user.
 - **Time notes.** The user can write a note or story on a chosen date (for example today). The newest note appears on the dashboard. All notes are listed in the profile.
 
-Open points: how a Pinterest or similar link becomes an image (a pin page is not an image file), and where profile data is stored (`DATABASE.md` section 17).
+Open points: the exact size limit and accepted image types, and where profile data is stored (`DATABASE.md` section 17).
