@@ -714,3 +714,20 @@ Requested by the owner and built after the Phase 2.5 screens.
 - **Time notes.** The user can write a note or story on a chosen date (for example today). The newest note appears on the dashboard. All notes are listed in the profile.
 
 Details as built: the browser scales the picture to a 384 px square, at most 300 KB, JPG, PNG, or WebP (checked on the server by file content). The photo is private and shown through a short-lived signed address. Notes belong to the user, not to a semester, so they stay when the active semester changes. The profile is at `/profile`; the notes are in its "Time notes" section.
+
+---
+
+# 17. Final Features for v1.0 (planned)
+
+Requested by the owner. Full plan, flows, limits, and checks are in `V1_PLAN.md`. Summary:
+
+- **17.1 Schedule import.** The user uploads a calendar file (`.ics`, the standard export of Google Calendar, Apple Calendar, Outlook, and many university timetables), checks a preview, and saves all chosen events in one step. Supported: title, date, start and end, location, notes, weekly repeat (until a date or a count), time zones. Not supported (shown as skipped): all-day events, events that cross midnight, other repeat rules, and single-day exceptions. Events can be matched to a course and categorized in the preview. Limits: 1 MB, 500 events, file content is only read, never fetched.
+- **17.2 Two languages.** English (default) and Indonesian, chosen in Settings and remembered per user. All interface text, messages, and date and time formats follow it. User-written data, quotes, and docs are not translated.
+- **17.3 Expression card.** On the dashboard, a card with a face that changes expression at random and a greeting next to it (a new random greeting on every open). When a deadline that is not done is less than 3 hours away, the face panics, the card turns a striking color, and a note asks the user to finish the task as soon as possible. Otherwise it is only a friendly card.
+- **17.4 Interface polish.** Real date and time on the right of every page header, a small credit line (made by Nnaory, 2026), the logo, a background with fine lines, and an own loading animation (a planet with a dashed ring, speeding up and slowing down).
+
+Feature boundaries (section 12) still apply. The expression card only reads deadlines. The calendar import only writes schedule events.
+
+# 18. Future Features (not scheduled)
+
+Recorded in `FUTURE.md`: an interactive notes wall, a Pomodoro timer, and an AI question and answer feature (needs discussion).

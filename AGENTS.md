@@ -14,6 +14,8 @@ Specs live in `docs/`. Read the ones that apply before changing code:
 | `docs/DATABASE.md` | Schema, RLS, decisions (section 16), planned data (section 17) |
 | `docs/DESIGN.md` | Visual and interaction rules, page refinements (section 19) |
 | `docs/ROADMAP.md` | Phases and the agent execution rules (section 13) |
+| `docs/V1_PLAN.md` | The plan for everything between Phase 2.5 and the v1.0 release (polish, language, calendar import, expression card) |
+| `docs/FUTURE.md` | Ideas for v1.1 and later. Do not build them without the owner's go-ahead |
 | `docs/TASK.md` | Current task list and open decisions. Update it as you finish work |
 
 If documents conflict, the order is: the owner's latest instruction, then `FEATURES.md` and `DATABASE.md`, then `ARCHITECTURE.md`, then `DESIGN.md`.

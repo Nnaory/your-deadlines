@@ -583,3 +583,13 @@ Conventions learned while building the MVP. They add to section 15.
 - `src/app/(workspace)/profile/`: page, `avatar-editor.tsx` (scales the picture in the browser), `profile-form.tsx`, `notes-list.tsx`, and the server actions.
 - `src/components/shell/profile-chip.tsx` and `src/components/profile/avatar.tsx`: sidebar chip and round photo with a letter fallback.
 - Server actions receive the photo as `FormData`. The default body limit (1 MB) is enough because the browser sends at most 300 KB.
+
+## 17. Planned Architecture for v1.0 Final and Later (not built)
+
+Details in `V1_PLAN.md`. Decisions are open until the owner answers.
+
+- **Language layer (F2).** Proposal: typed dictionaries `src/lib/i18n/en.ts` and `id.ts`, `t()` for server code, a provider and `useT()` for client components, language stored in `user_settings.language` with a cookie copy `yd-lang`. The `<html lang>` attribute follows the setting, applied on the client the way the theme is (the root layout must not read cookies outside `<Suspense>`). Validation functions return message keys, and the screen translates them. A script checks key parity and finds hard-coded text. Alternative: `next-intl`.
+- **Calendar import (F1).** Proposal: a pure parser in `src/lib/schedule/ics.ts` for the supported subset, a preview in the browser, one server action that validates every field again and saves all events in a single insert. No file content or address inside the file is ever fetched. Alternative: an iCalendar library.
+- **Expression card (F3).** Pure function for the urgent state in `src/lib/deadlines/`, a client component for the face loop (pauses when the tab is hidden, stops with reduced motion), the greeting and first face chosen on the server per request like the quote.
+- **Loader (P4) and background (P3).** CSS only, theme tokens, no library.
+- **AI question and answer (future).** Server-side only API key, function calling over the signed-in user's own database access (row-level security stays in force), read only, per-user limits, opt-in. See `FUTURE.md` section 3.

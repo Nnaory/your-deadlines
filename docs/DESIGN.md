@@ -843,3 +843,39 @@ Permintaan setelah pengguna mencoba build Phase 2 dengan data demo. Alasan umum:
 - Halaman Profile: tiga kartu, yaitu Photo (ganti atau hapus, ada keterangan batas ukuran), About you (email, nama, bio dengan penghitung 500 karakter), dan Time notes (daftar catatan terbaru di atas, tambah dan ubah lewat dialog).
 - Dashboard: kartu catatan terbaru di bawah kutipan (empat baris, tautan "All notes" ke bagian catatan di profil). Tanpa catatan, kartu mengajak menulis. Sapaan memakai nama depan.
 - Foto bersifat dekoratif (`alt` kosong), nama dan email tetap ada sebagai teks.
+
+---
+
+## 20. Polish v1.0 (rencana, belum dibuat)
+
+Permintaan pengguna setelah mencoba Phase 2.5 dan profil. Rencana lengkap ada di `V1_PLAN.md`.
+
+### 20.1 Header halaman: tanggal dan jam
+
+- Kanan header halaman kosong. Isi dengan tanggal dan jam nyata dari perangkat pengguna, kecil dan tidak mencolok (teks sekunder, angka memakai font mono). Mengikuti bahasa yang dipilih. Di mobile pindah ke bawah judul.
+
+### 20.2 Sapaan dan kartu ekspresi
+
+- Sapaan dua baris: baris pertama sapaan sesuai waktu dengan nama depan (contoh "Good Night, Nao."), baris kedua kalimat ramah yang acak (contoh "How are you today?", "What do you do now?", "Let's check your track"). Berganti tiap halaman dibuka.
+- Sapaan diganti menjadi kartu di bagian atas dashboard. Di kartu ada ekspresi (gaya `(>_<)`) yang bergerak dan berganti acak secara real time, sapaan di sebelahnya. Kartu di bawah sapaan bergeser ke bawah kartu ini.
+- Kondisi mendesak (tugas belum selesai dan sisa waktu kurang dari 3 jam): ekspresi panik, kartu berwarna mencolok, ada keterangan tugas mana yang belum selesai dan ajakan mengerjakannya secepatnya. Warna tidak boleh menjadi satu-satunya penanda. Gerakan berhenti jika pengguna memilih `prefers-reduced-motion`.
+
+### 20.3 Logo
+
+- File sumber: `src/icons/logo-icon-light.svg` dan `logo-icon-dark.svg` (huruf D dengan berlian kecil di dalam kotak membulat). Pakai versi terang di tema terang dan versi gelap di tema gelap. Dipakai di sidebar, top bar mobile, halaman login, favicon, dan ikon aplikasi. Blok metadata di dalam file dibuang pada salinan yang disajikan.
+
+### 20.4 Latar belakang
+
+- Latar tidak polos: garis-garis halus (usulan: garis seperti buku catatan), kontras sangat rendah, warna berbeda untuk terang dan gelap, tidak boleh menurunkan kontras teks. Kartu tetap memakai warna permukaan penuh.
+
+### 20.5 Animasi memuat
+
+- Lingkaran seperti planet dengan garis putus-putus yang mengelilinginya secara diagonal (terlihat 3D). Geraknya cepat, lambat, cepat, lambat, berulang. Menggantikan bayangan kartu kosong. Warna dari token tema. Jika `prefers-reduced-motion`, tidak berputar. Ditampilkan setelah jeda singkat agar tidak berkedip pada halaman yang cepat. Label "Loading" untuk pembaca layar.
+
+### 20.6 Kredit
+
+- Teks kecil dan redup: "Your Deadlines · dibuat oleh Nnaory · 2026", di bagian bawah halaman Settings (blok About, dengan tautan ke profil GitHub) dan kecil di halaman login. Tidak di sidebar atau dashboard.
+
+### 20.7 Dua bahasa
+
+- Pilihan bahasa di Settings (English default, Bahasa Indonesia). Teks Indonesia lebih panjang: periksa tombol, tab, dan kotak sempit di kedua bahasa. Format tanggal dan jam mengikuti bahasa.

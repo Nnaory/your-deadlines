@@ -189,6 +189,42 @@ Requested by the owner after trying the Phase 2 build with demo data. Details an
 4. Quotes: free API chosen by the agent, shown with the author's name when available. Chosen: DummyJSON `https://dummyjson.com/quotes/random` (no key, English, includes author). A built-in fallback list is used when it is unreachable
 5. Work suggestion scoring: weights in FEATURES.md 16.3 are a proposal, adjust after the owner tries it
 6. Order of work: chosen by the agent, in line with the plan (Schedule, Attendance, Deadlines, Courses, File Manager, Dashboard)
+## v1.0 final (planned, owner approved the list; details in `docs/V1_PLAN.md`)
+
+One item at a time, then owner review. Recommended order: language layer first, then moving the text, then UI polish, then the expression card, then calendar import, then final checks and deploy.
+
+### Bugs (fixed)
+- [x] B1/B2: after a course shortcut (course detail, files, schedule, attendance), from the Courses page and from the dashboard tiles, the next page could not be clicked until a refresh. Cause: a modal `<dialog>` stayed open in the hidden previous page and made the document inert. Fix: `Dialog` closes the native dialog when hidden or unmounted, and the shortcut links close their dialog first. Verified with real mouse clicks on all 9 paths (4 shortcuts x 2 pages, plus the Files link in the meeting dialog)
+
+### UI polish (not started)
+- [ ] P1: small real date and time (device clock) on the right of every page header; more varied greetings in two lines (for example "Good Night, Nao." then "How are you today?", "What do you do now?", "Let's check your track"), random on every page open
+- [ ] P2: use the logo from `src/icons/` (`logo-icon-light.svg`, `logo-icon-dark.svg`): sidebar, top bar, login pages, favicon and app icons. Strip the embedded metadata in the served copies
+- [ ] P3: background that is not plain: faint line pattern, light and dark, never lowering text contrast
+- [ ] P4: own loading animation: a planet-like circle with a dashed ring orbiting diagonally (looks 3D), speed going fast, slow, fast, slow; replaces the empty card placeholders; reduced-motion safe
+- [ ] P5: small credit "made by Nnaory, 2026" (Settings "About", and small on the login pages), link to the GitHub profile
+
+### Final features (not started)
+- [ ] F1: import the schedule from a calendar file (`.ics`): upload, preview with checkboxes, course and category per row, duplicates marked, all-or-nothing save. Limits and safety rules in `V1_PLAN.md`
+- [ ] F2: two languages, English (default) and Indonesian, chosen in Settings, stored per user (`user_settings.language`) with a cookie copy. Covers all text, messages, dates, and the page language. Steps in `V1_PLAN.md`
+- [ ] F3: expression card on the dashboard in place of the greeting: moving face expressions at random, the greeting next to it, and a panic state with a striking color and a "finish it now" note when an unfinished deadline is less than 3 hours away
+
+### Before the release
+- [ ] `npm run build` passes (not run yet in Phase 2.5)
+- [ ] Accessibility and responsive checks in both languages, both themes, desktop and mobile
+- [ ] Postponed deploy tasks (see Backlog), then release v1.0
+
+### Decisions needed (see `V1_PLAN.md` section 5)
+1. Language layer: own small layer (proposed) or `next-intl`
+2. Calendar import: own small parser (proposed) or a library; non-weekly repeats skipped (proposed) or expanded
+3. Expression card: text faces (proposed) or SVG; whether tasks overdue by less than 3 hours also make it panic (proposed: yes)
+4. Background pattern style (proposed: faint ruled lines)
+5. Clock style and time zone name; language switch on the login page (proposed: yes)
+
+### Future plans (v1.1 and later, recorded in `docs/FUTURE.md`)
+- Interactive time-notes wall: notes pinned like paper on a wall in the profile, wall can be widened, notes can be stacked or cleared, two modes (display: drag onto the board; save: drag to the storage area next to it)
+- Pomodoro timer for studying (helper feature, not a main feature)
+- AI question and answer (needs a discussion first): Gemini API, how the AI finds information in the database, privacy and limits
+- More plans from the owner will be added over time
 ## Backlog / v2+ (not in v1)
 
 Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but avoid choices that block these.
@@ -213,6 +249,7 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 
 1. Form validation library: none yet; revisit if Phase 2 forms grow
 2. Testing strategy (browser and axe checks are run ad hoc with a temporary test user; no committed test suite yet)
-3. Phase 2.5 decisions listed above
+3. Phase 2.5 decisions: answered, see above
+4. v1.0 final decisions: listed above
 
 Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema §16 accepted.
