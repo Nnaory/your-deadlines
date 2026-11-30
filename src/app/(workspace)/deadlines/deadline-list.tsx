@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useSyncExternalStore } from "react";
 import { Check, Clock, Pencil, Plus, Trash2 } from "lucide-react";
@@ -11,6 +11,7 @@ import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Deadline } from "@/lib/data/deadlines";
 import { groupDeadlines, type DeadlineGroupKey } from "@/lib/deadlines/groups";
 import { formatLongDate } from "@/lib/schedule/dates";
+import { localNow, subscribeMinute } from "@/lib/schedule/local";
 import type { FormResult } from "@/lib/validation/form-result";
 import { PRIORITY_LABELS, type DeadlineDraft } from "@/lib/validation/deadline";
 import { createDeadlineAction, deleteDeadlineAction, setDeadlineDoneAction, updateDeadlineAction } from "./actions";
@@ -25,16 +26,7 @@ const GROUPS: { key: DeadlineGroupKey; title: string; empty: string }[] = [
   { key: "completed", title: "Completed", empty: "Nothing completed yet." },
 ];
 
-/** Local "YYYY-MM-DD HH:MM", changing once a minute. The server render gets null. */
-function localNow(): string {
-  const now = new Date();
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`;
-}
-function subscribeMinute(onChange: () => void) {
-  const timer = setInterval(onChange, 30_000);
-  return () => clearInterval(timer);
-}
+
 
 function draftFrom(deadline?: Deadline): DeadlineDraft {
   return {

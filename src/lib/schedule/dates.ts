@@ -93,4 +93,15 @@ export function formatWeekRange(anchor: string): string {
   return `${shortDay.format(parseDate(first))} to ${shortDay.format(parseDate(last))} ${year}`;
 }
 
+const shortWeekdayDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/** "Today", "Tomorrow", "Yesterday", or a short date such as "Mon, 2 Nov". */
+export function relativeDayLabel(value: string, today: string): string {
+  const diff = daysBetween(today, value);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  if (diff === -1) return "Yesterday";
+  return shortWeekdayDay.format(parseDate(value));
+}
+
 export const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;

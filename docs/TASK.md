@@ -124,9 +124,9 @@ Verified in Edge (43 browser checks: create flow and validation, course CRUD, se
 - [x] Meeting detail: number, date, attendance, linked links by category (Files form has an optional meeting). Summary progress counts (`Summary 4/5`) left to Phase 3 course progress
 
 ### Dashboard
-- [ ] Today's Schedule
-- [ ] Upcoming Deadlines
-- [ ] Empty states
+- [x] Today's Schedule (time range, title, category, location, weekly mark; finished events dimmed)
+- [x] Upcoming Deadlines (overdue first, then due soon; Today / Tomorrow labels; up to 6, link to all)
+- [x] Empty states
 
 ### Cross-cutting
 - [x] Data access layer separated from UI (`src/lib/data`, see `docs/ARCHITECTURE.md` §15)
