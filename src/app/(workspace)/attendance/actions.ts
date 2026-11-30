@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { msg } from "@/lib/i18n";
 import { addMeetings, deleteMeeting, setAttendance, updateMeeting } from "@/lib/data/meetings";
 import { isUuid } from "@/lib/validation/academic";
 import type { FormResult } from "@/lib/validation/form-result";
@@ -14,14 +15,14 @@ import {
 
 export async function addMeetingsAction(input: { courseId: string; count: string }): Promise<FormResult<"count">> {
   await requireUser();
-  if (!isUuid(input?.courseId)) return { ok: false, error: "Course not found." };
+  if (!isUuid(input?.courseId)) return { ok: false, error: msg("course.errNotFound") };
 
   const { value, error } = parseMeetingCount(input.count);
   if (!value) return { ok: false, fieldErrors: { count: error } };
 
   // RLS rejects a course that is not the user's own.
   const result = await addMeetings(input.courseId, value);
-  if (!result.ok) return { ok: false, fieldErrors: { count: "A course can have up to 100 meetings." } };
+  if (!result.ok) return { ok: false, fieldErrors: { count: msg("at.errMax") } };
 
   revalidatePath("/", "layout");
   return { ok: true };
@@ -32,7 +33,7 @@ export async function updateMeetingAction(input: {
   meeting: MeetingDraft;
 }): Promise<FormResult<keyof MeetingDraft>> {
   await requireUser();
-  if (!isUuid(input?.id)) return { ok: false, error: "Meeting not found." };
+  if (!isUuid(input?.id)) return { ok: false, error: msg("at.errNotFound") };
 
   const { value, errors } = validateMeeting(input.meeting ?? {});
   if (!value) return { ok: false, fieldErrors: errors };
@@ -40,8 +41,8 @@ export async function updateMeetingAction(input: {
   const result = await updateMeeting(input.id, value);
   if (!result.ok) {
     return result.kind === "meeting_number_taken"
-      ? { ok: false, fieldErrors: { number: "Another meeting in this course already uses this number." } }
-      : { ok: false, error: "Some values are not valid." };
+      ? { ok: false, fieldErrors: { number: msg("at.errNumberTaken") } }
+      : { ok: false, error: msg("sch.errInvalid") };
   }
 
   revalidatePath("/", "layout");
@@ -50,8 +51,8 @@ export async function updateMeetingAction(input: {
 
 export async function setAttendanceAction(input: { meetingId: string; status: string | null }): Promise<FormResult> {
   await requireUser();
-  if (!isUuid(input?.meetingId)) return { ok: false, error: "Meeting not found." };
-  if (input.status !== null && !isAttendanceStatus(input.status)) return { ok: false, error: "Choose present or absent." };
+  if (!isUuid(input?.meetingId)) return { ok: false, error: msg("at.errNotFound") };
+  if (input.status !== null && !isAttendanceStatus(input.status)) return { ok: false, error: msg("at.errStatus") };
 
   await setAttendance(input.meetingId, input.status);
   revalidatePath("/", "layout");
@@ -60,7 +61,7 @@ export async function setAttendanceAction(input: { meetingId: string; status: st
 
 export async function deleteMeetingAction(id: string): Promise<FormResult> {
   await requireUser();
-  if (!isUuid(id)) return { ok: false, error: "Meeting not found." };
+  if (!isUuid(id)) return { ok: false, error: msg("at.errNotFound") };
 
   await deleteMeeting(id);
   revalidatePath("/", "layout");

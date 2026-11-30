@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { useT } from "@/lib/i18n/client";
+import type { Msg } from "@/lib/i18n";
 import { MEETING_LIMITS, type MeetingDraft } from "@/lib/validation/meeting";
 import { UNEXPECTED_ERROR, type FormResult } from "@/lib/validation/form-result";
 
@@ -12,7 +14,7 @@ type FormShellProps<Fields extends string> = {
   onSubmit: () => Promise<FormResult<Fields>>;
   onDone: () => void;
   onCancel: () => void;
-  onErrors: (errors: Partial<Record<Fields, string>>) => void;
+  onErrors: (errors: Partial<Record<Fields, Msg>>) => void;
   children: React.ReactNode;
 };
 
@@ -25,7 +27,8 @@ function FormShell<Fields extends string>({
   onErrors,
   children,
 }: FormShellProps<Fields>) {
-  const [formError, setFormError] = useState<string>();
+  const { t, tm } = useT();
+  const [formError, setFormError] = useState<Msg>();
   const [pending, startTransition] = useTransition();
 
   function submit(e: React.FormEvent) {
@@ -49,12 +52,12 @@ function FormShell<Fields extends string>({
       {children}
       {formError && (
         <p role="alert" className="text-sm text-danger">
-          {formError}
+          {tm(formError)}
         </p>
       )}
       <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" onClick={onCancel} disabled={pending} className={buttonClasses("secondary")}>
-          Cancel
+          {t("common.cancel")}
         </button>
         <button type="submit" disabled={pending} className={buttonClasses("primary")}>
           {pending ? pendingLabel : submitLabel}
@@ -75,29 +78,30 @@ export function AddMeetingsForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
+  const { t, tm } = useT();
   const [count, setCount] = useState(initialCount);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<Msg>();
 
   return (
     <FormShell
-      submitLabel="Add meetings"
-      pendingLabel="Adding…"
+      submitLabel={t("at.addMeetings")}
+      pendingLabel={t("common.adding")}
       onSubmit={() => onSubmit(count)}
       onDone={onDone}
       onCancel={onCancel}
       onErrors={(errors) => setError(errors.count)}
     >
       <Field
-        label="How many meetings"
+        label={t("at.howMany")}
         type="number"
         inputMode="numeric"
         min={MEETING_LIMITS.addAtOnce.min}
         max={MEETING_LIMITS.addAtOnce.max}
         value={count}
         onChange={(e) => setCount(e.target.value)}
-        hint="They are numbered after the last meeting of this course."
+        hint={t("at.howManyHint")}
         required
-        error={error}
+        error={tm(error)}
       />
     </FormShell>
   );
@@ -114,13 +118,14 @@ export function EditMeetingForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
+  const { t, tm } = useT();
   const [meeting, setMeeting] = useState(initial);
-  const [errors, setErrors] = useState<Partial<Record<keyof MeetingDraft, string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<keyof MeetingDraft, Msg>>>({});
 
   return (
     <FormShell
-      submitLabel="Save changes"
-      pendingLabel="Saving…"
+      submitLabel={t("common.saveChanges")}
+      pendingLabel={t("common.saving")}
       onSubmit={() => onSubmit(meeting)}
       onDone={onDone}
       onCancel={onCancel}
@@ -128,7 +133,7 @@ export function EditMeetingForm({
     >
       <div className="grid grid-cols-[7rem_1fr] gap-3">
         <Field
-          label="Number"
+          label={t("at.number")}
           type="number"
           inputMode="numeric"
           min={MEETING_LIMITS.number.min}
@@ -136,14 +141,14 @@ export function EditMeetingForm({
           value={meeting.number}
           onChange={(e) => setMeeting((m) => ({ ...m, number: e.target.value }))}
           required
-          error={errors.number}
+          error={tm(errors.number)}
         />
         <Field
-          label="Date (optional)"
+          label={t("at.dateOpt")}
           type="date"
           value={meeting.date}
           onChange={(e) => setMeeting((m) => ({ ...m, date: e.target.value }))}
-          error={errors.date}
+          error={tm(errors.date)}
         />
       </div>
     </FormShell>

@@ -32,7 +32,7 @@ async function AttendanceContent() {
 
   return (
     <>
-      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title="Attendance" />
+      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title={t("nav.attendance")} />
       <AttendanceView semesterNumber={semester.number} courses={courses} meetings={meetings} files={files} />
     </>
   );

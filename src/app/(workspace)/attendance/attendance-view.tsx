@@ -12,7 +12,8 @@ import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Course } from "@/lib/data/courses";
 import type { FileLink } from "@/lib/data/files";
 import type { Meeting } from "@/lib/data/meetings";
-import { formatLongDate } from "@/lib/schedule/dates";
+import type { MessageKey } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
 import { localToday, subscribeNever } from "@/lib/schedule/local";
 import { FILE_CATEGORIES, FILE_CATEGORY_LABELS, urlDomain } from "@/lib/validation/file";
 import type { FormResult } from "@/lib/validation/form-result";
@@ -29,11 +30,11 @@ const TILE_CLASSES: Record<TileState, string> = {
   upcoming: "border border-dashed border-line-strong bg-transparent text-ink-muted",
 };
 
-const STATE_LABELS: Record<TileState, string> = {
-  present: "Present",
-  absent: "Absent",
-  unrecorded: "Not recorded",
-  upcoming: "Upcoming",
+const STATE_LABELS: Record<TileState, MessageKey> = {
+  present: "attendance.present",
+  absent: "attendance.absent",
+  unrecorded: "at.unrecorded",
+  upcoming: "at.upcoming",
 };
 
 function tileState(meeting: Meeting, today: string): TileState {
@@ -46,7 +47,11 @@ function StateIcon({ state, className }: { state: TileState; className: string }
   if (state === "present") return <Check aria-hidden="true" className={className} strokeWidth={3} />;
   if (state === "absent") return <X aria-hidden="true" className={className} strokeWidth={3} />;
   if (state === "upcoming") return <Clock aria-hidden="true" className={className} />;
-  return <span aria-hidden="true" className={`${className} text-center leading-none`}>·</span>;
+  return (
+    <span aria-hidden="true" className={`${className} text-center leading-none`}>
+      ·
+    </span>
+  );
 }
 
 type Dialogs =
@@ -58,6 +63,7 @@ type Dialogs =
 type AttendanceViewProps = { semesterNumber: number; courses: Course[]; meetings: Meeting[]; files: FileLink[] };
 
 export function AttendanceView({ semesterNumber, courses, meetings, files }: AttendanceViewProps) {
+  const { t, tp, tm, fmt } = useT();
   const today = useSyncExternalStore(subscribeNever, localToday, () => null);
   const [dialog, setDialog] = useState<Dialogs>(null);
   const [deleting, setDeleting] = useState<Meeting | null>(null);
@@ -76,11 +82,11 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
   if (courses.length === 0) {
     return (
       <EmptyState
-        title="Add a course first."
-        description={`Meetings belong to a course. Semester ${semesterNumber} has none yet.`}
+        title={t("fl.addCourseFirst")}
+        description={t("at.noCourseBody", { number: semesterNumber })}
         action={
           <Link href="/courses" className={buttonClasses("primary")}>
-            Go to Courses
+            {t("fl.goCourses")}
           </Link>
         }
       />
@@ -100,10 +106,15 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
     setRecordError(null);
     try {
       const result = await mutate(() => setAttendanceAction({ meetingId: meeting.id, status: next }));
-      if (!result.ok) setRecordError(result.error ?? "Couldn’t save attendance.");
-      else status.show(next ? `Meeting ${meeting.number} marked ${ATTENDANCE_LABELS[next].toLowerCase()}.` : "Attendance cleared.");
+      if (!result.ok) setRecordError(result.error ? tm(result.error) : t("at.saveFailed"));
+      else
+        status.show(
+          next
+            ? t("at.marked", { number: meeting.number, status: t(ATTENDANCE_LABELS[next]).toLowerCase() })
+            : t("at.cleared"),
+        );
     } catch {
-      setRecordError("Couldn’t save attendance. Check your connection and try again.");
+      setRecordError(t("at.saveFailedNet"));
     } finally {
       setRecording(false);
     }
@@ -132,7 +143,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
               className={buttonClasses(list.length === 0 ? "primary" : "secondary")}
             >
               <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              Add meetings
+              {t("at.addMeetings")}
             </button>
           );
 
@@ -154,20 +165,18 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
 
               {list.length === 0 ? (
                 <div className="flex flex-col items-start gap-3">
-                  <p className="text-sm text-ink-secondary">No meetings yet. Add them to start recording attendance.</p>
+                  <p className="text-sm text-ink-secondary">{t("at.noMeetings")}</p>
                   {addButton}
                 </div>
               ) : (
                 <>
                   <p className="mb-3 text-sm text-ink-secondary">
-                    <span className="font-mono text-ink">{list.length}</span> {list.length === 1 ? "meeting" : "meetings"} ·{" "}
-                    <span className="font-mono text-ink">{present}</span> present ·{" "}
-                    <span className="font-mono text-ink">{absent}</span> absent ·{" "}
-                    <span className="font-mono text-ink">{list.length - recorded}</span> not recorded
+                    {tp("at.meetingCount", list.length)} · {present} {t("course.present")} · {absent} {t("course.absent")} ·{" "}
+                    {list.length - recorded} {t("course.notRecorded")}
                     {recorded > 0 && (
                       <>
                         {" · "}
-                        <span className="font-mono text-ink">{Math.round((present / recorded) * 100)}%</span> attended
+                        {t("course.attendedPct", { percent: Math.round((present / recorded) * 100) })}
                       </>
                     )}
                   </p>
@@ -179,10 +188,10 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                           <button
                             type="button"
                             onClick={() => setDialog({ kind: "detail", meetingId: meeting.id })}
-                            aria-label={`Meeting ${meeting.number}, ${STATE_LABELS[state].toLowerCase()}${
-                              meeting.date ? `, ${formatLongDate(meeting.date)}` : ""
+                            aria-label={`${t("at.tileAria", { number: meeting.number, state: t(STATE_LABELS[state]).toLowerCase() })}${
+                              meeting.date ? `, ${fmt.long(meeting.date)}` : ""
                             }`}
-                            title={`Meeting ${meeting.number} · ${STATE_LABELS[state]}`}
+                            title={`${t("cd.meetingN", { number: meeting.number })} · ${t(STATE_LABELS[state])}`}
                             className={`flex h-12 w-full min-w-12 flex-col items-center justify-center gap-0.5 rounded-lg transition-opacity hover:opacity-80 ${TILE_CLASSES[state]}`}
                           >
                             <span className="font-mono text-sm leading-none font-medium">{meeting.number}</span>
@@ -202,10 +211,10 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
       <Dialog
         open={dialog?.kind === "detail" && !!open}
         onClose={closeDialog}
-        title={open ? `Meeting ${open.number}` : "Meeting"}
+        title={open ? t("cd.meetingN", { number: open.number }) : ""}
         description={
           open && openCourse
-            ? `${openCourse.code} · ${openCourse.name}${open.date ? ` · ${formatLongDate(open.date)}` : ""}`
+            ? `${openCourse.code} · ${openCourse.name}${open.date ? ` · ${fmt.long(open.date)}` : ""}`
             : undefined
         }
       >
@@ -213,7 +222,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
           <div className="flex flex-col gap-5">
             <div>
               <p id="attendance-label" className="mb-2 text-sm font-medium">
-                Attendance
+                {t("at.attendance")}
               </p>
               <div role="group" aria-labelledby="attendance-label" className="grid grid-cols-2 gap-2">
                 {(["present", "absent"] as const).map((option) => (
@@ -232,14 +241,13 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                     }`}
                   >
                     <StateIcon state={option} className="size-4" />
-                    {ATTENDANCE_LABELS[option]}
+                    {t(ATTENDANCE_LABELS[option])}
                   </button>
                 ))}
               </div>
               <div className="mt-2 flex items-center justify-between gap-3">
                 <p className="text-sm text-ink-secondary">
-                  {open.attendance ? "Tap the other option to change it." : "Not recorded yet."}
-                  {" "}Illness or permission counts as absent.
+                  {open.attendance ? t("at.tapOther") : t("at.notRecordedYet")} {t("at.illness")}
                 </p>
                 {open.attendance && (
                   <button
@@ -248,7 +256,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                     onClick={() => record(open, null)}
                     className={buttonClasses("ghost", "shrink-0")}
                   >
-                    Clear
+                    {t("common.clear")}
                   </button>
                 )}
               </div>
@@ -271,7 +279,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                 className={buttonClasses("ghost", "hover:text-danger")}
               >
                 <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                Delete meeting
+                {t("at.deleteMeeting")}
               </button>
               <button
                 type="button"
@@ -279,7 +287,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                 className={buttonClasses("secondary")}
               >
                 <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                Edit number or date
+                {t("at.editMeeting")}
               </button>
             </div>
           </div>
@@ -289,7 +297,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
       <Dialog
         open={dialog?.kind === "edit" && !!open}
         onClose={closeDialog}
-        title="Edit meeting"
+        title={t("at.editTitle")}
         description={openCourse ? `${openCourse.code} · ${openCourse.name}` : undefined}
       >
         {dialog?.kind === "edit" && open && (
@@ -298,7 +306,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
             onSubmit={(meeting) => mutate(() => updateMeetingAction({ id: open.id, meeting }))}
             onDone={() => {
               closeDialog();
-              status.show("Changes saved.");
+              status.show(t("common.changesSaved"));
             }}
             onCancel={() => setDialog({ kind: "detail", meetingId: open.id })}
           />
@@ -308,7 +316,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
       <Dialog
         open={dialog?.kind === "add" && !!addCourse}
         onClose={closeDialog}
-        title="Add meetings"
+        title={t("at.addTitle")}
         description={addCourse ? `${addCourse.code} · ${addCourse.name}` : undefined}
       >
         {dialog?.kind === "add" && addCourse && (
@@ -317,7 +325,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
             onSubmit={(count) => mutate(() => addMeetingsAction({ courseId: addCourse.id, count }))}
             onDone={() => {
               closeDialog();
-              status.show("Meetings added.");
+              status.show(t("at.added"));
             }}
             onCancel={closeDialog}
           />
@@ -327,15 +335,15 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
-        title={`Delete meeting ${deleting?.number ?? ""}?`}
-        description="Its attendance record is deleted too. Links to this meeting stay in Files, without the meeting."
-        confirmLabel="Delete meeting"
+        title={t("at.deleteTitle", { number: deleting?.number ?? "" })}
+        description={t("at.deleteBody")}
+        confirmLabel={t("at.deleteMeeting")}
         onConfirm={async () => {
           if (!deleting) return;
           const meeting = deleting;
           const result = await mutate(() => deleteMeetingAction(meeting.id));
-          if (!result.ok) return result.error ?? "Couldn’t delete the meeting.";
-          status.show("Meeting deleted.");
+          if (!result.ok) return result.error ? tm(result.error) : t("at.deleteFailed");
+          status.show(t("at.deleted"));
         }}
       />
     </>
@@ -343,18 +351,16 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
 }
 
 function Legend() {
+  const { t } = useT();
   const states: TileState[] = ["present", "absent", "unrecorded", "upcoming"];
   return (
-    <ul aria-label="Legend" className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-secondary">
+    <ul aria-label={t("at.legend")} className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-secondary">
       {states.map((state) => (
         <li key={state} className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className={`flex size-6 items-center justify-center rounded-md ${TILE_CLASSES[state]}`}
-          >
+          <span aria-hidden="true" className={`flex size-6 items-center justify-center rounded-md ${TILE_CLASSES[state]}`}>
             <StateIcon state={state} className="size-3" />
           </span>
-          {STATE_LABELS[state]}
+          {t(STATE_LABELS[state])}
         </li>
       ))}
     </ul>
@@ -362,16 +368,17 @@ function Legend() {
 }
 
 function MeetingFiles({ files, onNavigate }: { files: FileLink[]; onNavigate: () => void }) {
+  const { t } = useT();
   return (
     <div>
-      <p className="mb-2 text-sm font-medium">Links</p>
+      <p className="mb-2 text-sm font-medium">{t("at.links")}</p>
       {files.length === 0 ? (
         <p className="text-sm text-ink-secondary">
-          No links for this meeting. Add one in{" "}
+          {t("at.noLinksPre")}{" "}
           <Link href="/files" onClick={onNavigate} className="font-medium text-accent underline">
-            Files
+            {t("nav.files")}
           </Link>{" "}
-          and choose this meeting.
+          {t("at.noLinksPost")}
         </p>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line">
@@ -387,10 +394,10 @@ function MeetingFiles({ files, onNavigate }: { files: FileLink[]; onNavigate: ()
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">
                     {file.title}
-                    <span className="sr-only"> (opens in a new tab)</span>
+                    <span className="sr-only"> {t("cd.opensNewTab")}</span>
                   </span>
                   <span className="text-xs text-ink-secondary">
-                    {FILE_CATEGORY_LABELS[file.category]} · <span className="font-mono">{urlDomain(file.url)}</span>
+                    {t(FILE_CATEGORY_LABELS[file.category])} · <span className="font-mono">{urlDomain(file.url)}</span>
                   </span>
                 </span>
               </a>
