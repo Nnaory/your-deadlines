@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { msg } from "@/lib/i18n";
 import {
   createDeadline,
   deleteDeadline,
@@ -19,14 +20,14 @@ export async function createDeadlineAction(input: {
   deadline: DeadlineDraft;
 }): Promise<FormResult<Fields>> {
   await requireUser();
-  if (!isUuid(input?.semesterId)) return { ok: false, error: "Semester not found." };
+  if (!isUuid(input?.semesterId)) return { ok: false, error: msg("sem.errNotFound") };
 
   const { value, errors } = validateDeadline(input.deadline ?? {});
   if (!value) return { ok: false, fieldErrors: errors };
 
   // RLS rejects a semester that is not the user's own.
   const result = await createDeadline(input.semesterId, value);
-  if (!result.ok) return { ok: false, error: "Some values are not valid." };
+  if (!result.ok) return { ok: false, error: msg("sch.errInvalid") };
 
   revalidatePath("/", "layout");
   return { ok: true };
@@ -37,13 +38,13 @@ export async function updateDeadlineAction(input: {
   deadline: DeadlineDraft;
 }): Promise<FormResult<Fields>> {
   await requireUser();
-  if (!isUuid(input?.id)) return { ok: false, error: "Deadline not found." };
+  if (!isUuid(input?.id)) return { ok: false, error: msg("dl.errNotFound") };
 
   const { value, errors } = validateDeadline(input.deadline ?? {});
   if (!value) return { ok: false, fieldErrors: errors };
 
   const result = await updateDeadline(input.id, value);
-  if (!result.ok) return { ok: false, error: "Some values are not valid." };
+  if (!result.ok) return { ok: false, error: msg("sch.errInvalid") };
 
   revalidatePath("/", "layout");
   return { ok: true };
@@ -51,7 +52,7 @@ export async function updateDeadlineAction(input: {
 
 export async function setDeadlineDoneAction(input: { id: string; isDone: boolean }): Promise<FormResult> {
   await requireUser();
-  if (!isUuid(input?.id) || typeof input.isDone !== "boolean") return { ok: false, error: "Deadline not found." };
+  if (!isUuid(input?.id) || typeof input.isDone !== "boolean") return { ok: false, error: msg("dl.errNotFound") };
 
   await setDeadlineDone(input.id, input.isDone);
   revalidatePath("/", "layout");
@@ -60,7 +61,7 @@ export async function setDeadlineDoneAction(input: { id: string; isDone: boolean
 
 export async function deleteDeadlineAction(id: string): Promise<FormResult> {
   await requireUser();
-  if (!isUuid(id)) return { ok: false, error: "Deadline not found." };
+  if (!isUuid(id)) return { ok: false, error: msg("dl.errNotFound") };
 
   await deleteDeadline(id);
   revalidatePath("/", "layout");

@@ -26,7 +26,7 @@ async function DeadlinesContent() {
 
   return (
     <>
-      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title="Deadlines" />
+      <PageHeader eyebrow={t("semester.name", { number: semester.number })} title={t("nav.deadlines")} />
       <DeadlineList semesterId={semester.id} semesterNumber={semester.number} deadlines={deadlines} />
     </>
   );

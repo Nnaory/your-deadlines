@@ -9,9 +9,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Deadline } from "@/lib/data/deadlines";
+import { useT } from "@/lib/i18n/client";
+import { msg, type MessageKey, type Msg } from "@/lib/i18n";
 import { groupDeadlines, type DeadlineGroupKey } from "@/lib/deadlines/groups";
 import { suggestWork } from "@/lib/deadlines/suggestions";
-import { formatLongDate } from "@/lib/schedule/dates";
 import { localNow, subscribeMinute } from "@/lib/schedule/local";
 import type { FormResult } from "@/lib/validation/form-result";
 import { PRIORITY_LABELS, type DeadlineDraft } from "@/lib/validation/deadline";
@@ -21,11 +22,11 @@ import { SuggestionPanel } from "./suggestion-panel";
 
 type Editing = { mode: "add" } | { mode: "edit"; deadline: Deadline } | null;
 
-const GROUPS: { key: DeadlineGroupKey; title: string; empty: string }[] = [
-  { key: "overdue", title: "Overdue", empty: "Nothing overdue." },
-  { key: "today", title: "Today", empty: "Nothing due today." },
-  { key: "upcoming", title: "Upcoming", empty: "Nothing coming up." },
-  { key: "completed", title: "Completed", empty: "Nothing completed yet." },
+const GROUPS: { key: DeadlineGroupKey; title: MessageKey; empty: MessageKey }[] = [
+  { key: "overdue", title: "dl.group.overdue", empty: "dl.empty.overdue" },
+  { key: "today", title: "dl.group.today", empty: "dl.empty.today" },
+  { key: "upcoming", title: "dl.group.upcoming", empty: "dl.empty.upcoming" },
+  { key: "completed", title: "dl.group.completed", empty: "dl.empty.completed" },
 ];
 
 
@@ -43,11 +44,12 @@ function draftFrom(deadline?: Deadline): DeadlineDraft {
 type DeadlineListProps = { semesterId: string; semesterNumber: number; deadlines: Deadline[] };
 
 export function DeadlineList({ semesterId, semesterNumber, deadlines }: DeadlineListProps) {
+  const { t, tm, fmt } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Deadline | null>(null);
   const [toggling, setToggling] = useState<string | null>(null);
-  const [toggleError, setToggleError] = useState<string | null>(null);
+  const [toggleError, setToggleError] = useState<Msg | null>(null);
   const status = useStatusMessage();
   const serverUpdate = useServerUpdate(deadlines);
 
@@ -63,10 +65,10 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
     setToggleError(null);
     try {
       const result = await mutate(() => setDeadlineDoneAction({ id: deadline.id, isDone: !deadline.is_done }));
-      if (!result.ok) setToggleError(result.error ?? "Couldn’t update the deadline.");
-      else status.show(deadline.is_done ? "Marked as not done." : "Marked as done.");
+      if (!result.ok) setToggleError(result.error ?? msg("dl.updateFailed"));
+      else status.show(deadline.is_done ? t("dl.undoneMsg") : t("dl.doneMsg"));
     } catch {
-      setToggleError("Couldn’t update the deadline. Check your connection and try again.");
+      setToggleError(msg("dl.updateFailedNet"));
     } finally {
       setToggling(null);
     }
@@ -84,7 +86,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
   const addButton = (
     <button type="button" onClick={() => setEditing({ mode: "add" })} className={buttonClasses("primary")}>
       <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      Add deadline
+      {t("dl.add")}
     </button>
   );
 
@@ -94,12 +96,12 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
       <div className="order-2 min-w-0 lg:order-1 lg:col-span-2">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-secondary">
-          <span className="font-mono text-ink">{openCount}</span> open
+          {t("dl.openCount", { count: openCount })}
           {groups.overdue.length > 0 && (
             <>
               {" · "}
               <span className="font-medium text-danger">
-                <span className="font-mono">{groups.overdue.length}</span> overdue
+                {t("dl.overdueCount", { count: groups.overdue.length })}
               </span>
             </>
           )}
@@ -110,14 +112,14 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
       <StatusMessage message={status.message} />
       {toggleError && (
         <p role="alert" className="mb-3 text-sm text-danger">
-          {toggleError}
+          {tm(toggleError)}
         </p>
       )}
 
       {deadlines.length === 0 ? (
         <EmptyState
-          title="No deadlines yet."
-          description={`Add assignments and due dates for Semester ${semesterNumber}.`}
+          title={t("dl.emptyTitle")}
+          description={t("dl.emptyBody", { number: semesterNumber })}
           action={addButton}
         />
       ) : (
@@ -127,12 +129,12 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
             return (
               <section key={key} aria-labelledby={`group-${key}`}>
                 <h2 id={`group-${key}`} className="mb-2 flex items-baseline gap-2 font-display text-xl font-semibold">
-                  <span className={key === "overdue" && items.length > 0 ? "text-danger" : ""}>{title}</span>
+                  <span className={key === "overdue" && items.length > 0 ? "text-danger" : ""}>{t(title)}</span>
                   <span className="font-mono text-sm font-normal text-ink-secondary">{items.length}</span>
                 </h2>
                 {items.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-4 text-sm text-ink-secondary">
-                    {empty}
+                    {t(empty)}
                   </p>
                 ) : (
                   <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
@@ -142,7 +144,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
                           type="button"
                           role="checkbox"
                           aria-checked={deadline.is_done}
-                          aria-label={`${deadline.title}, mark as ${deadline.is_done ? "not done" : "done"}`}
+                          aria-label={t(deadline.is_done ? "dl.markUndone" : "dl.markDone", { title: deadline.title })}
                           disabled={toggling === deadline.id}
                           onClick={() => toggle(deadline)}
                           className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-muted disabled:opacity-60"
@@ -162,20 +164,20 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
                           <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
                             <span className="inline-flex items-center gap-1">
                               <Clock aria-hidden="true" className="size-3.5" />
-                              {formatLongDate(deadline.due_date)}
+                              {fmt.long(deadline.due_date)}
                               {deadline.due_time && (
                                 <span className="font-mono"> {deadline.due_time.slice(0, 5)}</span>
                               )}
                             </span>
                             <span className={deadline.priority === "high" && !deadline.is_done ? "font-medium text-danger" : ""}>
-                              {PRIORITY_LABELS[deadline.priority]} priority
+                              {t("dl.priorityText", { priority: t(PRIORITY_LABELS[deadline.priority]) })}
                             </span>
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setEditing({ mode: "edit", deadline })}
-                          aria-label={`Edit ${deadline.title}`}
+                          aria-label={t("sch.editAria", { title: deadline.title })}
                           className={buttonClasses("ghost", "px-3")}
                         >
                           <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -183,7 +185,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
                         <button
                           type="button"
                           onClick={() => setDeleting(deadline)}
-                          aria-label={`Delete ${deadline.title}`}
+                          aria-label={t("sch.deleteAria", { title: deadline.title })}
                           className={buttonClasses("ghost", "px-3 hover:text-danger")}
                         >
                           <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -200,7 +202,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
 
       </div>
       {deadlines.length > 0 && (
-        <aside aria-label="Work suggestion" className="order-1 lg:sticky lg:top-6 lg:order-2">
+        <aside aria-label={t("sg.aria")} className="order-1 lg:sticky lg:top-6 lg:order-2">
           <SuggestionPanel suggestions={suggestions} />
         </aside>
       )}
@@ -209,18 +211,18 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing?.mode === "edit" ? "Edit deadline" : "Add deadline"}
-        description={editing?.mode === "add" ? `Semester ${semesterNumber}` : undefined}
+        title={editing?.mode === "edit" ? t("dl.editTitle") : t("dl.add")}
+        description={editing?.mode === "add" ? t("semester.name", { number: semesterNumber }) : undefined}
       >
         {editing?.mode === "add" && (
           <DeadlineForm
             initial={{ ...draftFrom(), due_date: date }}
-            submitLabel="Add deadline"
-            pendingLabel="Adding…"
+            submitLabel={t("dl.add")}
+            pendingLabel={t("common.adding")}
             onSubmit={(deadline) => mutate(() => createDeadlineAction({ semesterId, deadline }))}
             onDone={() => {
               setEditing(null);
-              status.show("Deadline added.");
+              status.show(t("dl.added"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -228,12 +230,12 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
         {editing?.mode === "edit" && (
           <DeadlineForm
             initial={draftFrom(editing.deadline)}
-            submitLabel="Save changes"
-            pendingLabel="Saving…"
+            submitLabel={t("common.saveChanges")}
+            pendingLabel={t("common.saving")}
             onSubmit={(deadline) => mutate(() => updateDeadlineAction({ id: editing.deadline.id, deadline }))}
             onDone={() => {
               setEditing(null);
-              status.show("Changes saved.");
+              status.show(t("common.changesSaved"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -243,15 +245,15 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
-        title={`Delete ${deleting?.title ?? "deadline"}?`}
-        description="This can’t be undone."
-        confirmLabel="Delete deadline"
+        title={t("dl.deleteTitle", { title: deleting?.title ?? "" })}
+        description={t("sch.deleteBody")}
+        confirmLabel={t("dl.deleteConfirm")}
         onConfirm={async () => {
           if (!deleting) return;
           const deadline = deleting;
           const result = await mutate(() => deleteDeadlineAction(deadline.id));
-          if (!result.ok) return result.error ?? "Couldn’t delete the deadline.";
-          status.show("Deadline deleted.");
+          if (!result.ok) return result.error ? tm(result.error) : t("dl.deleteFailed");
+          status.show(t("dl.deleted"));
         }}
       />
     </>

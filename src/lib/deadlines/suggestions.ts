@@ -1,3 +1,4 @@
+import { msg, type Msg } from "@/lib/i18n";
 import { parseDate } from "@/lib/schedule/dates";
 
 type Suggestible = {
@@ -17,10 +18,10 @@ export type Suggestion<T extends Suggestible> = {
   urgency: Urgency;
   /** Whole hours until the deadline. Negative when overdue. */
   hoursLeft: number;
-  /** Short advice, for example "Do this first". */
-  advice: string;
+  /** Short advice, for example "Do this first". `count` values go to `tp()`. */
+  advice: Msg;
   /** Plain reason, for example "Overdue by 3 days". */
-  reason: string;
+  reason: Msg;
 };
 
 const PRIORITY_WEIGHT = { low: 1, medium: 2, high: 3 } as const;
@@ -33,24 +34,25 @@ function minutesOf(time: string | null): number {
   return h * 60 + m;
 }
 
-function plural(n: number, word: string) {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
+/** A reason with a count. Picks the singular or plural text the same way `tp()` does. */
+function counted(base: "sg.overdueHours" | "sg.overdueDays" | "sg.dueInHours" | "sg.dueInDays", count: number): Msg {
+  return msg(count === 1 ? `${base}_one` : `${base}_other`, { count });
 }
-
-function describe(urgency: Urgency, hoursLeft: number, daysLeft: number): { advice: string; reason: string } {
+function describe(urgency: Urgency, hoursLeft: number, daysLeft: number): { advice: Msg; reason: Msg } {
   if (urgency === "overdue") {
     const late = -hoursLeft;
     return {
-      advice: "Do this first",
-      reason: late < 24 ? `Overdue by ${plural(Math.max(1, late), "hour")}` : `Overdue by ${plural(Math.floor(late / 24), "day")}`,
+      advice: msg("sg.doFirst"),
+      reason: late < 24 ? counted("sg.overdueHours", Math.max(1, late)) : counted("sg.overdueDays", Math.floor(late / 24)),
     };
   }
-  if (urgency === "today") return { advice: "Finish today", reason: hoursLeft < 1 ? "Due within the hour" : `Due in ${plural(hoursLeft, "hour")}` };
-  if (urgency === "soon") return { advice: "Start today", reason: `Due in ${plural(Math.max(1, daysLeft), "day")}` };
-  if (urgency === "week") return { advice: "Plan this week", reason: `Due in ${plural(daysLeft, "day")}` };
-  return { advice: "Keep in view", reason: `Due in ${plural(daysLeft, "day")}` };
+  if (urgency === "today") {
+    return { advice: msg("sg.finishToday"), reason: hoursLeft < 1 ? msg("sg.dueWithinHour") : counted("sg.dueInHours", hoursLeft) };
+  }
+  if (urgency === "soon") return { advice: msg("sg.startToday"), reason: counted("sg.dueInDays", Math.max(1, daysLeft)) };
+  if (urgency === "week") return { advice: msg("sg.planWeek"), reason: counted("sg.dueInDays", daysLeft) };
+  return { advice: msg("sg.keepInView"), reason: counted("sg.dueInDays", daysLeft) };
 }
-
 /**
  * Ranks open deadlines by priority and time left.
  *   score = priority weight (low 1, medium 2, high 3) x urgency weight
