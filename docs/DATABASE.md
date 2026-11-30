@@ -1,0 +1,560 @@
+# Database Specification
+
+## 1. Database Overview
+
+The application uses Supabase PostgreSQL as its primary database.
+
+The database stores application-owned academic information while external files remain stored outside the application, primarily in Google Drive.
+
+The database is organized around the authenticated user and semester context.
+
+Conceptually:
+
+```text
+User
+└── Semester
+    ├── Courses
+    │   └── Meetings
+    │       └── Attendance
+    │
+    ├── Schedule
+    ├── Deadlines
+    └── File Manager
+```
+
+The database should preserve clear ownership and relationships between these entities.
+
+---
+
+## 2. Data Ownership & Isolation
+
+All academic data belongs to an authenticated user.
+
+The ownership hierarchy is conceptually:
+
+```text
+Authenticated User
+        ↓
+     Semester
+        ↓
+   Academic Data
+```
+
+A user must only be able to access their own academic data.
+
+Data belonging to another user must never be exposed through the application.
+
+Database-level security should be used to enforce this isolation.
+
+---
+
+## 3. Core Entities
+
+The initial database model contains the following conceptual entities:
+
+### User
+
+Represents the authenticated application user.
+
+Authentication is handled by Supabase Auth.
+
+The application should reference the authenticated user rather than creating a separate authentication system.
+
+---
+
+### Semester
+
+Represents one academic semester.
+
+A user can have multiple semesters.
+
+A semester contains the academic context for:
+
+- Courses
+- Schedule
+- Deadlines
+- File Manager
+- Attendance through course meetings
+
+The current semester model only requires a semester number.
+
+---
+
+### Course
+
+Represents a course belonging to a semester.
+
+A course contains:
+
+- Course name
+- Course code
+- SKS
+
+The current product does not require:
+
+- Lecturer
+- Class section
+- Course notes
+
+---
+
+### Meeting
+
+Represents a numbered meeting/session of a course.
+
+Meetings are used for:
+
+- Attendance
+- Course progress
+- Meeting-level academic information
+
+A course can contain multiple meetings.
+
+Meetings must have an identifiable meeting number.
+
+---
+
+### Attendance
+
+Represents whether the student attended a specific course meeting.
+
+The current attendance model has two states:
+
+- Present
+- Absent
+
+Illness, permission, and other reasons are represented as absent rather than separate attendance states.
+
+---
+
+### Schedule
+
+Represents a time-based activity.
+
+Schedule entries may represent:
+
+- Classes
+- Study sessions
+- Other activities
+
+Schedule supports recurring activities.
+
+---
+
+### Deadline
+
+Represents an item that needs to be completed by a specific date and/or time.
+
+A deadline contains conceptually:
+
+- Name
+- Date
+- Time
+- Priority
+- Completion status
+- Notes
+
+---
+
+### File
+
+Represents an external academic resource link.
+
+The application does not store the actual file.
+
+The MVP stores the URL to an externally hosted resource, primarily Google Drive.
+
+Files are organized by course and category.
+
+Current categories:
+
+- Material
+- Task
+- Summary
+
+---
+
+## 4. Entity Relationships
+
+The conceptual relationships are:
+
+```text
+User
+ │
+ └──< Semester
+       │
+       ├──< Course
+       │     │
+       │     └──< Meeting
+       │           │
+       │           └── Attendance
+       │
+       ├──< Schedule
+       │
+       ├──< Deadline
+       │
+       └──< File
+```
+
+The exact physical database implementation may use foreign keys and other relational mechanisms, but the conceptual ownership structure must remain clear.
+
+---
+
+## 5. Semester & Course Structure
+
+A semester belongs to one authenticated user.
+
+A semester can contain multiple courses.
+
+A course belongs to exactly one semester in the current product model.
+
+Conceptually:
+
+```text
+User
+ ├── Semester 1
+ │    ├── Course A
+ │    ├── Course B
+ │    └── Course C
+ │
+ └── Semester 2
+      ├── Course A
+      └── Course D
+```
+
+Courses from different semesters must remain separate records even when they represent the same subject.
+
+For example, taking the same course again in another semester must not cause the previous semester's course data to be mixed with the new semester.
+
+---
+
+## 6. Meeting & Attendance Structure
+
+A course contains numbered meetings.
+
+Example:
+
+```text
+Course
+├── Meeting 1
+├── Meeting 2
+├── Meeting 3
+├── Meeting 4
+└── ...
+```
+
+Each meeting must have a meeting number within its course context.
+
+Attendance belongs to a specific meeting.
+
+Conceptually:
+
+```text
+Course
+  ↓
+Meeting
+  ↓
+Attendance
+```
+
+The current attendance state is binary:
+
+```text
+Present
+Absent
+```
+
+The database should not require separate attendance records for illness, permission, or other absence reasons unless the product scope is explicitly expanded later.
+
+---
+
+## 7. Schedule Structure
+
+Schedule entries belong to the appropriate semester context.
+
+A schedule entry conceptually contains:
+
+- Event name
+- Date/day
+- Start time
+- End time
+- Location
+- Category
+- Repeater
+- Notes
+
+Schedule entries may be recurring.
+
+The database design must support the concept of recurring schedules without assuming that every event is recurring.
+
+The exact recurrence representation is a technical implementation decision and is intentionally deferred.
+
+---
+
+## 8. Deadline Structure
+
+Deadlines belong to the appropriate semester context.
+
+A deadline conceptually contains:
+
+- Name
+- Date
+- Time
+- Priority
+- Status
+- Notes
+
+Status currently represents whether the deadline has been completed.
+
+The database should not require a relationship between a Deadline and a File.
+
+A deadline may exist without any associated file.
+
+---
+
+## 9. File Manager Structure
+
+The File Manager stores references to externally hosted files.
+
+The MVP does not store file contents in Supabase Storage or another application-owned storage system.
+
+Conceptually:
+
+```text
+Course
+  ↓
+File
+  ├── Material
+  ├── Task
+  └── Summary
+       ↓
+     URL
+       ↓
+ Google Drive
+```
+
+A File record should conceptually identify:
+
+- The relevant academic context
+- The category
+- The external URL
+- The information required to display or organize the resource
+
+The exact metadata fields are deferred to the detailed feature and implementation design.
+
+Files are optional.
+
+Not every course activity requires a file.
+
+---
+
+## 10. Data Integrity Rules
+
+The database must preserve the following rules.
+
+### User Ownership
+
+Every semester and academic record must ultimately belong to the correct authenticated user.
+
+---
+
+### Semester Ownership
+
+Courses and semester-scoped academic records must belong to the correct semester.
+
+---
+
+### Course Ownership
+
+Meetings and course-related records must belong to the correct course.
+
+---
+
+### Meeting Number
+
+Meeting numbers should be meaningful within their course context.
+
+The same meeting number may exist in different courses.
+
+For example:
+
+```text
+Course A → Meeting 1
+Course B → Meeting 1
+```
+
+This is valid because the meeting number is scoped to the course.
+
+---
+
+### Attendance
+
+Attendance must refer to the appropriate course meeting.
+
+---
+
+### Semester Isolation
+
+Data from one semester must not accidentally appear in another semester.
+
+---
+
+### External Files
+
+The database stores references to external files rather than file contents.
+
+---
+
+## 11. Cross-Feature Relationships
+
+The core features are intentionally separate.
+
+### Schedule ↔ Deadline
+
+No required relationship.
+
+A scheduled event does not automatically become a deadline.
+
+---
+
+### Deadline ↔ File
+
+No required relationship.
+
+A deadline may have no file.
+
+A file may exist without a deadline.
+
+---
+
+### Meeting ↔ Attendance
+
+Direct conceptual relationship.
+
+```text
+Meeting
+  ↓
+Attendance
+```
+
+---
+
+### Meeting ↔ File
+
+A meeting may have associated academic material or other resources.
+
+The exact relationship and metadata will be defined in the detailed feature design.
+
+---
+
+### Meeting ↔ Deadline
+
+A task discovered during a meeting may result in the user creating a Deadline.
+
+The task and deadline should not automatically become one generic entity.
+
+The relationship, if needed, should be explicit and minimal.
+
+---
+
+## 12. Security / Row-Level Security
+
+Supabase Row-Level Security (RLS) should be used to protect user-owned academic data.
+
+The fundamental rule is:
+
+> An authenticated user may only access academic data that belongs to that user.
+
+Security policies should account for indirect ownership.
+
+For example, if a Course belongs to a Semester and the Semester belongs to a User, access to the Course must still be restricted to that User.
+
+The same principle applies to:
+
+- Meetings
+- Attendance
+- Schedule
+- Deadlines
+- Files
+
+The exact RLS policies will be defined during database implementation.
+
+---
+
+## 13. Database Design Principles
+
+### Keep relationships explicit
+
+Use clear foreign-key relationships where relationships are required.
+
+### Avoid unnecessary duplication
+
+Do not duplicate semester, course, or user information across unrelated records when a relational reference is sufficient.
+
+### Preserve feature boundaries
+
+Do not create artificial relationships between Schedule, Deadline, File Manager, and Attendance simply for convenience.
+
+### Prefer simple schemas
+
+The MVP should use the smallest schema that correctly represents the product requirements.
+
+### Protect data at the database level
+
+Application-level checks should not be the only protection for user-owned data.
+
+### Design for the current product
+
+Do not add tables or fields solely for hypothetical future features.
+
+---
+
+## 14. Deferred Database Decisions
+
+The following details are intentionally not finalized in Phase 0:
+
+- Exact table names
+- Exact column names
+- UUID strategy
+- Primary key implementation details
+- Exact foreign-key definitions
+- Exact indexes
+- Unique constraints
+- Exact schedule recurrence representation
+- Exact File Manager metadata
+- Exact meeting-material relationship
+- Exact deadline-meeting relationship
+- Timestamp conventions
+- Soft-delete strategy
+- Audit/history tables
+- Database triggers
+- Database functions
+- Exact RLS policy definitions
+- Migration structure
+
+These decisions should be made during the implementation phase after the detailed feature behavior has been finalized.
+
+The AI agent must not invent these details when they materially affect the data model.
+
+---
+
+## 15. Database Decision Rule
+
+When implementing database changes:
+
+1. Check `product.md`.
+2. Check `architecture.md`.
+3. Check `features.md` when available.
+4. Preserve the ownership hierarchy.
+5. Preserve semester isolation.
+6. Preserve feature boundaries.
+7. Prefer explicit relational structures.
+8. Avoid speculative tables and fields.
+9. Validate constraints and security requirements.
+10. Report major schema assumptions before proceeding.
+
+The database should remain understandable, secure, and proportional to the current product scope.
+
+```
+
+```

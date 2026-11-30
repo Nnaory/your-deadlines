@@ -1,0 +1,523 @@
+# Architecture Specification
+
+## 1. Architecture Overview
+
+The application is a web-based student workspace built around a semester-based academic context.
+
+The initial architecture intentionally uses a small number of technologies:
+
+```text
+User
+  ↓
+Next.js Application
+  ├── UI
+  ├── Application Logic
+  └── Data Access
+          ↓
+      Supabase
+      ├── Authentication
+      └── PostgreSQL Database
+
+External File Storage
+      ↓
+Google Drive
+      ↑
+Application stores URLs only on database.
+
+Deployment
+      ↓
+Vercel
+```
+
+The architecture should remain simple during the MVP.
+
+A separate backend service is not required unless a future requirement makes it necessary.
+
+---
+
+## 2. Technology Stack
+
+### Frontend / Application
+
+**Next.js**
+
+Next.js is responsible for:
+
+- Web application rendering
+- Application routing
+- UI
+- Application logic
+- Communication with Supabase
+
+The application should use the standard capabilities of Next.js before introducing additional frameworks or infrastructure.
+
+---
+
+### Backend Services
+
+The application does not use a separate custom backend in the MVP.
+
+Supabase provides the backend infrastructure required by the initial product.
+
+---
+
+### Authentication
+
+**Supabase Auth**
+
+Authentication uses:
+
+- Email
+- Password
+
+Authentication identifies the user and provides the user context required by the application.
+
+---
+
+### Database
+
+**Supabase PostgreSQL**
+
+The database stores application-owned data such as:
+
+- Users / authentication references
+- Semesters
+- Courses
+- Schedule data
+- Deadlines
+- File Manager data
+- Course meetings
+- Attendance
+
+The detailed database schema is defined separately in `database.md`.
+
+---
+
+### Deployment
+
+**Vercel**
+
+The Next.js application is deployed through Vercel.
+
+---
+
+### External File Storage
+
+**Google Drive**
+
+Google Drive remains the external storage location for academic files.
+
+The MVP does not upload files to application-owned storage.
+
+The application stores the relevant Google Drive URL and organizes it within the academic context.
+
+---
+
+## 3. System Architecture
+
+The application can be viewed as four major layers:
+
+```text
+┌──────────────────────────────┐
+│            UI                │
+│  Dashboard / Pages / Forms   │
+└──────────────┬───────────────┘
+               ↓
+┌──────────────────────────────┐
+│      Application Logic       │
+│ Context / Validation / Rules │
+└──────────────┬───────────────┘
+               ↓
+┌──────────────────────────────┐
+│        Data Access           │
+│       Supabase Client        │
+└──────────────┬───────────────┘
+               ↓
+┌──────────────────────────────┐
+│           Supabase           │
+│      Auth + PostgreSQL       │
+└──────────────────────────────┘
+```
+
+The exact implementation of these layers may evolve during development, but responsibilities should remain clear.
+
+---
+
+## 4. Application Layers
+
+### 4.1 UI Layer
+
+The UI layer is responsible for:
+
+- Displaying information
+- User interaction
+- Forms
+- Navigation
+- Visualizations
+- Responsive layouts
+
+The UI should not contain unnecessary business rules when those rules can be handled by the application logic layer.
+
+---
+
+### 4.2 Application Logic Layer
+
+The application logic layer handles product behavior such as:
+
+- Semester context
+- Validation
+- Feature-specific rules
+- Data transformations
+- User actions
+
+Business rules should be kept explicit and understandable.
+
+---
+
+### 4.3 Data Access Layer
+
+The data access layer handles communication with Supabase.
+
+Its responsibility is to:
+
+- Read data
+- Create data
+- Update data
+- Delete data
+- Apply appropriate filters
+- Respect the current user and semester context
+
+Database-specific details should not unnecessarily spread throughout unrelated UI components.
+
+---
+
+### 4.4 Supabase Layer
+
+Supabase provides:
+
+- Authentication
+- PostgreSQL database
+- Database security mechanisms
+
+The application should use Supabase capabilities directly where appropriate rather than introducing another backend abstraction without a clear reason.
+
+---
+
+## 5. Authentication & User Context
+
+Authentication is based on Supabase Auth using email and password.
+
+The authenticated user is the root context for application-owned academic data.
+
+Conceptually:
+
+```text
+Authenticated User
+       ↓
+     Semesters
+       ↓
+     Courses
+       ↓
+Academic Information
+```
+
+Application data must be associated with the correct authenticated user.
+
+Users must not be able to access another user's academic data.
+
+Database-level security should be used where appropriate to enforce user data isolation.
+
+---
+
+## 6. Semester Context
+
+Semester is a central architectural concept.
+
+A user may have multiple semesters.
+
+The active semester determines the academic context shown throughout the application.
+
+Conceptually:
+
+```text
+User
+ ├── Semester 1
+ │    ├── Courses
+ │    ├── Schedule
+ │    ├── Deadlines
+ │    ├── Files
+ │    └── Attendance
+ │
+ ├── Semester 2
+ │    ├── Courses
+ │    ├── Schedule
+ │    ├── Deadlines
+ │    ├── Files
+ │    └── Attendance
+ │
+ └── ...
+```
+
+When the active semester changes, the relevant academic data must also change.
+
+The application should preserve the user's active semester when possible so that returning users can continue from their previous academic context.
+
+The exact persistence mechanism is an implementation decision and should be determined during development.
+
+---
+
+## 7. Feature Boundaries
+
+The main features are separate systems within the same application.
+
+```text
+Semester
+ ├── Schedule
+ ├── Deadlines
+ ├── File Manager
+ └── Attendance
+```
+
+### Schedule
+
+Responsible for time-based events and recurring activities.
+
+### Deadlines
+
+Responsible for tasks and obligations that need to be completed by a specific date/time.
+
+### File Manager
+
+Responsible for organizing external file URLs.
+
+### Attendance
+
+Responsible for attendance associated with course meetings.
+
+These features may interact through user workflows, but they should not be merged into one generic data model without an explicit architectural reason.
+
+---
+
+## 8. Course Meeting Context
+
+Course meetings provide the academic context for attendance and meeting-level progress.
+
+Conceptually:
+
+```text
+Course
+  ↓
+Meetings
+  ├── Attendance
+  ├── Material information
+  └── Task information
+```
+
+A meeting may result in a task that the user manages through the Deadline system.
+
+A meeting may also have academic materials stored through the File Manager.
+
+These relationships should be modeled explicitly rather than creating unnecessary coupling between feature systems.
+
+---
+
+## 9. Data Flow
+
+A typical authenticated workflow is:
+
+```text
+User Action
+    ↓
+Next.js UI
+    ↓
+Application Logic
+    ↓
+Data Access
+    ↓
+Supabase
+    ↓
+Database
+    ↓
+Response
+    ↓
+UI Update
+```
+
+For example, creating a deadline:
+
+```text
+User submits deadline form
+        ↓
+Validate input
+        ↓
+Identify authenticated user
+        ↓
+Identify active semester
+        ↓
+Create deadline
+        ↓
+Supabase PostgreSQL
+        ↓
+Return result
+        ↓
+Update UI
+```
+
+The exact implementation may vary depending on the Next.js and Supabase patterns used during Phase 1.
+
+---
+
+## 10. External Services
+
+The MVP intentionally minimizes external dependencies.
+
+### Supabase
+
+Used for:
+
+- Authentication
+- Database
+
+### Vercel
+
+Used for:
+
+- Application deployment
+
+### Google Drive
+
+Used for:
+
+- External academic file storage
+
+The application stores Google Drive URLs rather than managing the files themselves.
+
+### Future Integrations
+
+Potential integrations such as Google Drive API or Google Calendar API are not part of the initial architecture.
+
+They should only be introduced when an explicit product requirement exists.
+
+---
+
+## 11. Scalability & Extensibility
+
+The initial architecture is optimized for personal use and simplicity.
+
+However, the system should avoid decisions that make future expansion unnecessarily difficult.
+
+Potential future directions include:
+
+- More users
+- Additional academic tools
+- External integrations
+- Automation
+- AI-assisted features
+- More advanced analytics
+
+These possibilities should not drive unnecessary complexity into the MVP.
+
+The architecture should be extended when an actual requirement appears.
+
+---
+
+## 12. Architecture Principles
+
+### Principle 1 — Keep the stack small
+
+Prefer the existing stack before adding another technology.
+
+Current core stack:
+
+- Next.js
+- Supabase
+- Vercel
+
+---
+
+### Principle 2 — Separate responsibilities
+
+UI, application logic, data access, and database responsibilities should remain understandable and appropriately separated.
+
+---
+
+### Principle 3 — Preserve feature boundaries
+
+Schedule, Deadlines, File Manager, and Attendance are related features but are not automatically one system.
+
+---
+
+### Principle 4 — Semester is an important context boundary
+
+Academic data must belong to the correct semester.
+
+Changing semesters must change the academic context consistently.
+
+---
+
+### Principle 5 — Avoid unnecessary abstraction
+
+Do not create abstractions merely because they might be useful later.
+
+Prefer simple solutions that clearly satisfy current requirements.
+
+---
+
+### Principle 6 — Protect user data
+
+Authenticated users must only be able to access their own academic data.
+
+Database security must support this requirement.
+
+---
+
+### Principle 7 — Architecture follows requirements
+
+Do not introduce architectural complexity without a product or technical requirement.
+
+If a new requirement conflicts with the current architecture, document the conflict before making a major architectural change.
+
+---
+
+## 13. Deferred Decisions
+
+The following decisions are intentionally not finalized during Phase 0:
+
+- Exact Next.js project/folder structure
+- Server Component vs Client Component boundaries
+- Exact Supabase client architecture
+- Data fetching patterns
+- Server Actions vs API routes
+- State management approach
+- Form/validation library
+- UI/component library
+- Exact database schema
+- Database indexes
+- Detailed authorization policies
+- Caching strategy
+- Testing architecture
+- CI/CD configuration
+
+These decisions should be made during the relevant implementation phase rather than being guessed during Phase 0.
+
+The AI agent must not introduce these technologies or patterns simply because they are familiar or convenient.
+
+---
+
+## 14. Architecture Decision Rule
+
+When implementing a new feature:
+
+1. Check the product requirements.
+2. Check the current architecture.
+3. Check the database and feature documentation when relevant.
+4. Reuse existing architectural patterns.
+5. Prefer the smallest solution that satisfies the requirement.
+6. Avoid introducing new infrastructure without justification.
+7. If a major architectural decision is required but has not been defined, stop and request clarification.
+
+The architecture should evolve deliberately rather than through uncontrolled agent-generated decisions.
+
+```
+
+```
