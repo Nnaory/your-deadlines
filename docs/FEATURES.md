@@ -657,7 +657,7 @@ Requested by the owner after trying the Phase 2 build with demo data. They refin
 
 The dashboard should not look empty. It keeps Today's Schedule and Upcoming Deadlines and adds:
 
-- **Course tiles.** Every course of the active semester as a card. Selecting a card shows a short summary of that course (attendance, summary progress, next deadline) and shortcuts to:
+- **Course tiles.** Every course of the active semester as a card. Selecting a card shows a short summary of that course (attendance, summary progress, next class, number of links) and shortcuts to:
   - Attendance
   - File Manager, already filtered to that course
   - Schedule, filtered to that course
@@ -669,6 +669,8 @@ The dashboard should not look empty. It keeps Today's Schedule and Upcoming Dead
 - **Latest time note** from the future time-notes feature (16.7).
 
 ## 16.2 Schedule
+
+- An event can optionally belong to a course. This allows filtering the schedule by course (used by the course shortcuts). A deadline or a file still has no automatic link to a schedule event (section 12 holds). The course must be in the same semester as the event.
 
 - Two columns: the calendar on the left (about two thirds) and the event list on the right (about one third).
 - Only the event list scrolls. The calendar stays in place.

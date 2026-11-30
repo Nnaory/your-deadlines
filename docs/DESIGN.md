@@ -826,3 +826,13 @@ Permintaan setelah pengguna mencoba build Phase 2 dengan data demo. Alasan umum:
 - Target sentuh minimal 44 px untuk semua kontrol (termasuk sidebar, toggle bulan/minggu, dan tautan aksi). Tidak ada scroll horizontal.
 - Transparansi (`opacity`) tidak dipakai untuk status "selesai" karena menurunkan kontras. Gunakan warna teks sekunder, coret, dan label.
 - Tombol hari di kalender memakai teks tersembunyi (`sr-only`) sebagai nama, bukan `aria-label`, agar nama cocok dengan teks yang terlihat.
+
+### 19.9 Hasil implementasi (v1.1)
+
+- **Dashboard:** sapaan dan tanggal, lalu jadwal hari ini (tanda Now / Next / Finished) di sebelah kartu kutipan bergaya jurnal (huruf display miring, tanda kutip besar, nama pembuat). Di bawahnya deadline terdekat (tanda "Do this first" pada yang teratas) dan "This week at a glance" (tujuh hari, titik = event, belah ketupat = deadline). Lalu kotak kursus, dan dua daftar link: baru ditambah dan baru dibuka. Kutipan dimuat sendiri sehingga halaman tidak menunggu API.
+- **Schedule:** kalender kiri (2/3), panel daftar kanan (1/3) yang sticky dan hanya panel itu yang scroll. Switch Past / Upcoming memakai tab (klik, tombol panah, geser). Filter kursus di atas kalender.
+- **Deadlines:** daftar kiri (2/3), panel "What to do next" kanan (1/3). Di mobile panel ada di atas.
+- **Courses:** tombol List / Cards. Kartu persegi memuat kode (mono, warna aksen), nama, SKS, dan persen kehadiran.
+- **File Manager:** kotak folder dengan tab kecil di kiri atas, jumlah link per jenis. Di dalam folder ada filter jenis dengan jumlah.
+- **Attendance:** dua kartu per baris di layar besar, kotak pertemuan mengisi lebar kartu.
+- Kartu kursus dan kotak dashboard memakai satu panel info yang sama (`CourseQuickPanel`).

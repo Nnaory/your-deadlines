@@ -138,7 +138,7 @@ Verified in Edge (43 browser checks: create flow and validation, course CRUD, se
 
 ---
 
-## Phase 2.5 - UX refinement (owner requests, not started)
+## Phase 2.5 - UX refinement (owner requests, built, waiting for owner review)
 
 Requested by the owner after trying the Phase 2 build with demo data. Details and layouts are in `docs/FEATURES.md` section 16 and `docs/DESIGN.md` section 19. Do one item at a time, then review.
 
@@ -147,31 +147,32 @@ Requested by the owner after trying the Phase 2 build with demo data. Details an
 - [x] Demo data: `npm run db:demo` (`supabase/demo/demo_data.sql`) fills the owner's Semester 1 as if it were week 5 (dated meetings, attendance, weekly timetable, one-off events, 13 deadlines, 68 placeholder file links). It keeps existing courses and meetings and replaces attendance, schedule, deadlines, and files. A backup of the earlier data is in `.backup/` (git-ignored)
 
 ### 1. Dashboard
-- [ ] Course tiles: every course of the semester as a card. Click opens a short info panel (attendance, summary progress, next deadline) with shortcuts: Attendance, File Manager already filtered to that course, Schedule filtered to that course, Course detail
-- [ ] Random quote (English, international quotes API, a new quote on every refresh or page open), placed where it looks good; needs a fallback when the API is down (see open decisions)
-- [ ] Recently uploaded files (latest added links) and recently opened files (links the user opened last; needs tracking, see open decisions)
-- [ ] Other ideas that fit the layout (for example this week at a glance, attendance streak). The layout must stay unique and attractive, not a generic card grid
+- [x] Course tiles: every course of the semester as a card. Click opens a short info panel (attendance, summary progress, next class, link count) with shortcuts: Attendance (scrolls to the course), File Manager folder of that course, Schedule filtered to that course, Course detail. Deadlines are not linked to courses, so "next deadline" is not shown
+- [x] Random quote (English, DummyJSON, new on every page load, with the author). Streams in by itself; skips long or unsuitable quotes (religion, war, violence, death, sex); built-in fallback list when the API is slow or down
+- [x] Recently added links and recently opened links (opening a link from the app records `files.last_opened_at`)
+- [x] Other: greeting with the date, Now / Next / Finished marks on today's events, "Do this first" mark on the top deadline, and "This week at a glance" (seven days with event and deadline marks)
 - [ ] Latest time note (from the future time-notes feature) once it exists
 
 ### 2. Schedule layout
-- [ ] Two columns: calendar on the left (about 2/3), event list on the right (about 1/3) with its own scroll; only the list scrolls, the calendar stays in place
-- [ ] Small mode switch on the list: past events (move left) and upcoming events (move right). Makes clear which events are done and which are not
-- [ ] Mobile: the columns stack; the switch stays
+- [x] Two columns: calendar on the left (about 2/3), event list on the right (about 1/3) with its own scroll; only the list scrolls, the calendar stays in place
+- [x] Small switch on the list: Past (left) and Upcoming (right), with counts. Works by click, arrow keys, and swipe on touch screens. Looks 30 days back and ahead, since weekly events can repeat without an end. Choosing a calendar day shows that day's events
+- [x] Events can belong to a course (optional). The calendar can be filtered by course, and `/schedule?course=<id>` opens it filtered. Needed for the "schedule filtered by course" shortcut. New column `schedules.course_id` (migration)
+- [x] Mobile: the columns stack; the switch stays
 
 ### 3. Deadlines layout
-- [ ] Two thirds of the screen for the grouped deadline list (Overdue, Today, Upcoming, Completed); the remaining third for a work suggestion panel
-- [ ] The suggestion takes priority and time left into account (proposed scoring in `docs/FEATURES.md` 16.3)
+- [x] Two thirds of the screen (left) for the grouped deadline list; the remaining third (right) for the work suggestion panel. On mobile the panel is on top
+- [x] The suggestion takes priority and time left into account (scoring in `docs/FEATURES.md` 16.3, covered by 8 script checks). Shows one "Do this first" item plus the next four, each with advice and a plain reason
 
 ### 4. Courses
-- [ ] Two views the user can switch between (like Google Drive): the current list, and square cards. A card opens the same quick info panel as the dashboard tiles. The choice is remembered
+- [x] Two views the user can switch between (like Google Drive): the list, and square cards. A card opens the same quick info panel as the dashboard tiles, with Edit and Delete inside it. The choice is remembered in the browser
 
 ### 5. File Manager
-- [ ] Folder style: one folder tile per course. Opening a folder shows only that course's links. No mixed view of all courses at once
-- [ ] Inside a folder: filter by type (Material, Summary, Task)
-- [ ] Deep links such as `/files/[courseId]` so the dashboard and course tiles can open a folder directly
+- [x] Folder style: one folder tile per course (`/files`), with link counts per type. Opening a folder (`/files/[courseId]`) shows only that course's links. No mixed view of all courses
+- [x] Inside a folder: filter by type (All, Material, Summary, Task) with counts
+- [x] Deep links `/files/[courseId]`, used by the course shortcuts
 
 ### 6. Attendance
-- [ ] Course cards are shorter and sit two per row; the meeting grid grows downward to fit
+- [x] Course cards sit two per row on large screens; the meeting grid fills the card width and grows downward
 
 ### Future (owner plans, design first)
 - [ ] Edit profile: profile photo uploaded by the user, size-limited, stored in Supabase Storage (decided, see below), name, bio, and similar. No username: the email identifies the user. The old photo is deleted from Storage when the user replaces or removes it

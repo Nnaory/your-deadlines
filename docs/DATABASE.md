@@ -621,13 +621,19 @@ Stored as `text` with `CHECK` constraints instead of Postgres enums, so values c
 
 - Never edit an applied migration. Add a new one with `npm run db:migration <name>`, apply with `npm run db:push`, then run `npm run db:types` and `npm run db:check`.
 
-## 17. Planned Data for Phase 2.5 and Later (not created)
+## 17. Data for Phase 2.5 and Later
 
-Nothing here exists yet. Each item needs a migration and owner approval first (section 15). Every new table keeps a user-ownership path so RLS holds (section 12).
+Each item needs a migration and owner approval first (section 15). Every new table keeps a user-ownership path so RLS holds (section 12).
+
+### Built (migration `20261130121625_add_schedule_course_and_file_last_opened.sql`)
+
+- `files.last_opened_at` (nullable `timestamptz`): set when the user opens a link from the app. "Recently added" uses `files.created_at`.
+- `schedules.course_id` (nullable): optional course of an event. Composite foreign key `(course_id, semester_id)` to `courses (id, semester_id)` (new unique constraint `courses_id_semester_key`), so the course must be in the same semester. `on delete set null (course_id)`: deleting a course keeps its events. `db:check` covers these rules (38 checks).
+
+### Not built yet
 
 | Feature | Data needed | Note |
 |---|---|---|
-| Recently opened files | `files.last_opened_at` (nullable timestamptz) | Approved. Updated when the user opens a link. "Recently uploaded" already works from `files.created_at`. |
 | Edit profile | one row per user, for example `profiles` (`user_id` primary key, `display_name`, `bio`, `avatar_path`) | `avatar_path` points to an object in a Supabase Storage bucket (one folder per user, storage policies so a user only touches their own folder). Size and type are limited. The old object is deleted when the photo is replaced or removed. The email stays in Supabase Auth. No username column. |
 | Time notes | `notes` (`id`, `user_id`, `note_date`, `body`, timestamps) | Several notes per user and date are allowed. The newest one shows on the dashboard. Not tied to a semester unless the owner decides so. |
 

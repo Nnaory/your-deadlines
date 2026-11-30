@@ -566,3 +566,12 @@ Conventions learned while building the MVP. They add to section 15.
 - **Quotes API** (dashboard): decided. DummyJSON `quotes/random` (free, no key, returns text and author), called on the server with a short timeout, inside its own `<Suspense>` so it never blocks the page. A built-in list is the fallback.
 - **Recently opened files:** decided. Opens are recorded in `files.last_opened_at` (`DATABASE.md` section 17).
 - **Profile photo:** decided. The user uploads an image to a Supabase Storage bucket. Needs: a private or public bucket decision, storage policies per user folder, a size limit and an allowed type list checked on the server (not only in the browser), and deleting the old object whenever the photo is replaced or removed. Planned for the profile feature, not built yet.
+
+### Routes and modules added in Phase 2.5
+
+- `/files` shows folders; `/files/[courseId]` shows one course folder (404 for a course of another semester).
+- `/schedule?course=<id>` opens the schedule filtered by course (unknown ids are ignored). `/attendance#course-<id>` scrolls to a course.
+- `src/lib/quotes.ts` (server only): DummyJSON call with a 2.5 s timeout, up to 3 tries, a suitability filter, and a fallback list. `src/app/(workspace)/quote-card.tsx` renders it inside its own `<Suspense>`, passed to the client dashboard as a prop.
+- `src/lib/deadlines/suggestions.ts`: work suggestion scoring (pure function).
+- `src/lib/courses/cards.ts` and `src/components/course/course-quick-panel.tsx`: course numbers and the shared info panel.
+- Opening a link calls `markFileOpenedAction` (no revalidation, fire and forget). Migration history: `supabase/migrations/` has three files; `npm run db:push --yes` is needed outside a terminal.
