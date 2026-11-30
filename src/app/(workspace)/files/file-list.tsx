@@ -10,6 +10,7 @@ import { StatusMessage, useStatusMessage } from "@/components/ui/status-message"
 import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Course } from "@/lib/data/courses";
 import type { FileLink } from "@/lib/data/files";
+import { useT } from "@/lib/i18n/client";
 import type { Meeting } from "@/lib/data/meetings";
 import { FILE_CATEGORIES, FILE_CATEGORY_LABELS, urlDomain, type FileCategory, type FileDraft } from "@/lib/validation/file";
 import type { FormResult } from "@/lib/validation/form-result";
@@ -29,6 +30,7 @@ type FileListProps = {
 };
 
 export function FileList({ semesterNumber, course, courses, meetings, files }: FileListProps) {
+  const { t, tp, tm } = useT();
   const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<FileLink | null>(null);
@@ -49,7 +51,7 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
   const addButton = (
     <button type="button" onClick={() => setEditing({ mode: "add" })} className={buttonClasses("primary")}>
       <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      Add link
+      {t("fl.add")}
     </button>
   );
 
@@ -69,7 +71,7 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Filter by type" className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t("fl.filterAria")} className="flex flex-wrap gap-2">
           {(["all", ...FILE_CATEGORIES] as const).map((option) => (
             <button
               key={option}
@@ -82,7 +84,7 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
                   : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-muted"
               }`}
             >
-              {option === "all" ? "All" : FILE_CATEGORY_LABELS[option]}
+              {option === "all" ? t("fl.all") : t(FILE_CATEGORY_LABELS[option])}
               <span className="font-mono text-xs">{count(option)}</span>
             </button>
           ))}
@@ -94,15 +96,15 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
 
       {files.length === 0 ? (
         <EmptyState
-          title="This folder is empty."
-          description={`Add links to materials, tasks, and summaries of ${course.name}.`}
+          title={t("fl.emptyTitle")}
+          description={t("fl.emptyBody", { name: course.name })}
           action={addButton}
         />
       ) : visible.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-6 text-sm text-ink-secondary">
-          No {FILE_CATEGORY_LABELS[filter as FileCategory].toLowerCase()} links in this folder.{" "}
+          {t("fl.noneOfType", { type: t(FILE_CATEGORY_LABELS[filter as FileCategory]).toLowerCase() })}{" "}
           <button type="button" className="font-medium text-accent underline" onClick={() => setFilter("all")}>
-            Show all
+            {t("common.showAll")}
           </button>
         </p>
       ) : (
@@ -123,11 +125,11 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">
                       {file.title}
-                      <span className="sr-only"> (opens in a new tab)</span>
+                      <span className="sr-only"> {t("cd.opensNewTab")}</span>
                     </span>
                     <span className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
-                      <span>{FILE_CATEGORY_LABELS[file.category]}</span>
-                      {meeting && <span>Meeting {meeting.number}</span>}
+                      <span>{t(FILE_CATEGORY_LABELS[file.category])}</span>
+                      {meeting && <span>{t("cd.meetingN", { number: meeting.number })}</span>}
                       <span className="truncate font-mono">{urlDomain(file.url)}</span>
                     </span>
                   </span>
@@ -135,7 +137,7 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
                 <button
                   type="button"
                   onClick={() => setEditing({ mode: "edit", file })}
-                  aria-label={`Edit ${file.title}`}
+                  aria-label={t("sch.editAria", { title: file.title })}
                   className={buttonClasses("ghost", "px-3")}
                 >
                   <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -143,7 +145,7 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
                 <button
                   type="button"
                   onClick={() => setDeleting(file)}
-                  aria-label={`Delete ${file.title}`}
+                  aria-label={t("sch.deleteAria", { title: file.title })}
                   className={buttonClasses("ghost", "px-3 hover:text-danger")}
                 >
                   <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -157,20 +159,20 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing?.mode === "edit" ? "Edit link" : "Add link"}
-        description={editing?.mode === "add" ? `${course.code} · Semester ${semesterNumber}` : undefined}
+        title={editing?.mode === "edit" ? t("fl.editTitle") : t("fl.add")}
+        description={editing?.mode === "add" ? `${course.code} · ${t("semester.name", { number: semesterNumber })}` : undefined}
       >
         {editing?.mode === "add" && (
           <FileForm
             initial={draftFor()}
             courses={courses}
             meetings={meetings}
-            submitLabel="Add link"
-            pendingLabel="Adding…"
+            submitLabel={t("fl.add")}
+            pendingLabel={t("common.adding")}
             onSubmit={(file) => mutate(() => createFileAction({ file }))}
             onDone={() => {
               setEditing(null);
-              status.show("Link added.");
+              status.show(t("fl.added"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -180,12 +182,12 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
             initial={draftFor(editing.file)}
             courses={courses}
             meetings={meetings}
-            submitLabel="Save changes"
-            pendingLabel="Saving…"
+            submitLabel={t("common.saveChanges")}
+            pendingLabel={t("common.saving")}
             onSubmit={(file) => mutate(() => updateFileAction({ id: editing.file.id, file }))}
             onDone={() => {
               setEditing(null);
-              status.show("Changes saved.");
+              status.show(t("common.changesSaved"));
             }}
             onCancel={() => setEditing(null)}
           />
@@ -195,15 +197,15 @@ export function FileList({ semesterNumber, course, courses, meetings, files }: F
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
-        title={`Delete ${deleting?.title ?? "link"}?`}
-        description="Only the link is removed from this app. The file itself stays where it is."
-        confirmLabel="Delete link"
+        title={t("dl.deleteTitle", { title: deleting?.title ?? "" })}
+        description={t("fl.deleteBody")}
+        confirmLabel={t("fl.deleteConfirm")}
         onConfirm={async () => {
           if (!deleting) return;
           const file = deleting;
           const result = await mutate(() => deleteFileAction(file.id));
-          if (!result.ok) return result.error ?? "Couldn’t delete the link.";
-          status.show("Link deleted.");
+          if (!result.ok) return result.error ? tm(result.error) : t("fl.deleteFailed");
+          status.show(t("fl.deleted"));
         }}
       />
     </>

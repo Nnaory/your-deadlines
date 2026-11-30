@@ -23,8 +23,8 @@ export default function FilesPage() {
 
 /** One folder per course. Links of different courses are never shown mixed. */
 async function FilesContent() {
-  const { t } = await getT();
   // Without a semester the layout gate shows the empty state; render nothing here.
+  const { t, tp } = await getT();
   const semester = await getActiveSemester();
   if (!semester) return null;
   const [courses, files] = await Promise.all([listCourses(semester.id), listFiles(semester.id)]);
@@ -33,16 +33,16 @@ async function FilesContent() {
     <>
       <PageHeader
         eyebrow={t("semester.name", { number: semester.number })}
-        title="Files"
-        description="One folder per course. Open a folder to see and add its links."
+        title={t("nav.files")}
+        description={t("fl.pageDesc")}
       />
       {courses.length === 0 ? (
         <EmptyState
-          title="Add a course first."
-          description={`Links are organized in one folder per course. Semester ${semester.number} has none yet.`}
+          title={t("fl.addCourseFirst")}
+          description={t("fl.addCourseBody", { number: semester.number })}
           action={
             <Link href="/courses" className={buttonClasses("primary")}>
-              Go to Courses
+              {t("fl.goCourses")}
             </Link>
           }
         />
@@ -66,19 +66,19 @@ async function FilesContent() {
                     <span className="block font-display text-xl leading-snug font-semibold">{course.name}</span>
                   </span>
                   <span className="mt-4 block text-sm text-ink-secondary">
-                    <span className="font-mono text-ink">{own.length}</span> {own.length === 1 ? "link" : "links"}
+                    {tp("fl.linkCount", own.length)}
                     {own.length > 0 && (
                       <span className="block">
                         {FILE_CATEGORIES.map((category) => {
                           const n = own.filter((file) => file.category === category).length;
-                          return n > 0 ? `${n} ${FILE_CATEGORY_LABELS[category].toLowerCase()}` : null;
+                          return n > 0 ? `${n} ${t(FILE_CATEGORY_LABELS[category]).toLowerCase()}` : null;
                         })
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
                     )}
                   </span>
-                  <span className="sr-only">Open folder</span>
+                  <span className="sr-only">{t("fl.openFolder")}</span>
                 </Link>
               </li>
             );

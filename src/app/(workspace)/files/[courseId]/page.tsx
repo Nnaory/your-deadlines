@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { getT } from "@/lib/i18n/server";
 import { listCourses } from "@/lib/data/courses";
 import { listFiles } from "@/lib/data/files";
 import { listMeetings } from "@/lib/data/meetings";
@@ -25,6 +26,7 @@ export default function CourseFolderPage({ params }: PageProps<"/files/[courseId
 
 async function CourseFolderContent({ params }: Pick<PageProps<"/files/[courseId]">, "params">) {
   const { courseId } = await params;
+  const { t, tp } = await getT();
   if (!isUuid(courseId)) notFound();
 
   // Without a semester the layout gate shows the empty state; render nothing here.
@@ -43,12 +45,12 @@ async function CourseFolderContent({ params }: Pick<PageProps<"/files/[courseId]
   return (
     <>
       <PageHeader
-        eyebrow={`Semester ${semester.number} · ${course.code}`}
+        eyebrow={`${t("semester.name", { number: semester.number })} · ${course.code}`}
         title={course.name}
         actions={
           <Link href="/files" className={buttonClasses("secondary")}>
             <ArrowLeft aria-hidden="true" className="size-4" />
-            All folders
+            {t("fl.allFolders")}
           </Link>
         }
       />
