@@ -189,7 +189,7 @@ Requested by the owner after trying the Phase 2 build with demo data. Details an
 4. Quotes: free API chosen by the agent, shown with the author's name when available. Chosen: DummyJSON `https://dummyjson.com/quotes/random` (no key, English, includes author). A built-in fallback list is used when it is unreachable
 5. Work suggestion scoring: weights in FEATURES.md 16.3 are a proposal, adjust after the owner tries it
 6. Order of work: chosen by the agent, in line with the plan (Schedule, Attendance, Deadlines, Courses, File Manager, Dashboard)
-## v1.0 final (built, waiting for owner review; details in `docs/V1_PLAN.md`)
+## v1.0 final (built, reviewed, released; details in `docs/V1_PLAN.md`)
 
 One item at a time, then owner review. Recommended order: language layer first, then moving the text, then UI polish, then the expression card, then calendar import, then final checks and deploy.
 
@@ -207,6 +207,15 @@ One item at a time, then owner review. Recommended order: language layer first, 
 - [x] F1: import the schedule from a calendar file (.ics): "Import" on the Schedule page, preview with a checkbox, course, and category per row, duplicates marked and unchecked, skipped events listed with the reason, all-or-nothing save validated again on the server. Parser: own, in `src/lib/schedule/ics.ts` (44 checks in `scripts/tests/ics.test.mts`, run with `npx tsx`)
 - [x] F2: two languages, English (default) and Indonesian, chosen in Settings (and with a small switch on the login pages). Saved per user in `user_settings.language` with a cookie copy for the pages before sign-in. All screens, messages from the server, validation, dates, and weekday names follow it. Own small layer (the owner chose this over a library). `npm run i18n:check` finds unused keys and text written directly in components
 - [x] F3: expression card on the dashboard: moving text faces at random, the greeting next to it, and a panic state (striking color, panic faces, the unfinished task named, time left, a request to finish it, a link to Deadlines) when an open deadline is less than 3 hours away or passed less than 3 hours ago. 15 script checks for the urgent rule
+
+### Release v1.0.0 (done)
+- [x] All commits pushed to GitHub (`Nnaory/your-deadlines`, branch `main`); the Vercel project is connected to the repository, so a push to `main` deploys to production
+- [x] Vercel project `your-deadlines` in the team `ryannpys-projects`; production address https://your-deadlines.vercel.app
+- [x] Environment variables on Vercel: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (production and development). Preview deployments have none yet (add them if branch previews are wanted). `SUPABASE_DB_PASSWORD` stays on the developer machine only
+- [x] Supabase Auth: site URL is now the production address, redirect URLs allow the production address and `http://localhost:3000` (`supabase/config.jsonc`, pushed with `supabase config push`)
+- [x] Checked on the live site with a temporary account (removed afterwards): sign-in redirect, sign-in, dashboard with data and quote, 7 pages with axe, no console errors
+- [x] Git tag `v1.0.0`
+- The owner's own account and its data are kept for further development
 
 ### Before the release
 - [x] `npm run build` passes (checked after F1 to F3; the production server was smoke-tested with axe on 8 pages in both viewports)
@@ -235,7 +244,7 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 - Phase 6: testing architecture, CI/CD, monitoring, performance, security review
 - Phase 7: multi-user/collaboration, analytics, native mobile
 - Import/export, bulk operations, advanced search/filter
-- Deployment (Vercel): deferred by owner until the app is complete. Then: create Vercel project, set env vars, first deploy, add Vercel URL to Supabase Auth redirect URLs.
+- Deployment (Vercel): done for v1.0, see "Release v1.0.0" below.
 
 ### Upgrade-readiness notes
 - Use versioned SQL migrations only; never edit applied migrations.

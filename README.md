@@ -54,3 +54,9 @@ src/proxy.ts          refreshes the auth session on each request
 supabase/             CLI config, migrations, tests/rls_check.sql
 docs/                 product and technical specs
 ```
+
+## Deployment
+
+Production: https://your-deadlines.vercel.app (Vercel project `your-deadlines`, team `ryannpys-projects`). The project is connected to the GitHub repository, so every push to `main` deploys to production.
+
+Environment variables on Vercel: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Database changes are applied with `npm run db:push` (not by Vercel). The Supabase Auth site URL and redirect URLs are in `supabase/config.jsonc`.
