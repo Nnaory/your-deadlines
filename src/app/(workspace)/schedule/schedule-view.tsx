@@ -2,6 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
+import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Select } from "@/components/ui/select";
@@ -104,7 +105,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
   }
 
   if (!today || !time || !anchor) {
-    return <div aria-hidden="true" className="h-96 animate-pulse rounded-xl border border-line bg-surface" />;
+    return <LoaderBlock className="h-96" />;
   }
 
   const days = mode === "month" ? monthGridDays(anchor) : weekDays(anchor);

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DM_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { Loader } from "@/components/ui/loader";
 import { LanguageRoot } from "@/components/i18n/language-root";
 import { ThemeSync } from "@/components/theme/theme-sync";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -43,9 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeSync />
         <Suspense
           fallback={
-            <div role="status" className="flex min-h-screen items-center justify-center">
-              <span className="sr-only">Loading</span>
-              <div aria-hidden="true" className="size-10 animate-pulse rounded-full bg-surface-muted" />
+            <div className="loader-delayed flex min-h-screen items-center justify-center">
+              <Loader size="lg" />
             </div>
           }
         >

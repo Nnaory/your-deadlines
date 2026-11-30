@@ -7,6 +7,7 @@ import { SemesterSwitcher } from "@/components/shell/semester-switcher";
 import { ProfileChip } from "@/components/shell/profile-chip";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
 import { SignOutButton } from "@/components/shell/sign-out-button";
+import { Logo } from "@/components/brand/logo";
 import { PageSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -29,7 +30,8 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
       {/* Desktop sidebar */}
       <SidebarFrame>
         <div className="px-5 pt-6 pb-5">
-          <Link href="/" className="font-display text-2xl font-semibold tracking-tight">
+          <Link href="/" className="flex items-center gap-3 font-display text-2xl font-semibold tracking-tight">
+            <Logo size={34} />
             Your Deadlines
           </Link>
         </div>
@@ -57,9 +59,12 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile / tablet top bar */}
         <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-2 backdrop-blur-none lg:hidden">
-          <Suspense fallback={<Skeleton className="h-7 w-28" />}>
-            <MobileTitle />
-          </Suspense>
+          <div className="flex items-center gap-2.5">
+            <Logo size={28} />
+            <Suspense fallback={<Skeleton className="h-7 w-28" />}>
+              <MobileTitle />
+            </Suspense>
+          </div>
           <div className="w-40">
             <Suspense fallback={<Skeleton className="h-11" />}>
               <SemesterSwitcher compact />

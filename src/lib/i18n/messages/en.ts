@@ -486,4 +486,8 @@ export const en = {
   "pf.openProfile": "(open profile)",
   // workspace gate
   "gate.body": "Create a semester and add your courses to start using the workspace.",
+  // about
+  "about.title": "About",
+  "about.credit": "Made by",
+  "about.year": "2026",
 } as const;

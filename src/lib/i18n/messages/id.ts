@@ -485,4 +485,8 @@ export const id: Record<MessageKey, string> = {
   "pf.openProfile": "(buka profil)",
   // workspace gate
   "gate.body": "Buat semester dan tambahkan mata kuliahmu untuk mulai memakai ruang kerja ini.",
+  // about
+  "about.title": "Tentang",
+  "about.credit": "Dibuat oleh",
+  "about.year": "2026",
 };

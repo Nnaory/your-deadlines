@@ -10,6 +10,7 @@
 [data-theme="light"] {
   color-scheme: light;
   --background: #f4f0e8;
+  --bg-line: #e8e1d3; /* faint ruled lines on the page background */
   --surface: #fbf8f2;
   --surface-raised: #fffdf8;
   --surface-muted: #eae3d8;
@@ -37,6 +38,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --background: #1e1d1a;
+  --bg-line: #262420;
   --surface: #272521;
   --surface-raised: #302d27;
   --surface-muted: #343027;
@@ -90,6 +92,14 @@
 @layer base {
   body {
     background-color: var(--background);
+    /* Notebook rules: a fine line every 32 px. Cards have solid surfaces, so text never sits on a line. */
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      var(--bg-line) 31px,
+      var(--bg-line) 32px
+    );
     color: var(--text-primary);
     font-family: var(--font-sans);
     line-height: 1.55;
@@ -116,5 +126,59 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Loading animation: a planet with a dashed ring that orbits it (see components/ui/loader.tsx).
+   The ring moves fast, slow, fast, slow because each turn eases in and out. */
+@keyframes loader-orbit {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -140;
+  }
+}
+
+@keyframes loader-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+/* Show the loader only if loading takes longer than a moment, so fast pages do not flash it. */
+@keyframes loader-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.loader-ring {
+  animation: loader-orbit 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.loader-planet {
+  animation: loader-bob 2.6s ease-in-out infinite;
+}
+
+.loader-delayed {
+  opacity: 0;
+  animation: loader-appear 0.25s ease-out 0.15s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-ring,
+  .loader-planet {
+    animation: none;
+  }
+  .loader-delayed {
+    animation: loader-appear 0.01ms linear 0.15s forwards;
   }
 }

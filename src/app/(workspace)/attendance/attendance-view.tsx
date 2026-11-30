@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Check, Clock, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
+import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
@@ -93,7 +94,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
     );
   }
 
-  if (!today) return <div aria-hidden="true" className="h-64 animate-pulse rounded-xl border border-line bg-surface" />;
+  if (!today) return <LoaderBlock className="h-64" />;
 
   const meetingById = new Map(meetings.map((meeting) => [meeting.id, meeting]));
   const courseById = new Map(courses.map((course) => [course.id, course]));

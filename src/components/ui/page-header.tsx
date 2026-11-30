@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { HeaderClock } from "./header-clock";
 
 type PageHeaderProps = {
   title: string;
@@ -23,7 +24,10 @@ export function PageHeader({ title, eyebrow, description, actions }: PageHeaderP
           <p className="mt-2 max-w-prose text-ink-secondary">{description}</p>
         )}
       </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      <div className="flex flex-col gap-3 sm:items-end sm:justify-between sm:self-stretch">
+        <HeaderClock />
+        {actions && <div className="flex gap-2">{actions}</div>}
+      </div>
     </header>
   );
 }

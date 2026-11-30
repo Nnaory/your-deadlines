@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { Logo } from "@/components/brand/logo";
 import { SignOutButton } from "@/components/shell/sign-out-button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth";
 import { listSemesters } from "@/lib/data/semesters";
 import { getT } from "@/lib/i18n/server";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "New semester · Your Deadlines" };
 export default function NewSemesterPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
-      <Suspense fallback={<FormSkeleton />}>
+      <Suspense fallback={<PageSkeleton />}>
         <NewSemester />
       </Suspense>
     </main>
@@ -33,9 +34,12 @@ async function NewSemester() {
 
   return (
     <>
-      <p className="mb-2 text-xs font-semibold tracking-wider text-accent uppercase">
-        {isFirst ? t("common.appName") : t("sem.new")}
-      </p>
+      <div className="mb-3 flex items-center gap-3">
+        <Logo size={40} />
+        <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+          {isFirst ? t("common.appName") : t("sem.new")}
+        </p>
+      </div>
       <h1 className="mb-3 font-display text-4xl font-semibold tracking-tight">
         {isFirst ? t("sem.firstTitle") : t("sem.setupTitle", { number: suggestedNumber })}
       </h1>
@@ -54,16 +58,5 @@ async function NewSemester() {
         </div>
       )}
     </>
-  );
-}
-
-function FormSkeleton() {
-  return (
-    <div role="status">
-      <Skeleton className="mb-3 h-3 w-28" />
-      <Skeleton className="mb-10 h-10 w-80" />
-      <Skeleton className="mb-8 h-11 w-40" />
-      <Skeleton className="h-28" />
-    </div>
   );
 }

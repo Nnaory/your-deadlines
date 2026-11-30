@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { Logo } from "@/components/brand/logo";
+import { Credit } from "@/components/brand/credit";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { buttonClasses } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
@@ -41,9 +43,10 @@ export function AuthForm({ mode, action }: AuthFormProps) {
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-sm">
-        <p className="mb-2 text-xs font-semibold tracking-wider text-accent uppercase">
-          {t("common.appName")}
-        </p>
+        <div className="mb-5 flex items-center gap-3">
+          <Logo size={44} />
+          <p className="text-xs font-semibold tracking-wider text-accent uppercase">{t("common.appName")}</p>
+        </div>
         <h1 className="mb-8 font-display text-4xl font-semibold tracking-tight">
           {t(copy.title)}
         </h1>
@@ -113,6 +116,7 @@ export function AuthForm({ mode, action }: AuthFormProps) {
         <div className="mt-6">
           <LanguageSwitch compact />
         </div>
+        <Credit className="mt-8" />
       </div>
     </main>
   );

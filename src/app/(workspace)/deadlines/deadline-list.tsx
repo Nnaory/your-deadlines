@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { Check, Clock, Pencil, Plus, Trash2 } from "lucide-react";
+import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
@@ -75,7 +76,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
   }
 
   if (!nowText) {
-    return <div aria-hidden="true" className="h-64 animate-pulse rounded-xl border border-line bg-surface" />;
+    return <LoaderBlock className="h-64" />;
   }
 
   const [date, time] = nowText.split(" ");

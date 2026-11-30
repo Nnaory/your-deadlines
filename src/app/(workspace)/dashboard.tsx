@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Clock, MapPin, Repeat } from "lucide-react";
 import { CourseQuickPanel } from "@/components/course/course-quick-panel";
+import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { CourseCard } from "@/lib/courses/cards";
@@ -54,10 +55,7 @@ export function Dashboard({ name, note, events, deadlines, courses, files, quote
 
   if (!nowText) {
     return (
-      <div aria-hidden="true" className="grid gap-6 lg:grid-cols-12">
-        <div className="h-64 animate-pulse rounded-xl border border-line bg-surface lg:col-span-7" />
-        <div className="h-64 animate-pulse rounded-xl border border-line bg-surface lg:col-span-5" />
-      </div>
+      <LoaderBlock className="h-64" />
     );
   }
 

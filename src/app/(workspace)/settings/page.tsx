@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Credit } from "@/components/brand/credit";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { SignOutButton } from "@/components/shell/sign-out-button";
 import { ThemeSelector } from "@/components/theme/theme-selector";
@@ -50,6 +51,12 @@ async function SettingsContent() {
           <div className="w-fit">
             <SignOutButton />
           </div>
+        </section>
+        <section aria-labelledby="about-heading">
+          <h2 id="about-heading" className="sr-only">
+            {t("about.title")}
+          </h2>
+          <Credit />
         </section>
       </div>
     </>

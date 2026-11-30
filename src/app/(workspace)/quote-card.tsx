@@ -1,3 +1,4 @@
+import { Loader } from "@/components/ui/loader";
 import { getRandomQuote } from "@/lib/quotes";
 
 /** A random English quote with its author. Server rendered, new on every page load. */
@@ -23,5 +24,9 @@ export async function QuoteCard() {
 }
 
 export function QuoteSkeleton() {
-  return <div aria-hidden="true" className="h-full min-h-48 animate-pulse rounded-xl border border-line bg-accent-soft" />;
+  return (
+    <div className="loader-delayed flex h-full min-h-48 items-center justify-center rounded-xl border border-line bg-accent-soft">
+      <Loader size="md" />
+    </div>
+  );
 }
