@@ -1,3 +1,4 @@
+import { msg, type Msg } from "@/lib/i18n";
 import { isValidDate } from "@/lib/schedule/dates";
 
 /** Limits mirror the CHECK constraints on public.schedules. */
@@ -39,7 +40,7 @@ export type ScheduleDraft = {
   repeat_until: string;
 };
 
-export type ScheduleErrors = Partial<Record<keyof ScheduleDraft, string>>;
+export type ScheduleErrors = Partial<Record<keyof ScheduleDraft, Msg>>;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -59,26 +60,26 @@ export function validateSchedule(draft: Partial<ScheduleDraft>): { value?: Sched
   const repeat = text(draft.repeat) || "none";
   const repeatUntil = text(draft.repeat_until);
 
-  if (courseId && !UUID_PATTERN.test(courseId)) errors.course_id = "Choose a course from the list.";
-  if (!title) errors.title = "Enter the event name.";
-  else if (title.length > SCHEDULE_LIMITS.title) errors.title = `Keep it under ${SCHEDULE_LIMITS.title} characters.`;
+  if (courseId && !UUID_PATTERN.test(courseId)) errors.course_id = msg("v.courseFromList");
+  if (!title) errors.title = msg("v.eventTitle");
+  else if (title.length > SCHEDULE_LIMITS.title) errors.title = msg("v.maxChars", { max: SCHEDULE_LIMITS.title });
 
-  if (!(CATEGORIES as readonly string[]).includes(category)) errors.category = "Choose a category.";
+  if (!(CATEGORIES as readonly string[]).includes(category)) errors.category = msg("v.category");
 
-  if (!isValidDate(date)) errors.date = "Enter a valid date.";
+  if (!isValidDate(date)) errors.date = msg("v.date");
 
-  if (!TIME_PATTERN.test(start)) errors.start_time = "Enter the start time.";
-  if (!TIME_PATTERN.test(end)) errors.end_time = "Enter the end time.";
-  if (!errors.start_time && !errors.end_time && end <= start) errors.end_time = "End time must be after the start time.";
+  if (!TIME_PATTERN.test(start)) errors.start_time = msg("v.startTime");
+  if (!TIME_PATTERN.test(end)) errors.end_time = msg("v.endTime");
+  if (!errors.start_time && !errors.end_time && end <= start) errors.end_time = msg("v.endAfterStart");
 
   if (location.length > SCHEDULE_LIMITS.location)
-    errors.location = `Keep it under ${SCHEDULE_LIMITS.location} characters.`;
-  if (notes.length > SCHEDULE_LIMITS.notes) errors.notes = `Keep it under ${SCHEDULE_LIMITS.notes} characters.`;
+    errors.location = msg("v.maxChars", { max: SCHEDULE_LIMITS.location });
+  if (notes.length > SCHEDULE_LIMITS.notes) errors.notes = msg("v.maxChars", { max: SCHEDULE_LIMITS.notes });
 
-  if (!(REPEATS as readonly string[]).includes(repeat)) errors.repeat = "Choose how it repeats.";
+  if (!(REPEATS as readonly string[]).includes(repeat)) errors.repeat = msg("v.repeat");
   else if (repeat === "weekly" && repeatUntil) {
-    if (!isValidDate(repeatUntil)) errors.repeat_until = "Enter a valid date.";
-    else if (!errors.date && repeatUntil < date) errors.repeat_until = "Choose a date on or after the first date.";
+    if (!isValidDate(repeatUntil)) errors.repeat_until = msg("v.date");
+    else if (!errors.date && repeatUntil < date) errors.repeat_until = msg("v.repeatUntil");
   }
 
   if (Object.keys(errors).length > 0) return { errors };

@@ -2,11 +2,13 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { msg, normalizeLanguage, type Msg } from "@/lib/i18n";
+import { setLanguageCookie } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthFormState = {
-  error?: string;
-  message?: string;
+  error?: Msg;
+  message?: Msg;
   email?: string;
 };
 
@@ -19,10 +21,9 @@ function readCredentials(formData: FormData) {
   return { email, password };
 }
 
-function validate(email: string, password: string): string | null {
-  if (!EMAIL_PATTERN.test(email)) return "Enter a valid email address.";
-  if (password.length < MIN_PASSWORD_LENGTH)
-    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+function validate(email: string, password: string): Msg | null {
+  if (!EMAIL_PATTERN.test(email)) return msg("auth.errEmail");
+  if (password.length < MIN_PASSWORD_LENGTH) return msg("auth.errPasswordShort", { min: MIN_PASSWORD_LENGTH });
   return null;
 }
 
@@ -32,7 +33,7 @@ export async function signIn(
 ): Promise<AuthFormState> {
   const { email, password } = readCredentials(formData);
   if (!email || !password) {
-    return { error: "Enter your email and password.", email };
+    return { error: msg("auth.errMissing"), email };
   }
 
   const supabase = await createClient();
@@ -40,10 +41,14 @@ export async function signIn(
 
   if (error) {
     if (error.code === "email_not_confirmed") {
-      return { error: "Confirm your email first. Check your inbox.", email };
+      return { error: msg("auth.errUnconfirmed"), email };
     }
-    return { error: "Incorrect email or password.", email };
+    return { error: msg("auth.errWrong"), email };
   }
+
+  // Use the language saved for this user on this device from now on.
+  const { data: settings } = await supabase.from("user_settings").select("language").maybeSingle();
+  if (settings?.language) await setLanguageCookie(normalizeLanguage(settings.language));
 
   // Decide the landing page here rather than redirecting from a streamed page:
   // a redirect inside <Suspense> is replayed when Next.js re-shows a
@@ -75,18 +80,18 @@ export async function signUp(
 
   if (error) {
     if (error.code === "over_email_send_rate_limit") {
-      return { error: "Too many emails sent. Try again later.", email };
+      return { error: msg("auth.errRate"), email };
     }
     if (error.code === "weak_password") {
-      return { error: "Choose a stronger password.", email };
+      return { error: msg("auth.errWeak"), email };
     }
-    return { error: "Could not create the account. Try again.", email };
+    return { error: msg("auth.errCreate"), email };
   }
 
   // With email confirmation enabled there is no session yet.
   if (!data.session) {
     return {
-      message: "Check your email to confirm your account, then log in.",
+      message: msg("auth.checkEmail"),
       email,
     };
   }

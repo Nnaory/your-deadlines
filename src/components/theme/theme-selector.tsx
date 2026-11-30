@@ -2,6 +2,8 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
+import type { MessageKey } from "@/lib/i18n";
 import {
   readThemePreference,
   saveThemePreference,
@@ -9,16 +11,17 @@ import {
   type ThemePreference,
 } from "@/lib/theme";
 
-const LABELS: Record<ThemePreference, { label: string; icon: typeof Sun }> = {
-  light: { label: "Light", icon: Sun },
-  dark: { label: "Dark", icon: Moon },
-  system: { label: "System", icon: Monitor },
+const LABELS: Record<ThemePreference, { key: MessageKey; icon: typeof Sun }> = {
+  light: { key: "theme.light", icon: Sun },
+  dark: { key: "theme.dark", icon: Moon },
+  system: { key: "theme.system", icon: Monitor },
 };
 
 const subscribe = () => () => {};
 
 /** Light / Dark / System. docs/DESIGN.md §6.3 */
 export function ThemeSelector() {
+  const { t } = useT();
   // Stored preference is only known in the browser; render nothing selected on the server.
   const stored = useSyncExternalStore(subscribe, readThemePreference, () => null);
   const [choice, setChoice] = useState<ThemePreference | null>(null);
@@ -26,10 +29,10 @@ export function ThemeSelector() {
 
   return (
     <fieldset>
-      <legend className="mb-3 text-sm font-medium">Theme</legend>
+      <legend className="mb-3 text-sm font-medium">{t("theme.legend")}</legend>
       <div className="inline-flex rounded-lg border border-line bg-surface p-1">
         {THEME_OPTIONS.map((option) => {
-          const { label, icon: Icon } = LABELS[option];
+          const { key, icon: Icon } = LABELS[option];
           const checked = current === option;
           return (
             <label
@@ -50,7 +53,7 @@ export function ThemeSelector() {
                 className="sr-only"
               />
               <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              {label}
+              {t(key)}
             </label>
           );
         })}

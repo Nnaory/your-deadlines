@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/lib/i18n/client";
+
 export function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div
@@ -9,8 +13,9 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 /** Fallback while a workspace page loads. Mirrors PageHeader + content. */
 export function PageSkeleton() {
+  const { t } = useT();
   return (
-    <div role="status" aria-label="Loading">
+    <div role="status" aria-label={t("common.loading")}>
       <div className="mb-8 border-b border-line pb-6">
         <Skeleton className="mb-3 h-3 w-24" />
         <Skeleton className="h-9 w-64" />

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { buttonClasses } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 import type { AuthFormState } from "./actions";
 
 type AuthFormProps = {
@@ -12,26 +14,27 @@ type AuthFormProps = {
 
 const COPY = {
   login: {
-    title: "Log in",
-    submit: "Log in",
-    pending: "Logging in…",
-    switchText: "No account yet?",
-    switchLabel: "Create one",
+    title: "auth.login",
+    submit: "auth.login",
+    pending: "auth.loggingIn",
+    switchText: "auth.noAccount",
+    switchLabel: "auth.createOne",
     switchHref: "/signup",
     autoComplete: "current-password",
   },
   signup: {
-    title: "Create account",
-    submit: "Create account",
-    pending: "Creating account…",
-    switchText: "Already have an account?",
-    switchLabel: "Log in",
+    title: "auth.signup",
+    submit: "auth.signup",
+    pending: "auth.creating",
+    switchText: "auth.haveAccount",
+    switchLabel: "auth.login",
     switchHref: "/login",
     autoComplete: "new-password",
   },
 } as const;
 
 export function AuthForm({ mode, action }: AuthFormProps) {
+  const { t, tm } = useT();
   const [state, formAction, pending] = useActionState(action, {});
   const copy = COPY[mode];
 
@@ -39,16 +42,16 @@ export function AuthForm({ mode, action }: AuthFormProps) {
     <main className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-sm">
         <p className="mb-2 text-xs font-semibold tracking-wider text-accent uppercase">
-          Your Deadlines
+          {t("common.appName")}
         </p>
         <h1 className="mb-8 font-display text-4xl font-semibold tracking-tight">
-          {copy.title}
+          {t(copy.title)}
         </h1>
 
         <form action={formAction} className="flex flex-col gap-5" noValidate>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-sm font-medium">
-              Email
+              {t("auth.email")}
             </label>
             <input
               id="email"
@@ -64,7 +67,7 @@ export function AuthForm({ mode, action }: AuthFormProps) {
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="password" className="text-sm font-medium">
-              Password
+              {t("auth.password")}
             </label>
             <input
               id="password"
@@ -78,7 +81,7 @@ export function AuthForm({ mode, action }: AuthFormProps) {
             />
             {mode === "signup" && (
               <p id="password-hint" className="text-xs text-ink-muted">
-                At least 8 characters.
+                {t("auth.passwordHint")}
               </p>
             )}
           </div>
@@ -86,26 +89,30 @@ export function AuthForm({ mode, action }: AuthFormProps) {
           <div id="form-status" aria-live="polite" className="min-h-5 text-sm">
             {state.error && (
               <p role="alert" className="text-danger">
-                {state.error}
+                {tm(state.error)}
               </p>
             )}
-            {state.message && <p className="text-success">{state.message}</p>}
+            {state.message && <p className="text-success">{tm(state.message)}</p>}
           </div>
 
           <button type="submit" disabled={pending} className={buttonClasses("primary")}>
-            {pending ? copy.pending : copy.submit}
+            {pending ? t(copy.pending) : t(copy.submit)}
           </button>
         </form>
 
         <p className="mt-8 text-sm text-ink-secondary">
-          {copy.switchText}{" "}
+          {t(copy.switchText)}{" "}
           <Link
             href={copy.switchHref}
-            className="font-medium text-accent underline underline-offset-4"
+            className="inline-flex min-h-11 items-center font-medium text-accent underline underline-offset-4"
           >
-            {copy.switchLabel}
+            {t(copy.switchLabel)}
           </Link>
         </p>
+
+        <div className="mt-6">
+          <LanguageSwitch compact />
+        </div>
       </div>
     </main>
   );

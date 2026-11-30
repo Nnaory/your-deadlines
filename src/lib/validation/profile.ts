@@ -1,3 +1,4 @@
+import { msg, type Msg } from "@/lib/i18n";
 /** Limits mirror the CHECK constraints on public.profiles and the avatars bucket. */
 export const PROFILE_LIMITS = { displayName: 60, bio: 500 } as const;
 
@@ -12,15 +13,15 @@ export const AVATAR_LIMITS = {
 
 export type ProfileDraft = { display_name: string; bio: string };
 export type ProfileInput = { display_name: string | null; bio: string | null };
-export type ProfileErrors = Partial<Record<keyof ProfileDraft, string>>;
+export type ProfileErrors = Partial<Record<keyof ProfileDraft, Msg>>;
 
 export function validateProfile(draft: Partial<ProfileDraft>): { value?: ProfileInput; errors: ProfileErrors } {
   const errors: ProfileErrors = {};
   const name = String(draft.display_name ?? "").trim();
   const bio = String(draft.bio ?? "").trim();
 
-  if (name.length > PROFILE_LIMITS.displayName) errors.display_name = `Keep it under ${PROFILE_LIMITS.displayName} characters.`;
-  if (bio.length > PROFILE_LIMITS.bio) errors.bio = `Keep it under ${PROFILE_LIMITS.bio} characters.`;
+  if (name.length > PROFILE_LIMITS.displayName) errors.display_name = msg("v.maxChars", { max: PROFILE_LIMITS.displayName });
+  if (bio.length > PROFILE_LIMITS.bio) errors.bio = msg("v.maxChars", { max: PROFILE_LIMITS.bio });
 
   if (Object.keys(errors).length > 0) return { errors };
   return { errors, value: { display_name: name || null, bio: bio || null } };

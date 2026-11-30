@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/lib/i18n";
 import {
   BookOpen,
   CalendarDays,
@@ -14,35 +15,35 @@ import {
 
 export type NavItem = {
   href: string;
-  label: string;
+  labelKey: MessageKey;
   icon: LucideIcon;
 };
 
 /** Desktop sidebar order. docs/DESIGN.md §6.1 */
 export const MAIN_NAV: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/schedule", label: "Schedule", icon: CalendarDays },
-  { href: "/deadlines", label: "Deadlines", icon: ListChecks },
-  { href: "/courses", label: "Courses", icon: BookOpen },
-  { href: "/files", label: "File Manager", icon: FolderOpen },
-  { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
+  { href: "/", labelKey: "nav.dashboard", icon: LayoutDashboard },
+  { href: "/schedule", labelKey: "nav.schedule", icon: CalendarDays },
+  { href: "/deadlines", labelKey: "nav.deadlines", icon: ListChecks },
+  { href: "/courses", labelKey: "nav.courses", icon: BookOpen },
+  { href: "/files", labelKey: "nav.files", icon: FolderOpen },
+  { href: "/attendance", labelKey: "nav.attendance", icon: ClipboardCheck },
 ];
 
 export const SEMESTERS_NAV: NavItem = {
   href: "/semesters",
-  label: "Semesters",
+  labelKey: "nav.semesters",
   icon: Layers,
 };
 
 export const PROFILE_NAV: NavItem = {
   href: "/profile",
-  label: "Profile",
+  labelKey: "nav.profile",
   icon: UserRound,
 };
 
 export const SETTINGS_NAV: NavItem = {
   href: "/settings",
-  label: "Settings",
+  labelKey: "nav.settings",
   icon: Settings,
 };
 
@@ -56,11 +57,11 @@ export const MORE_NAV: NavItem[] = [
   SETTINGS_NAV,
 ];
 
-export const MORE_ITEM: NavItem = { href: "/more", label: "More", icon: Ellipsis };
+export const MORE_ITEM: NavItem = { href: "/more", labelKey: "nav.more", icon: Ellipsis };
 
 /** Mobile bottom navigation: Home, Schedule, Deadlines, More. */
 export const BOTTOM_NAV: NavItem[] = [
-  { ...MAIN_NAV[0], label: "Home" },
+  { ...MAIN_NAV[0], labelKey: "nav.home" },
   MAIN_NAV[1],
   MAIN_NAV[2],
   MORE_ITEM,
@@ -71,8 +72,9 @@ export function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function titleFor(pathname: string) {
-  if (pathname === "/") return "Dashboard";
+/** Key of the page title for an address, or null. */
+export function titleKeyFor(pathname: string): MessageKey | null {
+  if (pathname === "/") return "nav.dashboard";
   const all = [...MAIN_NAV, PROFILE_NAV, SEMESTERS_NAV, SETTINGS_NAV, MORE_ITEM];
-  return all.find((item) => item.href !== "/" && isActive(pathname, item.href))?.label ?? "";
+  return all.find((item) => item.href !== "/" && isActive(pathname, item.href))?.labelKey ?? null;
 }

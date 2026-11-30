@@ -4,6 +4,8 @@
  * stays the final guard and these give friendly, field-level messages first.
  */
 
+import { msg, type Msg } from "@/lib/i18n";
+
 export const LIMITS = {
   semesterNumber: { min: 1, max: 20 },
   courseName: 200,
@@ -14,7 +16,7 @@ export const LIMITS = {
 
 export type CourseInput = { name: string; code: string; sks: number };
 export type CourseDraft = { name: string; code: string; sks: string };
-export type CourseErrors = Partial<Record<keyof CourseInput, string>>;
+export type CourseErrors = Partial<Record<keyof CourseInput, Msg>>;
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -29,11 +31,11 @@ function toInteger(value: unknown): number | null {
   return Number(text);
 }
 
-export function parseSemesterNumber(value: unknown): { value?: number; error?: string } {
+export function parseSemesterNumber(value: unknown): { value?: number; error?: Msg } {
   const { min, max } = LIMITS.semesterNumber;
   const number = toInteger(value);
-  if (number === null) return { error: "Enter the semester number." };
-  if (number < min || number > max) return { error: `Use a number from ${min} to ${max}.` };
+  if (number === null) return { error: msg("v.semesterNumber") };
+  if (number < min || number > max) return { error: msg("v.numberRange", { min, max }) };
   return { value: number };
 }
 
@@ -46,15 +48,15 @@ export function validateCourse(draft: Partial<CourseDraft>): {
   const code = String(draft.code ?? "").trim();
   const sks = toInteger(draft.sks);
 
-  if (!name) errors.name = "Enter the course name.";
-  else if (name.length > LIMITS.courseName) errors.name = `Keep it under ${LIMITS.courseName} characters.`;
+  if (!name) errors.name = msg("v.courseName");
+  else if (name.length > LIMITS.courseName) errors.name = msg("v.maxChars", { max: LIMITS.courseName });
 
-  if (!code) errors.code = "Enter the course code.";
-  else if (code.length > LIMITS.courseCode) errors.code = `Keep it under ${LIMITS.courseCode} characters.`;
+  if (!code) errors.code = msg("v.courseCode");
+  else if (code.length > LIMITS.courseCode) errors.code = msg("v.maxChars", { max: LIMITS.courseCode });
 
-  if (sks === null) errors.sks = "Enter SKS as a whole number.";
+  if (sks === null) errors.sks = msg("v.sksWhole");
   else if (sks < LIMITS.sks.min || sks > LIMITS.sks.max)
-    errors.sks = `Use ${LIMITS.sks.min} to ${LIMITS.sks.max}.`;
+    errors.sks = msg("v.sksRange", { min: LIMITS.sks.min, max: LIMITS.sks.max });
 
   if (Object.keys(errors).length > 0) return { errors };
   return { value: { name, code, sks: sks! }, errors };

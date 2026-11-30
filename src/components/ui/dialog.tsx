@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
 
 type DialogProps = {
   open: boolean;
@@ -17,6 +18,7 @@ type DialogProps = {
  * Centered on larger screens, bottom sheet below 640 px. docs/DESIGN.md §5.3
  */
 export function Dialog({ open, onClose, title, description, children }: DialogProps) {
+  const { t } = useT();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -68,7 +70,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("common.close")}
             className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-muted hover:text-ink"
           >
             <X aria-hidden="true" className="size-5" />

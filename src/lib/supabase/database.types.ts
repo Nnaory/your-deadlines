@@ -365,6 +365,7 @@ export type Database = {
         Row: {
           active_semester_id: string | null;
           created_at: string;
+          language: string;
           updated_at: string;
           user_id: string;
         };
@@ -372,12 +373,14 @@ export type Database = {
         Insert: {
           active_semester_id?: string | null;
           created_at?: string;
+          language?: string;
           updated_at?: string;
           user_id?: string;
         };
         Update: {
           active_semester_id?: string | null;
           created_at?: string;
+          language?: string;
           updated_at?: string;
           user_id?: string;
         };

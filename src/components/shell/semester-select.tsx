@@ -3,6 +3,7 @@
 import { useId, useTransition } from "react";
 import { ChevronsUpDown } from "lucide-react";
 import { switchSemester } from "@/app/(workspace)/actions";
+import { useT } from "@/lib/i18n/client";
 import type { Semester } from "@/lib/data/semesters";
 
 type SemesterSelectProps = {
@@ -12,6 +13,7 @@ type SemesterSelectProps = {
 };
 
 export function SemesterSelect({ semesters, activeId, compact = false }: SemesterSelectProps) {
+  const { t } = useT();
   const id = useId();
   const [pending, startTransition] = useTransition();
 
@@ -25,7 +27,7 @@ export function SemesterSelect({ semesters, activeId, compact = false }: Semeste
             : "text-xs font-semibold tracking-wider text-ink-muted uppercase"
         }
       >
-        Active semester
+        {t("semester.active")}
       </label>
       <div className="relative">
         <select
@@ -42,7 +44,7 @@ export function SemesterSelect({ semesters, activeId, compact = false }: Semeste
         >
           {semesters.map((semester) => (
             <option key={semester.id} value={semester.id}>
-              Semester {semester.number}
+              {t("semester.name", { number: semester.number })}
             </option>
           ))}
         </select>
@@ -52,7 +54,7 @@ export function SemesterSelect({ semesters, activeId, compact = false }: Semeste
         />
       </div>
       <p aria-live="polite" className={pending ? "text-xs text-ink-muted" : "sr-only"}>
-        {pending ? "Switching semester…" : ""}
+        {pending ? t("semester.switching") : ""}
       </p>
     </div>
   );

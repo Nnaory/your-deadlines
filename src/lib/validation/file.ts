@@ -1,3 +1,4 @@
+import { msg, type Msg } from "@/lib/i18n";
 /** Limits mirror the CHECK constraints on public.files. */
 export const FILE_LIMITS = { title: 200, url: 2048 } as const;
 
@@ -19,7 +20,7 @@ export type FileInput = {
 };
 /** `meeting_id` is "" when the link is not tied to a meeting. */
 export type FileDraft = { course_id: string; meeting_id: string; category: string; title: string; url: string };
-export type FileErrors = Partial<Record<keyof FileDraft, string>>;
+export type FileErrors = Partial<Record<keyof FileDraft, Msg>>;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -59,16 +60,16 @@ export function validateFile(draft: Partial<FileDraft>): { value?: FileInput; er
   const title = text(draft.title);
   const rawUrl = text(draft.url);
 
-  if (!UUID_PATTERN.test(courseId)) errors.course_id = "Choose a course.";
-  if (meetingId && !UUID_PATTERN.test(meetingId)) errors.meeting_id = "Choose a meeting from the list.";
-  if (!(FILE_CATEGORIES as readonly string[]).includes(category)) errors.category = "Choose a category.";
+  if (!UUID_PATTERN.test(courseId)) errors.course_id = msg("v.course");
+  if (meetingId && !UUID_PATTERN.test(meetingId)) errors.meeting_id = msg("v.meetingFromList");
+  if (!(FILE_CATEGORIES as readonly string[]).includes(category)) errors.category = msg("v.category");
 
-  if (!title) errors.title = "Enter a title.";
-  else if (title.length > FILE_LIMITS.title) errors.title = `Keep it under ${FILE_LIMITS.title} characters.`;
+  if (!title) errors.title = msg("v.fileTitle");
+  else if (title.length > FILE_LIMITS.title) errors.title = msg("v.maxChars", { max: FILE_LIMITS.title });
 
-  if (!rawUrl) errors.url = "Paste the link.";
-  else if (rawUrl.length > FILE_LIMITS.url) errors.url = `Keep it under ${FILE_LIMITS.url} characters.`;
-  else if (!parseWebUrl(rawUrl)) errors.url = "Enter a web link that starts with http:// or https://.";
+  if (!rawUrl) errors.url = msg("v.urlEmpty");
+  else if (rawUrl.length > FILE_LIMITS.url) errors.url = msg("v.maxChars", { max: FILE_LIMITS.url });
+  else if (!parseWebUrl(rawUrl)) errors.url = msg("v.urlInvalid");
 
   if (Object.keys(errors).length > 0) return { errors };
   return { errors, value: { course_id: courseId, meeting_id: meetingId || null, category: category as FileCategory, title, url: rawUrl } };

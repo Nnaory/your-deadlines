@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { BottomNav } from "@/components/shell/bottom-nav";
+import { SidebarFrame, SkipLink } from "@/components/shell/frames";
 import { MobileTitle } from "@/components/shell/mobile-title";
 import { SemesterSwitcher } from "@/components/shell/semester-switcher";
 import { ProfileChip } from "@/components/shell/profile-chip";
@@ -22,15 +23,10 @@ import { getActiveSemester } from "@/lib/data/semesters";
 export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-screen lg:flex">
-      <a
-        href="#main"
-        className="sr-only z-50 rounded-lg bg-surface-raised px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
 
       {/* Desktop sidebar */}
-      <aside aria-label="Sidebar" className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface lg:flex">
+      <SidebarFrame>
         <div className="px-5 pt-6 pb-5">
           <Link href="/" className="font-display text-2xl font-semibold tracking-tight">
             Your Deadlines
@@ -55,7 +51,7 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <SignOutButton variant="ghost" />
         </div>
-      </aside>
+      </SidebarFrame>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile / tablet top bar */}

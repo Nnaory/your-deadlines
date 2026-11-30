@@ -12,7 +12,7 @@ Owner's idea, kept in full:
 
 - Make an **interactive page for time notes**. Notes can be **pinned like on a wall** in the profile. It should feel like **paper that is stuck on a wall**.
 - The **wall can be made wider**.
-- The paper notes can be **"ditumpul" or cleared** ("dibersihkan"). The word "ditumpul" is probably a typing slip for "ditumpuk" (stacked or piled up); to be confirmed with the owner. Cleared means taken off the wall.
+- The paper notes can be **"ditumpul" or cleared** ("dibersihkan"). The owner wrote "ditumpul", which was a typing slip: the word is **"ditumpuk"** (stacked or piled up), confirmed by the owner. Cleared means taken off the wall.
 - There are **two modes: display and save (keep).**
   - **Save:** drag the paper to a **storage area** that sits **next to** the wall.
   - **Display:** drag the paper **onto the board** (the wall).
@@ -28,7 +28,7 @@ Plan sketch (to be discussed):
 - Mobile: the wall becomes a scrollable board; stored notes open as a bottom sheet.
 - Performance and accessibility: positions are saved when a drag ends (not on every move), motion respects reduced-motion, and the notes keep a real reading order for screen readers.
 
-Open points: the meaning of "ditumpul", the maximum wall size, paper styles (colors, tape, pins), whether notes can be resized, what "bersihkan" removes (from the wall only, or deleted for good).
+Open points: the maximum wall size, paper styles (colors, tape, pins), whether notes can be resized, what "bersihkan" removes (from the wall only, or deleted for good).
 
 ## 2. Pomodoro timer (planned for v1.1)
 

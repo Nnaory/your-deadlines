@@ -1,22 +1,25 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "@/lib/i18n/client";
+import type { MessageKey } from "@/lib/i18n";
 import { MAIN_NAV, SEMESTERS_NAV, SETTINGS_NAV, isActive } from "./nav";
 
 const GROUPS = {
-  main: { items: MAIN_NAV, label: "Main" },
-  settings: { items: [SEMESTERS_NAV, SETTINGS_NAV], label: "Account" },
+  main: { items: MAIN_NAV, labelKey: "nav.main" as MessageKey },
+  settings: { items: [SEMESTERS_NAV, SETTINGS_NAV], labelKey: "nav.account" as MessageKey },
 };
 
 /** Takes a group key instead of items: icons are functions and cannot be passed from a Server Component. */
 
 export function SidebarNav({ group }: { group: keyof typeof GROUPS }) {
+  const { t } = useT();
   const pathname = usePathname();
-  const { items, label } = GROUPS[group];
+  const { items, labelKey } = GROUPS[group];
 
   return (
-    <nav aria-label={label}>
+    <nav aria-label={t(labelKey)}>
       <ul className="flex flex-col gap-0.5">
         {items.map((item) => {
           const active = isActive(pathname, item.href);
@@ -43,7 +46,7 @@ export function SidebarNav({ group }: { group: keyof typeof GROUPS }) {
                   className={`size-4.5 shrink-0 ${active ? "text-accent" : ""}`}
                   strokeWidth={1.75}
                 />
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             </li>
           );

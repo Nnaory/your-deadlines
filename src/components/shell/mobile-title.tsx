@@ -1,9 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { titleFor } from "./nav";
+import { useT } from "@/lib/i18n/client";
+import { titleKeyFor } from "./nav";
 
 export function MobileTitle() {
-  const pathname = usePathname();
-  return <p className="font-display text-lg font-semibold">{titleFor(pathname)}</p>;
+  const { t } = useT();
+  const key = titleKeyFor(usePathname());
+  return <p className="font-display text-lg font-semibold">{key ? t(key) : ""}</p>;
 }

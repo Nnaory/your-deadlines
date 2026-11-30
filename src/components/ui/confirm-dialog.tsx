@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useT } from "@/lib/i18n/client";
 import { buttonClasses } from "./button";
 import { Dialog } from "./dialog";
 
@@ -16,6 +17,7 @@ type ConfirmDialogProps = {
 
 /** Confirmation before destructive actions. docs/DESIGN.md §9.2 */
 export function ConfirmDialog({ open, onClose, title, description, confirmLabel, onConfirm }: ConfirmDialogProps) {
+  const { t } = useT();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +36,7 @@ export function ConfirmDialog({ open, onClose, title, description, confirmLabel,
       )}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" onClick={close} disabled={pending} className={buttonClasses("secondary")}>
-          Cancel
+          {t("common.cancel")}
         </button>
         <button
           type="button"
@@ -50,12 +52,12 @@ export function ConfirmDialog({ open, onClose, title, description, confirmLabel,
                   onClose();
                 }
               } catch {
-                setError("Couldn’t delete. Check your connection and try again.");
+                setError(t("confirm.deleteFailed"));
               }
             })
           }
         >
-          {pending ? "Deleting…" : confirmLabel}
+          {pending ? t("confirm.deleting") : confirmLabel}
         </button>
       </div>
     </Dialog>

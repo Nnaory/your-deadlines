@@ -221,7 +221,7 @@ One item at a time, then owner review. Recommended order: language layer first, 
 5. Clock style and time zone name; language switch on the login page (proposed: yes)
 
 ### Future plans (v1.1 and later, recorded in `docs/FUTURE.md`)
-- Interactive time-notes wall: notes pinned like paper on a wall in the profile, wall can be widened, notes can be stacked or cleared, two modes (display: drag onto the board; save: drag to the storage area next to it)
+- Interactive time-notes wall: notes pinned like paper on a wall in the profile, wall can be widened, notes can be stacked ("ditumpuk", confirmed) or cleared, two modes (display: drag onto the board; save: drag to the storage area next to it)
 - Pomodoro timer for studying (helper feature, not a main feature)
 - AI question and answer (needs a discussion first): Gemini API, how the AI finds information in the database, privacy and limits
 - More plans from the owner will be added over time
