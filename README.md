@@ -46,6 +46,7 @@ src/components/theme/ theme selector and sync
 src/lib/auth.ts       requireUser() for server components and actions
 src/lib/theme.ts      theme preference (light / dark / system)
 src/lib/data/         data access (queries scoped by RLS)
+src/lib/validation/   input validation shared by actions and forms
 src/lib/supabase/     Supabase clients, proxy session refresh, generated DB types
 src/proxy.ts          refreshes the auth session on each request
 supabase/             CLI config, migrations, tests/rls_check.sql

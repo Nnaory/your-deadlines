@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MAIN_NAV, SETTINGS_NAV, isActive } from "./nav";
+import { MAIN_NAV, SEMESTERS_NAV, SETTINGS_NAV, isActive } from "./nav";
 
 const GROUPS = {
   main: { items: MAIN_NAV, label: "Main" },
-  settings: { items: [SETTINGS_NAV], label: "Settings" },
+  settings: { items: [SEMESTERS_NAV, SETTINGS_NAV], label: "Account" },
 };
 
 /** Takes a group key instead of items: icons are functions and cannot be passed from a Server Component. */

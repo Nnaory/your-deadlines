@@ -1,0 +1,93 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { buttonClasses } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { LIMITS, type CourseDraft } from "@/lib/validation/academic";
+import { UNEXPECTED_ERROR, type FormResult } from "@/lib/validation/form-result";
+
+type CourseFormProps = {
+  initial?: CourseDraft;
+  submitLabel: string;
+  pendingLabel: string;
+  onSubmit: (course: CourseDraft) => Promise<FormResult<keyof CourseDraft>>;
+  onDone: () => void;
+  onCancel: () => void;
+};
+
+export function CourseForm({ initial, submitLabel, pendingLabel, onSubmit, onDone, onCancel }: CourseFormProps) {
+  const [course, setCourse] = useState<CourseDraft>(initial ?? { name: "", code: "", sks: "" });
+  const [errors, setErrors] = useState<Partial<Record<keyof CourseDraft, string>>>({});
+  const [formError, setFormError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  const set = (field: keyof CourseDraft) => (event: React.ChangeEvent<HTMLInputElement>) =>
+    setCourse((current) => ({ ...current, [field]: event.target.value }));
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    startTransition(async () => {
+      try {
+        const result = await onSubmit(course);
+        if (result.ok) {
+          onDone();
+        } else {
+          setErrors(result.fieldErrors ?? {});
+          setFormError(result.error);
+        }
+      } catch {
+        setFormError(UNEXPECTED_ERROR);
+      }
+    });
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <Field
+        label="Course name"
+        value={course.name}
+        onChange={set("name")}
+        maxLength={LIMITS.courseName}
+        required
+        error={errors.name}
+      />
+      <div className="grid grid-cols-[1fr_7rem] gap-3">
+        <Field
+          label="Code"
+          value={course.code}
+          onChange={set("code")}
+          maxLength={LIMITS.courseCode}
+          required
+          autoCapitalize="characters"
+          error={errors.code}
+        />
+        <Field
+          label="SKS"
+          type="number"
+          inputMode="numeric"
+          min={LIMITS.sks.min}
+          max={LIMITS.sks.max}
+          value={course.sks}
+          onChange={set("sks")}
+          required
+          error={errors.sks}
+        />
+      </div>
+
+      {formError && (
+        <p role="alert" className="text-sm text-danger">
+          {formError}
+        </p>
+      )}
+
+      <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" onClick={onCancel} disabled={pending} className={buttonClasses("secondary")}>
+          Cancel
+        </button>
+        <button type="submit" disabled={pending} className={buttonClasses("primary")}>
+          {pending ? pendingLabel : submitLabel}
+        </button>
+      </div>
+    </form>
+  );
+}

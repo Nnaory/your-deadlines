@@ -81,6 +81,36 @@ begin
   exception when check_violation then failed := true; end;
   if not failed then raise exception 'RLS_CHECK_FAILED: end_time before start_time accepted'; end if; checks := checks + 1;
 
+  -- create_semester: atomic create + sets active
+  declare
+    new_sem uuid;
+  begin
+    new_sem := public.create_semester(3::smallint, '[{"name":"Networks","code":"IF201","sks":3},{"name":"Statistics","code":"MA201","sks":2}]'::jsonb);
+    select count(*) into n from public.courses where semester_id = new_sem;
+    if n <> 2 then raise exception 'RLS_CHECK_FAILED: create_semester courses=%', n; end if; checks := checks + 1;
+    select count(*) into n from public.user_settings where active_semester_id = new_sem;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: create_semester did not set active semester'; end if; checks := checks + 1;
+  end;
+
+  failed := false;
+  begin perform public.create_semester(4::smallint, '[]'::jsonb); exception when invalid_parameter_value then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: create_semester accepted no courses'; end if; checks := checks + 1;
+
+  -- a bad course rolls back the whole semester
+  failed := false;
+  begin
+    perform public.create_semester(5::smallint, '[{"name":"Ok","code":"A1","sks":3},{"name":"Bad","code":"A2","sks":99}]'::jsonb);
+  exception when check_violation then failed := true; end;
+  select count(*) into n from public.semesters where number = 5;
+  if not failed or n <> 0 then raise exception 'RLS_CHECK_FAILED: create_semester not atomic (failed=%, rows=%)', failed, n; end if; checks := checks + 1;
+
+  failed := false;
+  begin perform public.create_semester(1::smallint, '[{"name":"Dup","code":"D1","sks":1}]'::jsonb); exception when unique_violation then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: create_semester accepted duplicate number'; end if; checks := checks + 1;
+
+  -- restore A's active semester for the cascade checks below
+  update public.user_settings set active_semester_id = sem_a;
+
   ---------------------------------------------------------------- user B
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('sub', user_b, 'role', 'authenticated')::text, true);
@@ -129,6 +159,10 @@ begin
   failed := false;
   begin perform private.owns_semester(sem_a); exception when insufficient_privilege then failed := true; end;
   if not failed then raise exception 'RLS_CHECK_FAILED: anon can call private helpers'; end if; checks := checks + 1;
+
+  failed := false;
+  begin perform public.create_semester(9::smallint, '[{"name":"X","code":"X","sks":1}]'::jsonb); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: anon can call create_semester'; end if; checks := checks + 1;
 
   execute 'reset role';
 

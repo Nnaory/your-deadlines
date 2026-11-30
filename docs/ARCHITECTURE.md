@@ -518,6 +518,35 @@ When implementing a new feature:
 
 The architecture should evolve deliberately rather than through uncontrolled agent-generated decisions.
 
-```
+---
 
-```
+## 15. Implementation Conventions (v1)
+
+Decided during Phase 1 and the start of Phase 2. These resolve part of §13.
+
+### 15.1 Structure
+
+| Concern | Location |
+|---|---|
+| Routes and pages | `src/app/`. Workspace pages live in the `(workspace)` route group, which provides the shell. |
+| Server actions | Next to the route that uses them (`actions.ts`). |
+| Data access | `src/lib/data/`. The only place that queries Supabase. |
+| Validation | `src/lib/validation/`. Shared by server actions and client forms. |
+| Supabase clients | `src/lib/supabase/`. |
+| Shared UI | `src/components/ui/`, `src/components/shell/`. |
+
+### 15.2 Data flow
+
+- Reads: Server Components call `src/lib/data` functions. RLS scopes every query to the signed-in user.
+- Writes: Server Actions (no API routes). Each action calls `requireUser()`, validates input, calls the data layer, and returns a `FormResult`. Known constraint violations become field errors; anything else throws to the error boundary.
+- Atomic multi-row writes use a Postgres function with `SECURITY INVOKER`, so RLS still applies (`create_semester`).
+- After a write, actions call `revalidatePath("/", "layout")`. Client lists use `useServerUpdate` to keep a dialog pending until the updated server data has rendered.
+
+### 15.3 Rules learned from Next.js 16 (Cache Components)
+
+- Anything that reads the session must sit inside `<Suspense>`. The server Supabase client calls `await connection()` first.
+- Do not call `redirect()` from a component inside a streamed `<Suspense>` boundary. Next.js keeps visited routes alive and replays that redirect when the route is shown again. Decide redirects in the proxy, a server action, or a route handler, or render an empty state instead.
+- Do not call `redirect()` in a server action that the client awaits inside `try/catch`; the redirect is caught as an error. Return `{ ok: true }` and navigate on the client.
+- Pages render in parallel with their layout. A layout check (such as the semester gate) does not stop the page from running, so pages must handle missing data themselves.
+- Functions (such as icon components) cannot be passed from Server to Client Components. Pass a key and resolve it on the client.
+

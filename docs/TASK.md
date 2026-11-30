@@ -45,7 +45,7 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 - [x] Verified end to end against the hosted project (15 checks: redirects, login, wrong password, callback, protected pages, API insert under RLS)
 - Decision (reversible): email confirmation stays **on** (hosted default). Public sign-up stays **on**; RLS isolates users.
 - Note: Supabase's built-in email only delivers to members of the org team and is limited to about 2 emails per hour. Sign up with an email that is a member of RyannPy's Org, or set up custom SMTP before others sign up.
-- [?] Owner to confirm: keep public sign-up on, or turn it off after creating the owner account
+- Decision: public sign-up stays on. Built-in Supabase email only reaches org team members, so in practice only the owner can confirm an account; RLS isolates any future users. Revisit when custom SMTP is added.
 
 ### Task 4: Database foundation
 Decisions recorded in `docs/DATABASE.md` §16. The database was empty when applied, so they are still cheap to change.
@@ -57,7 +57,7 @@ Decisions recorded in `docs/DATABASE.md` §16. The database was empty when appli
 - [x] TypeScript types generated (`src/lib/supabase/database.types.ts`), clients typed with `Database`
 - [x] Seed data: not applicable (no local database). Test data is created and rolled back by the check script.
 - [x] Verify RLS: `npm run db:check` (28 checks pass), Supabase security advisor reports no issues
-- [?] Owner review of the schema decisions in `docs/DATABASE.md` §16 before Phase 2 builds on them
+- Decision: schema in `docs/DATABASE.md` §16 accepted as is for Phase 2.
 
 ### Task 5: Application shell
 Notes in `docs/DESIGN.md` §18.
@@ -79,21 +79,25 @@ Notes in `docs/DESIGN.md` §18.
 - [x] `npm run lint`, `npm run typecheck`, `npm run build` pass
 - [x] App runs locally (`next start`) against the hosted Supabase project; a user can log in and read protected routes
 - [x] `npm run db:check` passes; database left empty after tests
-- [ ] Owner review and checkpoint (end of Phase 1)
+- [x] Owner review and checkpoint (end of Phase 1)
 
 ---
 
 ## Phase 2 — MVP: Core Academic Management
 
 ### Semester
-- [ ] Create semester (semester number + courses)
-- [ ] List / manage semesters
-- [ ] Switch active semester; restore last active on return
-- [ ] Empty state: "Your academic year starts here."
+- [x] Create semester with its courses in one step (`/semesters/new`), atomic via `create_semester`; new semester becomes active
+- [x] Next semester number suggested; duplicate number, empty courses, duplicate codes, and out-of-range SKS rejected with field errors; input kept on error
+- [x] Manage semesters (`/semesters`): list with course count and SKS, open (switch), change number, delete with confirmation
+- [x] Switch active semester; restore last active on return
+- [x] Empty state "Your academic year starts here." (first login goes straight to the create form; after deleting the last semester the workspace shows it)
 
 ### Courses
-- [ ] Create / edit / delete / list (name, code, SKS only — no lecturer, section, or notes)
-- [ ] Course detail: meetings, materials, progress
+- [x] Create / edit / delete / list (name, code, SKS only, no lecturer, section, or notes) in dialogs; delete asks for confirmation
+- [x] Course count and total SKS; code unique per semester
+- [ ] Course detail: meetings, materials, progress (after Attendance & Meetings)
+
+Verified in Edge (43 browser checks: create flow and validation, course CRUD, semester switch/rename/delete, returning-user login, mobile bottom sheet, no console errors) and `npm run db:check` (34 checks).
 
 ### Schedule
 - [ ] Create / view / edit / delete events (name, date/day, start, end, location, category, repeater, notes)
@@ -125,9 +129,9 @@ Notes in `docs/DESIGN.md` §18.
 - [ ] Empty states
 
 ### Cross-cutting
-- [ ] Data access layer separated from UI (`docs/ARCHITECTURE.md` §4)
-- [ ] Input validation on every form
-- [ ] Delete confirmations, save feedback
+- [x] Data access layer separated from UI (`src/lib/data`, see `docs/ARCHITECTURE.md` §15)
+- [~] Input validation on every form (semesters and courses done; shared module `src/lib/validation`)
+- [~] Delete confirmations, save feedback (`ConfirmDialog`, `StatusMessage`; done for semesters and courses)
 - [ ] Accessibility pass (keyboard, focus, contrast, not color-only status)
 - [ ] Responsive pass (mobile ≥ 44px touch targets)
 - [ ] Update `docs/` for any decision made during implementation
@@ -156,10 +160,8 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 
 ## Open Decisions (summary)
 
-1. Public sign-up on or off (currently on)
-2. Review schema decisions in docs/DATABASE.md §16
-3. Schedule view and calendar/date-picker library
-4. Form validation library: none yet; revisit if Phase 2 forms grow
-5. Testing strategy
+1. Schedule view and calendar/date-picker library
+2. Form validation library: none yet; revisit if Phase 2 forms grow
+3. Testing strategy (browser checks are run ad hoc; no committed test suite yet)
 
-Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components.
+Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema §16 accepted.

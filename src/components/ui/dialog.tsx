@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
+
+type DialogProps = {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  children: ReactNode;
+};
+
+/**
+ * Modal built on the native <dialog> element: focus trap, Escape to close,
+ * and inert background come from the browser.
+ * Centered on larger screens, bottom sheet below 640 px. docs/DESIGN.md §5.3
+ */
+export function Dialog({ open, onClose, title, description, children }: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // showModal() focuses the first focusable element (the close button).
+      // Forms should start in their first field instead.
+      dialog.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea")?.focus();
+    }
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
+      onClose={onClose}
+      onClick={(event) => {
+        // Click on the backdrop (the dialog element itself) closes it.
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="m-auto w-full max-w-lg rounded-xl border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-(--overlay) max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none"
+    >
+      <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h2 id={titleId} className="font-display text-2xl font-semibold">
+              {title}
+            </h2>
+            {description && (
+              <p id={descriptionId} className="mt-1 text-sm text-ink-secondary">
+                {description}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-muted hover:text-ink"
+          >
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        </div>
+        {open && children}
+      </div>
+    </dialog>
+  );
+}

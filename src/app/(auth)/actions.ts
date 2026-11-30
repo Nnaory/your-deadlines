@@ -45,7 +45,14 @@ export async function signIn(
     return { error: "Incorrect email or password.", email };
   }
 
-  redirect("/");
+  // Decide the landing page here rather than redirecting from a streamed page:
+  // a redirect inside <Suspense> is replayed when Next.js re-shows a
+  // preserved route, which sent users back to /semesters/new later.
+  const { count } = await supabase
+    .from("semesters")
+    .select("id", { count: "exact", head: true });
+
+  redirect(count ? "/" : "/semesters/new");
 }
 
 export async function signUp(

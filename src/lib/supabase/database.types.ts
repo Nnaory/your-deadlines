@@ -327,7 +327,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      create_semester: { Args: { p_courses: Json; p_number: number }; Returns: string };
     };
     Enums: {
       [_ in never]: never;

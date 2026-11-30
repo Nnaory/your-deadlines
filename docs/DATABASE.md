@@ -613,6 +613,10 @@ Stored as `text` with `CHECK` constraints instead of Postgres enums, so values c
 - Indirect ownership is checked by `private.owns_semester`, `private.owns_course`, and `private.owns_meeting`. They are `SECURITY DEFINER` functions in the non-exposed `private` schema, so they cannot be called through the Data API.
 - `supabase/tests/rls_check.sql` (`npm run db:check`) verifies isolation between two users, anon denial, constraints, and cascades. It rolls back all test data.
 
+### Functions
+
+- `public.create_semester(p_number smallint, p_courses jsonb) returns uuid`: creates a semester with its courses and makes it active, in one transaction. `SECURITY INVOKER`, so RLS applies; executable by `authenticated` only. Requires 1 to 30 courses. Migration `20261130090450_create_semester_function.sql`.
+
 ### Workflow
 
 - Never edit an applied migration. Add a new one with `npm run db:migration <name>`, apply with `npm run db:push`, then run `npm run db:types` and `npm run db:check`.

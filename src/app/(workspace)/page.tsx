@@ -10,10 +10,11 @@ export const metadata: Metadata = { title: "Dashboard · Your Deadlines" };
 // Shell placeholder. The real dashboard content is built in Phase 2.
 export default async function DashboardPage() {
   const semester = await getActiveSemester();
+  if (!semester) return null;
 
   return (
     <>
-      <PageHeader eyebrow={`Semester ${semester?.number}`} title="Dashboard" />
+      <PageHeader eyebrow={`Semester ${semester.number}`} title="Dashboard" />
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="today-heading">
           <h2 id="today-heading" className="mb-3 text-xs font-semibold tracking-wider text-ink-muted uppercase">

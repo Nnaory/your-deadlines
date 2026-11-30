@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   Ellipsis,
   FolderOpen,
+  Layers,
   LayoutDashboard,
   ListChecks,
   Settings,
@@ -26,6 +27,12 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
 ];
 
+export const SEMESTERS_NAV: NavItem = {
+  href: "/semesters",
+  label: "Semesters",
+  icon: Layers,
+};
+
 export const SETTINGS_NAV: NavItem = {
   href: "/settings",
   label: "Settings",
@@ -37,6 +44,7 @@ export const MORE_NAV: NavItem[] = [
   MAIN_NAV[3],
   MAIN_NAV[4],
   MAIN_NAV[5],
+  SEMESTERS_NAV,
   SETTINGS_NAV,
 ];
 
@@ -57,6 +65,6 @@ export function isActive(pathname: string, href: string) {
 
 export function titleFor(pathname: string) {
   if (pathname === "/") return "Dashboard";
-  const all = [...MAIN_NAV, SETTINGS_NAV, MORE_ITEM];
+  const all = [...MAIN_NAV, SEMESTERS_NAV, SETTINGS_NAV, MORE_ITEM];
   return all.find((item) => item.href !== "/" && isActive(pathname, item.href))?.label ?? "";
 }

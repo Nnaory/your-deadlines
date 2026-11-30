@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/shell/bottom-nav";
 import { MobileTitle } from "@/components/shell/mobile-title";
 import { SemesterSwitcher } from "@/components/shell/semester-switcher";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
 import { SignOutButton } from "@/components/shell/sign-out-button";
 import { PageSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { buttonClasses } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { requireUser } from "@/lib/auth";
 import { getActiveSemester } from "@/lib/data/semesters";
 
@@ -73,10 +74,28 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
   );
 }
 
-/** Every workspace page needs a signed-in user with at least one semester. */
+/**
+ * Every workspace page needs a signed-in user with at least one semester.
+ * Without a semester it renders an empty state instead of calling redirect():
+ * a redirect inside a streamed <Suspense> boundary is replayed whenever
+ * Next.js re-shows the preserved route, causing surprise navigations later.
+ */
 async function SemesterGate({ children }: { children: React.ReactNode }) {
   await requireUser();
   const semester = await getActiveSemester();
-  if (!semester) redirect("/semesters/new");
+  if (!semester) {
+    return (
+      <EmptyState
+        as="h1"
+        title="Your academic year starts here."
+        description="Create a semester and add your courses to start using the workspace."
+        action={
+          <Link href="/semesters/new" className={buttonClasses("primary")}>
+            Create semester
+          </Link>
+        }
+      />
+    );
+  }
   return children;
 }

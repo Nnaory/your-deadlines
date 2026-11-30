@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { saveActiveSemester } from "@/lib/data/semesters";
 
@@ -13,5 +13,5 @@ export async function switchSemester(semesterId: string) {
     throw new Error("Invalid semester.");
   }
   await saveActiveSemester(user.id, semesterId);
-  refresh();
+  revalidatePath("/", "layout");
 }

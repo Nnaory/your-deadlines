@@ -1,0 +1,28 @@
+import "server-only";
+
+/** The subset of a PostgREST / Postgres error that we inspect. */
+type DbError = { code?: string; message?: string; details?: string | null };
+
+export type ConstraintKind = "semester_number_taken" | "course_code_taken" | "invalid_value";
+
+/** Known constraint violations the UI can explain. Anything else is unexpected. */
+export function constraintKind(error: DbError): ConstraintKind | null {
+  const text = `${error.message ?? ""} ${error.details ?? ""}`;
+
+  if (error.code === "23505") {
+    if (text.includes("semesters_user_number_key")) return "semester_number_taken";
+    if (text.includes("courses_semester_code_key")) return "course_code_taken";
+  }
+  if (error.code === "23514" || error.code === "22023") return "invalid_value";
+  return null;
+}
+
+export type MutationResult = { ok: true } | { ok: false; kind: ConstraintKind };
+
+/** Returns a typed failure for known violations, throws for everything else. */
+export function toMutationResult(error: DbError | null): MutationResult {
+  if (!error) return { ok: true };
+  const kind = constraintKind(error);
+  if (kind) return { ok: false, kind };
+  throw new Error(error.message ?? "Database error");
+}

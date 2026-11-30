@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/placeholder-page";
+import { PageHeader } from "@/components/ui/page-header";
+import { listCourses } from "@/lib/data/courses";
+import { getActiveSemester } from "@/lib/data/semesters";
+import { CourseList } from "./course-list";
 
 export const metadata: Metadata = { title: "Courses · Your Deadlines" };
 
-export default function CoursesPage() {
+export default async function CoursesPage() {
+  // Pages render in parallel with the layout, so the layout's semester gate
+  // does not stop this from running. Without a semester the gate shows the
+  // empty state; render nothing here.
+  const semester = await getActiveSemester();
+  if (!semester) return null;
+  const courses = await listCourses(semester.id);
+
   return (
-    <PlaceholderPage
-      title="Courses"
-      description="The courses in this semester with their code and SKS."
-    />
+    <>
+      <PageHeader eyebrow={`Semester ${semester.number}`} title="Courses" />
+      <CourseList semesterId={semester.id} semesterNumber={semester.number} courses={courses} />
+    </>
   );
 }
