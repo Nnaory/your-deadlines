@@ -12,6 +12,7 @@ import { listMeetings } from "@/lib/data/meetings";
 import { listSchedules } from "@/lib/data/schedules";
 import { getActiveSemester } from "@/lib/data/semesters";
 import { buildCourseCards } from "@/lib/courses/cards";
+import { pickGreeting } from "@/lib/greeting";
 import { Dashboard } from "./dashboard";
 import { QuoteCard, QuoteSkeleton } from "./quote-card";
 
@@ -40,11 +41,17 @@ async function DashboardContent() {
     getLatestNote(),
   ]);
 
+  // A new greeting sentence and first face on every page open. Chosen here, on the server,
+  // so the server render and the browser agree.
+  const { phraseIndex, faceIndex } = pickGreeting();
+
   return (
     <>
       <PageHeader eyebrow={t("semester.name", { number: semester.number })} title={t("nav.dashboard")} />
       <Dashboard
         name={profile.display_name}
+        phraseIndex={phraseIndex}
+        faceIndex={faceIndex}
         note={note}
         events={events}
         deadlines={deadlines}

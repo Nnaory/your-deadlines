@@ -27,6 +27,8 @@ const allText = files.map((f) => fs.readFileSync(f, "utf8")).join("\n");
 const enSource = fs.readFileSync(path.join(SRC, "lib/i18n/messages/en.ts"), "utf8");
 const keys = [...enSource.matchAll(/^\s*"([^"]+)":/gm)].map((m) => m[1]);
 const used = (key) => {
+  // greeting sentences are picked by number: t(`gr.${n}`)
+  if (key.startsWith("gr.") && allText.includes("`gr.$")) return true;
   if (allText.includes(`"${key}"`)) return true;
   // plural keys are used through tp("base", n)
   const plural = key.match(/^(.*)_(one|other)$/);

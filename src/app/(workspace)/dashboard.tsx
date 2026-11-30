@@ -12,7 +12,6 @@ import type { Deadline } from "@/lib/data/deadlines";
 import type { FileLink } from "@/lib/data/files";
 import type { Note } from "@/lib/data/notes";
 import { suggestWork } from "@/lib/deadlines/suggestions";
-import type { MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
 import { addDays, dayOfMonth, startOfWeek } from "@/lib/schedule/dates";
 import { localNow, subscribeMinute } from "@/lib/schedule/local";
@@ -20,6 +19,7 @@ import { occurrencesInRange, shortTime, type ScheduleEvent } from "@/lib/schedul
 import { FILE_CATEGORY_LABELS, urlDomain } from "@/lib/validation/file";
 import { CATEGORY_LABELS } from "@/lib/validation/schedule";
 import { PRIORITY_LABELS } from "@/lib/validation/deadline";
+import { ExpressionCard } from "./expression-card";
 import { markFileOpenedAction } from "./files/actions";
 
 const MAX_DEADLINES = 5;
@@ -28,6 +28,9 @@ const MAX_FILES = 5;
 type DashboardProps = {
   /** Name from the profile, used in the greeting. */
   name: string | null;
+  /** Greeting sentence number and first face of the expression card, chosen on the server per page open. */
+  phraseIndex: number;
+  faceIndex: number;
   /** The newest time note, if any. */
   note: Note | null;
   events: ScheduleEvent[];
@@ -41,14 +44,8 @@ type DashboardProps = {
 const sectionTitle = "mb-3 text-xs font-semibold tracking-wider text-ink-muted uppercase";
 const card = "rounded-xl border border-line bg-surface";
 
-function greetingKey(hour: number): MessageKey {
-  if (hour < 11) return "db.morning";
-  if (hour < 15) return "db.afternoon";
-  if (hour < 19) return "db.evening";
-  return "db.night";
-}
 
-export function Dashboard({ name, note, events, deadlines, courses, files, quote }: DashboardProps) {
+export function Dashboard({ name, phraseIndex, faceIndex, note, events, deadlines, courses, files, quote }: DashboardProps) {
   const { t, tp, tm, fmt } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [openCourse, setOpenCourse] = useState<CourseCard | null>(null);
@@ -93,13 +90,14 @@ export function Dashboard({ name, note, events, deadlines, courses, files, quote
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <p className="font-display text-2xl text-ink-secondary sm:text-3xl">
-          {t(greetingKey(Number(time.slice(0, 2))))}
-          {name ? `, ${name.split(" ")[0]}` : ""}.
-        </p>
-        <p className="text-sm text-ink-secondary">{fmt.long(today)}</p>
-      </div>
+      <ExpressionCard
+        name={name}
+        phraseIndex={phraseIndex}
+        faceIndex={faceIndex}
+        deadlines={deadlines}
+        today={today}
+        time={time}
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Today */}
