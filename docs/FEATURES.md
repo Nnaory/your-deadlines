@@ -717,9 +717,9 @@ Details as built: the browser scales the picture to a 384 px square, at most 300
 
 ---
 
-# 17. Final Features for v1.0 (planned)
+# 17. Final Features for v1.0 (built)
 
-Requested by the owner. Full plan, flows, limits, and checks are in `V1_PLAN.md`. Summary:
+Requested by the owner and built. Full plan, flows, limits, and checks are in `V1_PLAN.md`. Summary:
 
 - **17.1 Schedule import.** The user uploads a calendar file (`.ics`, the standard export of Google Calendar, Apple Calendar, Outlook, and many university timetables), checks a preview, and saves all chosen events in one step. Supported: title, date, start and end, location, notes, weekly repeat (until a date or a count), time zones. Not supported (shown as skipped): all-day events, events that cross midnight, other repeat rules, and single-day exceptions. Events can be matched to a course and categorized in the preview. Limits: 1 MB, 500 events, file content is only read, never fetched.
 - **17.2 Two languages.** English (default) and Indonesian, chosen in Settings and remembered per user. All interface text, messages, and date and time formats follow it. User-written data, quotes, and docs are not translated.

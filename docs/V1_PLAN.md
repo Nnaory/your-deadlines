@@ -1,6 +1,6 @@
 # V1.0 Final Plan
 
-Plan for everything that comes between the Phase 2.5 build and the first deploy of v1.0. Requested by the owner after trying Phase 2.5 and the profile. Nothing in sections 2 and 3 is built yet. Section 4 (bugs) is fixed.
+Plan for everything that comes between the Phase 2.5 build and the first deploy of v1.0. Requested by the owner after trying Phase 2.5 and the profile. **Status: everything in sections 2, 3, and 4 is built and checked (see `TASK.md`); the owner reviews it next, then the deploy.**
 
 Status marks follow `TASK.md`. Future ideas (v1.1 and later) are in `FUTURE.md`.
 
@@ -249,3 +249,13 @@ Decisions needed from the owner:
 4. Background pattern style (proposed: faint ruled lines).
 5. Clock: 24-hour in both languages (proposed), time zone name shown or not.
 6. A language switch on the login page (proposed: yes).
+
+---
+
+## 6. What was built (notes from the build)
+
+- **Language:** `src/lib/i18n/` (`index.ts`, `server.ts`, `client.tsx`, `actions.ts`, `messages/en.ts` and `id.ts`). About 490 texts. English defines the keys; Indonesian must have the same keys or the project does not compile. Server code sends message keys (`Msg`), not sentences. Dates and weekday names come from `Intl` with `en-GB` or `id-ID`. A language switch is in Settings and on the login pages.
+- **Greeting and faces:** `src/lib/expressions.ts`, `src/lib/greeting.ts`, `src/lib/deadlines/urgent.ts`, `src/app/(workspace)/expression-card.tsx`.
+- **Import:** `src/lib/schedule/ics.ts`, `schedule-import.tsx`, `importSchedulesAction`. Events that repeat on several weekdays (`BYDAY=MO,WE`) become one weekly event per weekday. Times in other time zones are converted to the device time zone. A second import marks events that are already saved.
+- **Polish:** planet loader, logo, ruled background, header clock, credit line.
+- **Differences from the plan:** the page title in the browser tab is still English (see `TASK.md`, decision 6). The loader is not used for the very small placeholders in the sidebar.

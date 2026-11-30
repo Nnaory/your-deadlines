@@ -30,7 +30,7 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
       {/* Desktop sidebar */}
       <SidebarFrame>
         <div className="px-5 pt-6 pb-5">
-          <Link href="/" className="flex items-center gap-3 font-display text-2xl font-semibold tracking-tight">
+          <Link href="/" className="flex min-h-11 items-center gap-3 font-display text-xl font-semibold tracking-tight whitespace-nowrap">
             <Logo size={34} />
             Your Deadlines
           </Link>

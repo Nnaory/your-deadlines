@@ -846,7 +846,7 @@ Permintaan setelah pengguna mencoba build Phase 2 dengan data demo. Alasan umum:
 
 ---
 
-## 20. Polish v1.0 (rencana, belum dibuat)
+## 20. Polish v1.0 (sudah dibuat)
 
 Permintaan pengguna setelah mencoba Phase 2.5 dan profil. Rencana lengkap ada di `V1_PLAN.md`.
 
@@ -879,3 +879,12 @@ Permintaan pengguna setelah mencoba Phase 2.5 dan profil. Rencana lengkap ada di
 ### 20.7 Dua bahasa
 
 - Pilihan bahasa di Settings (English default, Bahasa Indonesia). Teks Indonesia lebih panjang: periksa tombol, tab, dan kotak sempit di kedua bahasa. Format tanggal dan jam mengikuti bahasa.
+
+### 20.8 Hasil implementasi
+
+- **Kartu ekspresi:** kartu lebar penuh di atas dashboard. Kiri: kotak wajah teks (font mono besar, latar `accent-soft`), kanan: sapaan dua baris. Wajah berganti acak tiap 1,6 sampai 4 detik (tidak pernah sama dua kali berturut-turut), tiap wajah punya gerakan singkat sendiri (memantul, membesar, melirik ke kiri atau kanan, miring, goyang). Berhenti jika tab tersembunyi atau `prefers-reduced-motion`.
+- **Mode panik:** kartu merah (`bg-danger` dengan teks `accent-contrast`, kontras diuji di kedua tema), wajah panik berganti cepat dan bergetar, ada denyut cincin di sekeliling kartu, judul menyebut tugas yang belum selesai, ada sisa waktu dan ajakan menyelesaikannya, dan tombol ke halaman Tenggat. Berlaku bila ada tugas terbuka dengan sisa waktu kurang dari 3 jam atau baru lewat kurang dari 3 jam.
+- **Animasi memuat:** planet dengan cincin putus-putus miring (separuh belakang lebih pudar dan di belakang planet, separuh depan di depannya), ukuran sm, md, lg. Muncul setelah 150 ms.
+- **Latar:** garis tipis tiap 32 px dari token `--bg-line`.
+- **Logo:** satu komponen yang memakai warna tema; favicon mengikuti skema warna sistem.
+- **Impor jadwal:** dialog lebar, tiap baris punya kotak centang, jam, pengulangan, pilihan mata kuliah dan kategori. Daftar "Dilewati" bisa dibuka, lengkap dengan alasan.

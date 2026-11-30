@@ -9,6 +9,8 @@ type DialogProps = {
   onClose: () => void;
   title: string;
   description?: string;
+  /** A wider dialog for tables and lists. */
+  wide?: boolean;
   children: ReactNode;
 };
 
@@ -17,7 +19,7 @@ type DialogProps = {
  * and inert background come from the browser.
  * Centered on larger screens, bottom sheet below 640 px. docs/DESIGN.md §5.3
  */
-export function Dialog({ open, onClose, title, description, children }: DialogProps) {
+export function Dialog({ open, onClose, title, description, wide = false, children }: DialogProps) {
   const { t } = useT();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -53,7 +55,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
         // Click on the backdrop (the dialog element itself) closes it.
         if (event.target === event.currentTarget) onClose();
       }}
-      className="m-auto w-full max-w-lg rounded-xl border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-(--overlay) max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none"
+      className={`m-auto w-full ${wide ? "max-w-3xl" : "max-w-lg"} rounded-xl border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-(--overlay) max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none`}
     >
       <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="mb-5 flex items-start justify-between gap-4">

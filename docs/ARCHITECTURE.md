@@ -584,12 +584,27 @@ Conventions learned while building the MVP. They add to section 15.
 - `src/components/shell/profile-chip.tsx` and `src/components/profile/avatar.tsx`: sidebar chip and round photo with a letter fallback.
 - Server actions receive the photo as `FormData`. The default body limit (1 MB) is enough because the browser sends at most 300 KB.
 
-## 17. Planned Architecture for v1.0 Final and Later (not built)
+## 17. Architecture for v1.0 Final (built) and Later (not built)
 
-Details in `V1_PLAN.md`. Decisions are open until the owner answers.
+Details in `V1_PLAN.md`. The language layer, calendar import, expression card, loader, and background are built as described below. The AI item is still a plan.
 
 - **Language layer (F2).** Proposal: typed dictionaries `src/lib/i18n/en.ts` and `id.ts`, `t()` for server code, a provider and `useT()` for client components, language stored in `user_settings.language` with a cookie copy `yd-lang`. The `<html lang>` attribute follows the setting, applied on the client the way the theme is (the root layout must not read cookies outside `<Suspense>`). Validation functions return message keys, and the screen translates them. A script checks key parity and finds hard-coded text. Alternative: `next-intl`.
 - **Calendar import (F1).** Proposal: a pure parser in `src/lib/schedule/ics.ts` for the supported subset, a preview in the browser, one server action that validates every field again and saves all events in a single insert. No file content or address inside the file is ever fetched. Alternative: an iCalendar library.
 - **Expression card (F3).** Pure function for the urgent state in `src/lib/deadlines/`, a client component for the face loop (pauses when the tab is hidden, stops with reduced motion), the greeting and first face chosen on the server per request like the quote.
 - **Loader (P4) and background (P3).** CSS only, theme tokens, no library.
 - **AI question and answer (future).** Server-side only API key, function calling over the signed-in user's own database access (row-level security stays in force), read only, per-user limits, opt-in. See `FUTURE.md` section 3.
+
+### Language layer as built
+
+- Root layout wraps the app in `<Suspense>` and `LanguageRoot`, which reads the language once per request (signed in: `user_settings.language`; otherwise the `yd-lang` cookie; default English) and gives it to client components through `LanguageProvider`. Server components call `getT()`.
+- `useT()` returns `t`, `tp` (counts: `key_one` and `key_other`), `tm` (a message that came from the server), and `fmt` (dates in the right language). Outside the provider (the first loading screen) `useOptionalT()` answers in English.
+- Server actions and validators return `Msg` objects (`{ key, values }`). `FormResult` carries `Msg`, never sentences.
+- Language is changed with `setLanguageAction` (database and cookie). Sign-in copies the saved language into the cookie.
+- Rule for new work: every user-visible text is a key in both language files. `npm run i18n:check` and `npm run typecheck` enforce it.
+- `<html lang>` is set on the client by the provider, like the theme.
+
+### Other additions
+
+- **Calendar import:** pure parser, runs in the browser for the preview. The server action validates each row again with `validateSchedule` and saves all rows in one insert.
+- **Expression card:** the greeting sentence and first face are chosen on the server (`pickGreeting`) so the browser agrees. The urgent rule is `findUrgent`.
+- **Client components that use hooks need `"use client"`.** A component without it fails only when a server page renders it (found with the Settings credit line).

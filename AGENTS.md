@@ -50,6 +50,7 @@ Run `typecheck` and `lint` after every change. Run `db:check` after any schema o
 - Data access only in `src/lib/data/` (server only). Validation in `src/lib/validation/`, mirroring the database CHECK limits. Server actions validate again and return field errors.
 - The database is the final guard: RLS on every table, versioned migrations only. Never edit an applied migration.
 - Own Tailwind components with semantic tokens (`bg-surface`, `text-ink`, ...). Lucide icons. No UI or form library.
+- Languages: English (default) and Indonesian. Never write user-visible text directly in a component or a server action. Add a key to `src/lib/i18n/messages/en.ts` and `id.ts`, use `t()` / `getT()`, and send `msg("key")` from server code. Dates come from `fmt`. Run `npm run i18n:check`.
 - Accessibility is part of done: keyboard use, visible focus, AA contrast, touch targets of at least 44 px, status never shown by color alone. Do not use `opacity` to mark a state.
 - External links are stored as URLs only (http/https). Never store file contents. The only exception is the profile photo, which the user uploads to the private `avatars` bucket in Supabase Storage (300 KB limit; the old object must be deleted on replace or remove). A future "delete account" feature must delete the photo first.
 

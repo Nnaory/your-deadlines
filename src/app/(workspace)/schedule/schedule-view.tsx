@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, FileUp, ChevronRight, MapPin, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
 import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -20,6 +20,7 @@ import type { FormResult } from "@/lib/validation/form-result";
 import { CATEGORY_LABELS, type ScheduleDraft } from "@/lib/validation/schedule";
 import { createScheduleAction, deleteScheduleAction, updateScheduleAction } from "./actions";
 import { ScheduleForm } from "./schedule-form";
+import { ScheduleImport } from "./schedule-import";
 
 type Mode = "month" | "week";
 type Side = "past" | "upcoming";
@@ -86,6 +87,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
   const [courseFilter, setCourseFilter] = useState(initialCourse);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<ScheduleEvent | null>(null);
+  const [importing, setImporting] = useState(false);
   const status = useStatusMessage();
   const serverUpdate = useServerUpdate(allEvents);
   const events = courseFilter ? allEvents.filter((event) => event.course_id === courseFilter) : allEvents;
@@ -201,7 +203,13 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
               ))}
             </div>
 
-            {addButton}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setImporting(true)} className={buttonClasses("secondary")}>
+                <FileUp aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                {t("imp.button")}
+              </button>
+              {addButton}
+            </div>
           </div>
 
           <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
@@ -442,6 +450,18 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
           />
         )}
       </Dialog>
+
+      <ScheduleImport
+        open={importing}
+        onClose={() => setImporting(false)}
+        semesterId={semesterId}
+        courses={courses}
+        existing={allEvents}
+        onImported={(count) => {
+          setImporting(false);
+          status.show(tp("imp.done", count));
+        }}
+      />
 
       <ConfirmDialog
         open={deleting !== null}

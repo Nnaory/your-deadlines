@@ -31,6 +31,7 @@ npm run dev
 | `npm run db:migrations` | Compare local and remote migrations |
 | `npm run db:push` | Apply pending migrations to the hosted database |
 | `npm run db:types` | Generate TypeScript types from the hosted schema |
+| `npm run i18n:check` | Find unused texts and text written directly in components (English and Indonesian files must match; `typecheck` enforces that) |
 | `npm run db:check` | Run RLS and constraint checks on the hosted database (rolls back) |
 | `npm run db:demo` | Fill the oldest user's Semester 1 with demo data (week 5). Replaces attendance, schedule, deadlines, and files. Hosted database, owner testing only |
 

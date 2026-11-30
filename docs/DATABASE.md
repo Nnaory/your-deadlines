@@ -644,13 +644,13 @@ Each item needs a migration and owner approval first (section 15). Every new tab
 
 `supabase/demo/demo_data.sql` (run with `npm run db:demo`) creates a first-semester student in week 5. For the target user's Semester 1 it keeps existing courses and meetings, dates the 16 meetings of each course, and replaces attendance, schedule, deadlines, and file links. Dates are relative to the current date. File URLs are placeholders. It is for manual testing only and is not a migration.
 
-## 19. Planned Data for v1.0 Final and Later (not created)
+## 19. Data for v1.0 Final (built) and Later (not created)
 
 Each item needs a migration and the owner's approval first (section 15).
 
 | Feature | Data needed | Note |
 |---|---|---|
-| Two languages (v1.0) | `user_settings.language` (`en` or `id`, default `en`, CHECK on the two values) | Also kept in a cookie so pages before sign-in use it. |
+| Two languages (v1.0) | **Built:** `user_settings.language` (`en` or `id`, default `en`, CHECK on the two values), migration `20261130152223_add_language_setting.sql` | Also kept in a cookie so pages before sign-in use it. |
 | Schedule import (v1.0) | none | Events are saved in the existing `schedules` table. No file is stored. |
 | Expression card (v1.0) | none | Reads `deadlines`. |
 | Interactive notes wall (v1.1) | on `notes`: a state (`displayed` or `stored`), position (x, y), stacking order, optional rotation and color; per-user wall width in `user_settings` | See `FUTURE.md` section 1. |

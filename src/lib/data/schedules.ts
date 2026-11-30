@@ -25,6 +25,14 @@ export async function createSchedule(semesterId: string, input: ScheduleInput): 
   return toMutationResult(error);
 }
 
+/** Saves many events at once. All or nothing. */
+export async function createSchedules(semesterId: string, inputs: ScheduleInput[]): Promise<MutationResult> {
+  if (inputs.length === 0) return { ok: true };
+  const supabase = await createClient();
+  const { error } = await supabase.from("schedules").insert(inputs.map((input) => ({ semester_id: semesterId, ...input })));
+  return toMutationResult(error);
+}
+
 /** Changes the whole series; there are no per-day exceptions in v1. */
 export async function updateSchedule(id: string, input: ScheduleInput): Promise<MutationResult> {
   const supabase = await createClient();
