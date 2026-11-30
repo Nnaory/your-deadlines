@@ -12,6 +12,7 @@ import { StatusMessage, useStatusMessage } from "@/components/ui/status-message"
 import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Course } from "@/lib/data/courses";
 import type { FileLink } from "@/lib/data/files";
+import type { Meeting } from "@/lib/data/meetings";
 import { FILE_CATEGORIES, FILE_CATEGORY_LABELS, urlDomain, type FileDraft } from "@/lib/validation/file";
 import type { FormResult } from "@/lib/validation/form-result";
 import { createFileAction, deleteFileAction, updateFileAction } from "./actions";
@@ -19,9 +20,9 @@ import { FileForm } from "./file-form";
 
 type Editing = { mode: "add" } | { mode: "edit"; file: FileLink } | null;
 
-type FileListProps = { semesterNumber: number; courses: Course[]; files: FileLink[] };
+type FileListProps = { semesterNumber: number; courses: Course[]; meetings: Meeting[]; files: FileLink[] };
 
-export function FileList({ semesterNumber, courses, files }: FileListProps) {
+export function FileList({ semesterNumber, courses, meetings, files }: FileListProps) {
   const [courseFilter, setCourseFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [editing, setEditing] = useState<Editing>(null);
@@ -51,6 +52,7 @@ export function FileList({ semesterNumber, courses, files }: FileListProps) {
   }
 
   const courseById = new Map(courses.map((course) => [course.id, course]));
+  const meetingById = new Map(meetings.map((meeting) => [meeting.id, meeting]));
   const visible = files.filter(
     (file) => (!courseFilter || file.course_id === courseFilter) && (!categoryFilter || file.category === categoryFilter),
   );
@@ -65,6 +67,7 @@ export function FileList({ semesterNumber, courses, files }: FileListProps) {
 
   const draftFor = (file?: FileLink): FileDraft => ({
     course_id: file?.course_id ?? (courseFilter || (courses.length === 1 ? courses[0].id : "")),
+    meeting_id: file?.meeting_id ?? "",
     category: file?.category ?? (categoryFilter || "material"),
     title: file?.title ?? "",
     url: file?.url ?? "",
@@ -126,6 +129,7 @@ export function FileList({ semesterNumber, courses, files }: FileListProps) {
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {visible.map((file) => {
             const course = courseById.get(file.course_id);
+            const meeting = file.meeting_id ? meetingById.get(file.meeting_id) : undefined;
             return (
               <li key={file.id} className="flex items-center gap-1 px-2 py-1 sm:px-3">
                 <a
@@ -143,6 +147,7 @@ export function FileList({ semesterNumber, courses, files }: FileListProps) {
                     <span className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
                       <span>{FILE_CATEGORY_LABELS[file.category]}</span>
                       {course && <span className="font-mono">{course.code}</span>}
+                      {meeting && <span>Meeting {meeting.number}</span>}
                       <span className="truncate font-mono">{urlDomain(file.url)}</span>
                     </span>
                   </span>
@@ -179,6 +184,7 @@ export function FileList({ semesterNumber, courses, files }: FileListProps) {
           <FileForm
             initial={draftFor()}
             courses={courses}
+            meetings={meetings}
             submitLabel="Add link"
             pendingLabel="Adding…"
             onSubmit={(file) => mutate(() => createFileAction({ file }))}
@@ -193,6 +199,7 @@ export function FileList({ semesterNumber, courses, files }: FileListProps) {
           <FileForm
             initial={draftFor(editing.file)}
             courses={courses}
+            meetings={meetings}
             submitLabel="Save changes"
             pendingLabel="Saving…"
             onSubmit={(file) => mutate(() => updateFileAction({ id: editing.file.id, file }))}

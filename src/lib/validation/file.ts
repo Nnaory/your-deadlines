@@ -10,8 +10,15 @@ export const FILE_CATEGORY_LABELS: Record<FileCategory, string> = {
   summary: "Summary",
 };
 
-export type FileInput = { course_id: string; category: FileCategory; title: string; url: string };
-export type FileDraft = { course_id: string; category: string; title: string; url: string };
+export type FileInput = {
+  course_id: string;
+  meeting_id: string | null;
+  category: FileCategory;
+  title: string;
+  url: string;
+};
+/** `meeting_id` is "" when the link is not tied to a meeting. */
+export type FileDraft = { course_id: string; meeting_id: string; category: string; title: string; url: string };
 export type FileErrors = Partial<Record<keyof FileDraft, string>>;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,11 +54,13 @@ export function validateFile(draft: Partial<FileDraft>): { value?: FileInput; er
   const text = (value: unknown) => String(value ?? "").trim();
 
   const courseId = text(draft.course_id);
+  const meetingId = text(draft.meeting_id);
   const category = text(draft.category);
   const title = text(draft.title);
   const rawUrl = text(draft.url);
 
   if (!UUID_PATTERN.test(courseId)) errors.course_id = "Choose a course.";
+  if (meetingId && !UUID_PATTERN.test(meetingId)) errors.meeting_id = "Choose a meeting from the list.";
   if (!(FILE_CATEGORIES as readonly string[]).includes(category)) errors.category = "Choose a category.";
 
   if (!title) errors.title = "Enter a title.";
@@ -62,5 +71,5 @@ export function validateFile(draft: Partial<FileDraft>): { value?: FileInput; er
   else if (!parseWebUrl(rawUrl)) errors.url = "Enter a web link that starts with http:// or https://.";
 
   if (Object.keys(errors).length > 0) return { errors };
-  return { errors, value: { course_id: courseId, category: category as FileCategory, title, url: rawUrl } };
+  return { errors, value: { course_id: courseId, meeting_id: meetingId || null, category: category as FileCategory, title, url: rawUrl } };
 }

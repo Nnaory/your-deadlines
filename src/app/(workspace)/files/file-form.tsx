@@ -5,12 +5,14 @@ import { buttonClasses } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import type { Course } from "@/lib/data/courses";
+import type { Meeting } from "@/lib/data/meetings";
 import { FILE_CATEGORIES, FILE_CATEGORY_LABELS, FILE_LIMITS, type FileDraft } from "@/lib/validation/file";
 import { UNEXPECTED_ERROR, type FormResult } from "@/lib/validation/form-result";
 
 type FileFormProps = {
   initial: FileDraft;
   courses: Course[];
+  meetings: Meeting[];
   submitLabel: string;
   pendingLabel: string;
   onSubmit: (file: FileDraft) => Promise<FormResult<keyof FileDraft>>;
@@ -18,14 +20,20 @@ type FileFormProps = {
   onCancel: () => void;
 };
 
-export function FileForm({ initial, courses, submitLabel, pendingLabel, onSubmit, onDone, onCancel }: FileFormProps) {
+export function FileForm({ initial, courses, meetings, submitLabel, pendingLabel, onSubmit, onDone, onCancel }: FileFormProps) {
   const [file, setFile] = useState<FileDraft>(initial);
   const [errors, setErrors] = useState<Partial<Record<keyof FileDraft, string>>>({});
   const [formError, setFormError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
   const set = (field: keyof FileDraft) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setFile((current) => ({ ...current, [field]: e.target.value }));
+    setFile((current) => ({
+      ...current,
+      [field]: e.target.value,
+      // A meeting belongs to one course, so changing the course clears it.
+      ...(field === "course_id" ? { meeting_id: "" } : {}),
+    }));
+  const courseMeetings = meetings.filter((meeting) => meeting.course_id === file.course_id);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -84,6 +92,21 @@ export function FileForm({ initial, courses, submitLabel, pendingLabel, onSubmit
           ))}
         </Select>
       </div>
+      {courseMeetings.length > 0 && (
+        <Select
+          label="Meeting (optional)"
+          value={file.meeting_id}
+          onChange={set("meeting_id")}
+          error={errors.meeting_id}
+        >
+          <option value="">Not tied to a meeting</option>
+          {courseMeetings.map((meeting) => (
+            <option key={meeting.id} value={meeting.id}>
+              Meeting {meeting.number}
+            </option>
+          ))}
+        </Select>
+      )}
 
       {formError && (
         <p role="alert" className="text-sm text-danger">

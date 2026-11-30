@@ -21,6 +21,7 @@ import {
   startOfMonth,
   weekDays,
 } from "@/lib/schedule/dates";
+import { localToday, subscribeNever } from "@/lib/schedule/local";
 import { groupByDate, occurrencesInRange, shortTime, type Occurrence, type ScheduleEvent } from "@/lib/schedule/occurrences";
 import type { FormResult } from "@/lib/validation/form-result";
 import { CATEGORY_LABELS, type ScheduleDraft } from "@/lib/validation/schedule";
@@ -35,15 +36,6 @@ const CATEGORY_DOT: Record<ScheduleEvent["category"], string> = {
   study: "bg-info",
   other: "bg-accent-secondary",
 };
-
-/** Today's date on the user's device. The server render gets null, so nothing mismatches. */
-function localToday(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-const subscribeNever = () => () => {};
 
 function draftFromEvent(event: ScheduleEvent): ScheduleDraft {
   return {
