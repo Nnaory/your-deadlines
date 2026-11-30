@@ -31,13 +31,18 @@ npm run dev
 | `npm run db:migrations` | Compare local and remote migrations |
 | `npm run db:push` | Apply pending migrations to the hosted database |
 | `npm run db:types` | Generate TypeScript types from the hosted schema |
+| `npm run db:check` | Run RLS and constraint checks on the hosted database (rolls back) |
 
 ## Structure
 
 ```text
 src/app/              routes
-src/lib/supabase/     Supabase clients (browser, server, proxy session refresh)
+src/app/(auth)/       login, signup, auth server actions
+src/app/auth/         email confirmation callback and error page
+src/lib/auth.ts       requireUser() for server components and actions
+src/lib/data/         data access (queries scoped by RLS)
+src/lib/supabase/     Supabase clients, proxy session refresh, generated DB types
 src/proxy.ts          refreshes the auth session on each request
-supabase/             CLI config and migrations
+supabase/             CLI config, migrations, tests/rls_check.sql
 docs/                 product and technical specs
 ```

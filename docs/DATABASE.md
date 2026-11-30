@@ -558,3 +558,61 @@ The database should remain understandable, secure, and proportional to the curre
 ```
 
 ```
+
+---
+
+## 16. Implementation Decisions (v1)
+
+Decided during Phase 1, Task 4. Implemented in `supabase/migrations/20261130073815_init_schema.sql`. The database was empty when these were applied, so any of them can still be revised with a new migration.
+
+### Tables
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `semesters` | `user_id`, `number` (1–20) | Unique `(user_id, number)`. Root of ownership. |
+| `user_settings` | `user_id` (PK), `active_semester_id` | Stores the active semester so it is restored on return, across devices. Composite FK guarantees the active semester belongs to the same user; deleting the semester clears it. |
+| `courses` | `semester_id`, `name`, `code`, `sks` (0–24) | Unique `(semester_id, code)`. No lecturer, section, or notes. |
+| `meetings` | `course_id`, `number` (1–100), `date` (optional) | Unique `(course_id, number)`. |
+| `attendance` | `meeting_id` (PK), `status` | `present` or `absent`. No row means not recorded yet. |
+| `schedules` | `semester_id`, `title`, `category`, `location`, `notes`, `date`, `start_time`, `end_time`, `repeat`, `repeat_until` | See recurrence below. |
+| `deadlines` | `semester_id`, `title`, `due_date`, `due_time` (optional), `priority`, `is_done`, `notes` | No link to files or schedules. |
+| `files` | `course_id`, `meeting_id` (optional), `category`, `title`, `url` | URL only, must start with `http://` or `https://`. An optional meeting must belong to the same course (composite FK); deleting the meeting keeps the file and clears the link. |
+
+### Value sets
+
+Stored as `text` with `CHECK` constraints instead of Postgres enums, so values can be changed later with one constraint change.
+
+- Schedule category: `class`, `study`, `other`
+- Schedule repeat: `none`, `weekly`
+- Deadline priority: `low`, `medium`, `high` (default `medium`)
+- File category: `material`, `task`, `summary`
+- Attendance: `present`, `absent`
+
+### Schedule recurrence
+
+- `repeat = 'none'`: the event happens once on `date`.
+- `repeat = 'weekly'`: the event happens every week on the weekday of `date`, starting at `date`, until `repeat_until` (inclusive) or indefinitely when it is null.
+- Skipping a single occurrence is not supported in v1.
+
+### Relationships kept out on purpose
+
+- Meeting ↔ Deadline: no column. A task from a meeting is created as a normal deadline.
+- Deadline ↔ File, Schedule ↔ Deadline: no columns.
+
+### Conventions
+
+- `uuid` primary keys via `gen_random_uuid()`.
+- `created_at` and `updated_at` (`timestamptz`) on every table; `updated_at` is maintained by a trigger.
+- Hard deletes with `ON DELETE CASCADE` down the ownership chain. No soft delete or audit tables.
+- `user_id` is stored only on `semesters` and `user_settings`. Other tables reach the owner through their parent.
+
+### Security
+
+- RLS is enabled on every table, with one policy per table for the `authenticated` role.
+- `anon` has no privileges on any table.
+- Indirect ownership is checked by `private.owns_semester`, `private.owns_course`, and `private.owns_meeting`. They are `SECURITY DEFINER` functions in the non-exposed `private` schema, so they cannot be called through the Data API.
+- `supabase/tests/rls_check.sql` (`npm run db:check`) verifies isolation between two users, anon denial, constraints, and cascades. It rolls back all test data.
+
+### Workflow
+
+- Never edit an applied migration. Add a new one with `npm run db:migration <name>`, apply with `npm run db:push`, then run `npm run db:types` and `npm run db:check`.

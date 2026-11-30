@@ -1,0 +1,148 @@
+-- RLS and integrity check for the v1 schema.
+-- Run: npx supabase db query --remote --yes -f supabase/tests/rls_check.sql
+--
+-- Everything runs inside one DO block that always ends with RAISE EXCEPTION,
+-- so all test data (including the fake auth users) is rolled back.
+--   success -> error message "RLS_CHECK_PASSED (<n> checks)"
+--   failure -> error message "RLS_CHECK_FAILED: <reason>"
+
+do $$
+declare
+  user_a uuid := gen_random_uuid();
+  user_b uuid := gen_random_uuid();
+  sem_a uuid;
+  course_a uuid;
+  course_a2 uuid;
+  meeting_a uuid;
+  meeting_a2 uuid;
+  n int;
+  checks int := 0;
+  failed boolean;
+begin
+  -- fake users (as postgres)
+  insert into auth.users (id, email) values
+    (user_a, 'rls-a@example.test'),
+    (user_b, 'rls-b@example.test');
+
+  ---------------------------------------------------------------- user A
+  perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+
+  insert into public.semesters (number) values (1) returning id into sem_a;
+  insert into public.courses (semester_id, name, code, sks) values (sem_a, 'Algorithms', 'IF101', 3) returning id into course_a;
+  insert into public.courses (semester_id, name, code, sks) values (sem_a, 'Databases', 'IF102', 3) returning id into course_a2;
+  insert into public.meetings (course_id, number) values (course_a, 1) returning id into meeting_a;
+  insert into public.meetings (course_id, number) values (course_a2, 1) returning id into meeting_a2;
+  insert into public.attendance (meeting_id, status) values (meeting_a, 'present');
+  insert into public.schedules (semester_id, title, category, date, start_time, end_time, repeat)
+    values (sem_a, 'Algorithms class', 'class', '2026-12-01', '08:00', '09:40', 'weekly');
+  insert into public.deadlines (semester_id, title, due_date, priority) values (sem_a, 'Essay', '2026-12-10', 'high');
+  insert into public.files (course_id, meeting_id, category, title, url)
+    values (course_a, meeting_a, 'material', 'Slides 1', 'https://drive.google.com/x');
+  insert into public.user_settings (active_semester_id) values (sem_a);
+
+  -- A sees own data
+  select count(*) into n from public.semesters; if n <> 1 then raise exception 'RLS_CHECK_FAILED: A semesters=%', n; end if; checks := checks + 1;
+  select count(*) into n from public.courses;   if n <> 2 then raise exception 'RLS_CHECK_FAILED: A courses=%', n; end if; checks := checks + 1;
+  select count(*) into n from public.files;     if n <> 1 then raise exception 'RLS_CHECK_FAILED: A files=%', n; end if; checks := checks + 1;
+
+  -- semester number unique per user
+  failed := false;
+  begin insert into public.semesters (number) values (1); exception when unique_violation then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: duplicate semester number accepted'; end if; checks := checks + 1;
+
+  -- meeting number unique per course, same number in another course is fine (already inserted above)
+  failed := false;
+  begin insert into public.meetings (course_id, number) values (course_a, 1); exception when unique_violation then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: duplicate meeting number accepted'; end if; checks := checks + 1;
+
+  -- file meeting must belong to the same course
+  failed := false;
+  begin
+    insert into public.files (course_id, meeting_id, category, title, url)
+      values (course_a, meeting_a2, 'summary', 'Wrong link', 'https://drive.google.com/y');
+  exception when foreign_key_violation then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: file linked to meeting of another course'; end if; checks := checks + 1;
+
+  -- invalid values rejected
+  failed := false;
+  begin insert into public.attendance (meeting_id, status) values (meeting_a2, 'sick'); exception when check_violation then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: attendance status "sick" accepted'; end if; checks := checks + 1;
+
+  failed := false;
+  begin
+    insert into public.files (course_id, category, title, url) values (course_a, 'material', 'Bad', 'javascript:alert(1)');
+  exception when check_violation then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: non-http url accepted'; end if; checks := checks + 1;
+
+  failed := false;
+  begin
+    insert into public.schedules (semester_id, title, date, start_time, end_time) values (sem_a, 'Bad', '2026-12-01', '10:00', '09:00');
+  exception when check_violation then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: end_time before start_time accepted'; end if; checks := checks + 1;
+
+  ---------------------------------------------------------------- user B
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', user_b, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+
+  select count(*) into n from public.semesters;     if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees semesters'; end if; checks := checks + 1;
+  select count(*) into n from public.user_settings; if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees settings'; end if; checks := checks + 1;
+  select count(*) into n from public.courses;       if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees courses'; end if; checks := checks + 1;
+  select count(*) into n from public.meetings;      if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees meetings'; end if; checks := checks + 1;
+  select count(*) into n from public.attendance;    if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees attendance'; end if; checks := checks + 1;
+  select count(*) into n from public.schedules;     if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees schedules'; end if; checks := checks + 1;
+  select count(*) into n from public.deadlines;     if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees deadlines'; end if; checks := checks + 1;
+  select count(*) into n from public.files;         if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees files'; end if; checks := checks + 1;
+
+  update public.semesters set number = 9 where id = sem_a;
+  get diagnostics n = row_count; if n <> 0 then raise exception 'RLS_CHECK_FAILED: B updated A semester'; end if; checks := checks + 1;
+
+  delete from public.courses where id = course_a;
+  get diagnostics n = row_count; if n <> 0 then raise exception 'RLS_CHECK_FAILED: B deleted A course'; end if; checks := checks + 1;
+
+  failed := false;
+  begin insert into public.courses (semester_id, name, code, sks) values (sem_a, 'Intruder', 'X1', 1); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: B inserted course into A semester'; end if; checks := checks + 1;
+
+  failed := false;
+  begin insert into public.semesters (user_id, number) values (user_a, 5); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: B created semester for A'; end if; checks := checks + 1;
+
+  failed := false;
+  begin insert into public.attendance (meeting_id, status) values (meeting_a2, 'absent'); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: B wrote attendance on A meeting'; end if; checks := checks + 1;
+
+  failed := false;
+  begin insert into public.user_settings (active_semester_id) values (sem_a); exception when foreign_key_violation or insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: B set A semester as active'; end if; checks := checks + 1;
+
+  ---------------------------------------------------------------- anon
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  execute 'set local role anon';
+
+  failed := false;
+  begin perform 1 from public.semesters; exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: anon can read semesters'; end if; checks := checks + 1;
+
+  failed := false;
+  begin perform private.owns_semester(sem_a); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: anon can call private helpers'; end if; checks := checks + 1;
+
+  execute 'reset role';
+
+  ---------------------------------------------------------------- cascade + set null
+  delete from public.meetings where id = meeting_a;
+  select count(*) into n from public.files where course_id = course_a and meeting_id is null;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: file not kept with meeting_id null after meeting delete'; end if; checks := checks + 1;
+
+  delete from public.semesters where id = sem_a;
+  select count(*) into n from public.user_settings where user_id = user_a and active_semester_id is null;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: active semester not cleared after semester delete'; end if; checks := checks + 1;
+  select count(*) into n from public.courses where semester_id = sem_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: courses not cascaded'; end if; checks := checks + 1;
+
+  raise exception 'RLS_CHECK_PASSED (% checks)', checks;
+end;
+$$;

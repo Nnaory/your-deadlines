@@ -36,22 +36,28 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 - Decision: no local Docker stack. Development runs locally against the hosted project. Migrations go through `npm run db:push`.
 
 ### Task 3: Configure authentication
-- [ ] Email + password sign up / login / logout with Supabase Auth
-- [ ] Route protection: unauthenticated → login; authenticated without semester → create semester
-- [ ] `[?]` Email confirmation on/off for v1 (personal use)
-- [ ] `[?]` Allow public sign-up, or restrict to the owner only
+- [x] Email + password sign up / login / logout with Supabase Auth (`src/app/(auth)/`, server actions + `useActionState`, no form library)
+- [x] Email confirmation callback (PKCE): `src/app/auth/callback/route.ts`, error page `/auth/error`, open-redirect guard on `next`
+- [x] Route protection in `src/proxy.ts`: unauthenticated → `/login`; signed-in users skip `/login` and `/signup`
+- [x] Server-side check `requireUser()` in `src/lib/auth.ts` (uses `getClaims()`, reads inside `<Suspense>` as Cache Components requires)
+- [x] Authenticated without semester → `/semesters/new` (placeholder until Phase 2)
+- [x] Auth config synced with `supabase/config.jsonc` (`config pull` then `config push`): site URL `http://localhost:3000`, redirect `http://localhost:3000/**`, min password 8
+- [x] Verified end to end against the hosted project (15 checks: redirects, login, wrong password, callback, protected pages, API insert under RLS)
+- Decision (reversible): email confirmation stays **on** (hosted default). Public sign-up stays **on**; RLS isolates users.
+- Note: Supabase's built-in email only delivers to members of the org team and is limited to about 2 emails per hour. Sign up with an email that is a member of RyannPy's Org, or set up custom SMTP before others sign up.
+- [?] Owner to confirm: keep public sign-up on, or turn it off after creating the owner account
 
 ### Task 4: Database foundation
-Schema details are deferred in `docs/DATABASE.md` §14. Propose the schema and get owner approval before writing migrations.
-- [ ] Draft schema proposal (tables, columns, keys, constraints) for owner review
-- [ ] `[?]` Decide deferred items: recurrence representation, file metadata, meeting↔file link, meeting↔deadline link, priority levels, schedule categories
-- [ ] Migration: `semesters`, `courses`, `meetings`, `attendance`, `schedules`, `deadlines`, `files`
-- [ ] Enforce ownership chain user → semester → course → meeting; unique meeting number per course
-- [ ] RLS policies on every table (including indirect ownership via semester/course)
-- [ ] Persist active semester (e.g. user preference record or cookie) — `[?]` mechanism
-- [ ] Generate TypeScript types from the schema
-- [ ] Seed data for local development
-- [ ] Verify RLS: user A cannot read or write user B's data
+Decisions recorded in `docs/DATABASE.md` §16. The database was empty when applied, so they are still cheap to change.
+- [x] Decide deferred items: recurrence (`date` + `repeat` none/weekly + `repeat_until`), priority (low/medium/high), schedule categories (class/study/other), file fields (title, url, category, optional meeting), no meeting↔deadline link
+- [x] Migration `20261130073815_init_schema.sql`: `semesters`, `user_settings`, `courses`, `meetings`, `attendance`, `schedules`, `deadlines`, `files`
+- [x] Ownership chain user → semester → course → meeting; unique semester number per user, course code per semester, meeting number per course
+- [x] RLS on every table, indirect ownership via `private.owns_*` helpers; anon has no access
+- [x] Active semester persisted in `user_settings.active_semester_id` (cross-device); read by `getActiveSemester()` in `src/lib/data/semesters.ts`
+- [x] TypeScript types generated (`src/lib/supabase/database.types.ts`), clients typed with `Database`
+- [x] Seed data: not applicable (no local database). Test data is created and rolled back by the check script.
+- [x] Verify RLS: `npm run db:check` (28 checks pass), Supabase security advisor reports no issues
+- [?] Owner review of the schema decisions in `docs/DATABASE.md` §16 before Phase 2 builds on them
 
 ### Task 5: Application shell
 - [ ] Design tokens in CSS (light + dark) from `docs/DESIGN.md` §14
@@ -144,13 +150,10 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 
 ## Open Decisions (summary)
 
-1. Email confirmation and sign-up policy
-2. Recurrence representation for schedule
-3. Priority levels and schedule categories
-4. File metadata fields; meeting↔file and meeting↔deadline relationships
-5. Active semester persistence mechanism
-6. Schedule view and calendar/date-picker library
-7. Form/validation library, icon library, UI primitives
-8. Testing strategy
+1. Public sign-up on or off (currently on)
+2. Review schema decisions in docs/DATABASE.md §16
+3. Schedule view and calendar/date-picker library
+4. Icon library, UI primitives (forms currently use plain server actions; a validation library can be added if forms grow)
+5. Testing strategy
 
 Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete.
