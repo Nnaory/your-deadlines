@@ -1,0 +1,59 @@
+# AGENTS.md
+
+Rules for AI coding agents working on **Your Deadlines**, a personal student workspace (semesters, courses, schedule, deadlines, external file links, attendance).
+
+## Read first
+
+Specs live in `docs/`. Read the ones that apply before changing code:
+
+| File | Use it for |
+|---|---|
+| `docs/PRODUCT.md` | What the product is and is not |
+| `docs/FEATURES.md` | Behavior of each feature, feature boundaries, planned refinements (section 16) |
+| `docs/ARCHITECTURE.md` | Stack, layers, conventions (sections 15 and 16) |
+| `docs/DATABASE.md` | Schema, RLS, decisions (section 16), planned data (section 17) |
+| `docs/DESIGN.md` | Visual and interaction rules, page refinements (section 19) |
+| `docs/ROADMAP.md` | Phases and the agent execution rules (section 13) |
+| `docs/TASK.md` | Current task list and open decisions. Update it as you finish work |
+
+If documents conflict, the order is: the owner's latest instruction, then `FEATURES.md` and `DATABASE.md`, then `ARCHITECTURE.md`, then `DESIGN.md`.
+
+## How to work
+
+- One meaningful task at a time. Validate it, show the result, wait for the owner's review.
+- Read the code you are about to change. Follow the patterns already used (for example `src/app/(workspace)/courses/` for a list with dialogs).
+- Keep changes focused. Do not add features, abstractions, or dependencies the task does not need.
+- Anything marked `[?]` in `TASK.md`, or listed as a deferred decision in the docs, needs the owner's decision first. Ask, do not choose.
+- Do not create automatic links between Schedule, Deadlines, and Files (`FEATURES.md` section 12).
+- Update `docs/` when a decision changes. Keep what the owner wrote; add, do not rewrite.
+
+## Commands
+
+```bash
+npm run dev         # http://localhost:3000, against the hosted Supabase project
+npm run typecheck
+npm run lint
+npm run build
+npm run db:check    # RLS and constraint checks (rolls back, prints RLS_CHECK_PASSED)
+npm run db:push     # apply pending migrations to the hosted database
+npm run db:types    # regenerate src/lib/supabase/database.types.ts
+npm run db:demo     # fill the oldest user's Semester 1 with demo data (replaces data)
+```
+
+Run `typecheck` and `lint` after every change. Run `db:check` after any schema or policy change.
+
+## Conventions
+
+- Next.js 16 with Cache Components. Each workspace page wraps its data reading in its own `<Suspense>`. Components using `usePathname()` sit inside `<Suspense>`. The server never reads the clock; use `src/lib/schedule/local.ts` on the client.
+- Data access only in `src/lib/data/` (server only). Validation in `src/lib/validation/`, mirroring the database CHECK limits. Server actions validate again and return field errors.
+- The database is the final guard: RLS on every table, versioned migrations only. Never edit an applied migration.
+- Own Tailwind components with semantic tokens (`bg-surface`, `text-ink`, ...). Lucide icons. No UI or form library.
+- Accessibility is part of done: keyboard use, visible focus, AA contrast, touch targets of at least 44 px, status never shown by color alone. Do not use `opacity` to mark a state.
+- External links are stored as URLs only (http/https). Never store file contents or images.
+
+## Safety
+
+- The app runs against the hosted Supabase project. Never put secrets in code or logs. `.env.local` and `.backup/` are git-ignored.
+- Ask before destructive database actions. Back up first (the `.backup/` folder).
+- Demo and test accounts must be removed when the check is finished.
+- Deployment is deferred by the owner until the app is complete.

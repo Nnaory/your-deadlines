@@ -152,12 +152,12 @@ This phase converts the decisions from Phase 0 into structured project documenta
 ```text
 AGENTS.md
 docs/
-├── product.md
-├── architecture.md
-├── database.md
-├── features.md
-├── design.md
-└── roadmap.md
+├── PRODUCT.md
+├── ARCHITECTURE.md
+├── DATABASE.md
+├── FEATURES.md
+├── DESIGN.md
+└── ROADMAP.md
 ```
 
 ## Current Status
@@ -165,17 +165,17 @@ docs/
 Completed:
 
 - `AGENTS.md`
-- `product.md`
-- `architecture.md`
-- `database.md`
-- `features.md`
-- `roadmap.md`
+- `PRODUCT.md`
+- `ARCHITECTURE.md`
+- `DATABASE.md`
+- `FEATURES.md`
+- `ROADMAP.md`
 
 Deferred:
 
-- `design.md`
+- `DESIGN.md`
 
-`design.md` will be created through a separate UI/UX planning discussion.
+`DESIGN.md` will be created through a separate UI/UX planning discussion.
 
 ## Purpose of Each Document
 
@@ -189,7 +189,7 @@ Defines:
 - Implementation principles
 - Documentation hierarchy
 
-### product.md
+### PRODUCT.md
 
 Defines:
 
@@ -200,7 +200,7 @@ Defines:
 - Core value
 - Product scope
 
-### architecture.md
+### ARCHITECTURE.md
 
 Defines:
 
@@ -210,7 +210,7 @@ Defines:
 - Feature boundaries
 - Architectural principles
 
-### database.md
+### DATABASE.md
 
 Defines:
 
@@ -220,7 +220,7 @@ Defines:
 - Data isolation
 - Database principles
 
-### features.md
+### FEATURES.md
 
 Defines:
 
@@ -229,7 +229,7 @@ Defines:
 - User workflows
 - MVP behavior
 
-### design.md
+### DESIGN.md
 
 Defines:
 
@@ -239,7 +239,7 @@ Defines:
 - Components
 - Interaction patterns
 
-### roadmap.md
+### ROADMAP.md
 
 Defines:
 

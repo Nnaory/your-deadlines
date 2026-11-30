@@ -542,9 +542,9 @@ The AI agent must not invent these details when they materially affect the data 
 
 When implementing database changes:
 
-1. Check `product.md`.
-2. Check `architecture.md`.
-3. Check `features.md` when available.
+1. Check `PRODUCT.md`.
+2. Check `ARCHITECTURE.md`.
+3. Check `FEATURES.md` when available.
 4. Preserve the ownership hierarchy.
 5. Preserve semester isolation.
 6. Preserve feature boundaries.
@@ -620,3 +620,17 @@ Stored as `text` with `CHECK` constraints instead of Postgres enums, so values c
 ### Workflow
 
 - Never edit an applied migration. Add a new one with `npm run db:migration <name>`, apply with `npm run db:push`, then run `npm run db:types` and `npm run db:check`.
+
+## 17. Planned Data for Phase 2.5 and Later (not created)
+
+Nothing here exists yet. Each item needs a migration and owner approval first (section 15). Every new table keeps a user-ownership path so RLS holds (section 12).
+
+| Feature | Data needed | Note |
+|---|---|---|
+| Recently opened files | a timestamp per link, for example `files.last_opened_at` (nullable) | Updated when the user opens a link. "Recently uploaded" already works from `files.created_at`. |
+| Edit profile | one row per user, for example `profiles` (`user_id` primary key, `display_name`, `bio`, `avatar_url`) | `avatar_url` is a link only. No image is stored. Validate `https` and length at the boundary. The email stays in Supabase Auth. No username column. |
+| Time notes | `notes` (`id`, `user_id`, `note_date`, `body`, timestamps) | Several notes per user and date are allowed. The newest one shows on the dashboard. Not tied to a semester unless the owner decides so. |
+
+## 18. Demo Data
+
+`supabase/demo/demo_data.sql` (run with `npm run db:demo`) creates a first-semester student in week 5. For the target user's Semester 1 it keeps existing courses and meetings, dates the 16 meetings of each course, and replaces attendance, schedule, deadlines, and file links. Dates are relative to the current date. File URLs are placeholders. It is for manual testing only and is not a migration.

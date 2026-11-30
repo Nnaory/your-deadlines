@@ -288,6 +288,8 @@ Sediakan tiga pilihan: **Light**, **Dark**, dan **System**.
 
 ## 7. Page Design Specifications
 
+> **Catatan (refinement):** permintaan pengguna setelah build Phase 2 dicatat di bagian 19. Jika ada konflik dengan tata letak 7.x di bawah, bagian 19 yang berlaku.
+
 ## 7.1 Dashboard
 
 **Tujuan:** memberi gambaran cepat tentang apa yang perlu dilakukan hari ini dan dalam waktu dekat.
@@ -774,3 +776,53 @@ Token baru:
 - Menu **More** di mobile adalah halaman `/more`, bukan sheet.
 - Semester selector memakai `<select>` native agar aksesibel tanpa library tambahan.
 
+---
+
+## 19. Refinement Halaman (permintaan pengguna, belum dibuat)
+
+Permintaan setelah pengguna mencoba build Phase 2 dengan data demo. Alasan umum: pengalaman terasa lebih menyenangkan jika halaman tidak hanya berisi daftar. Fitur ada di `FEATURES.md` bagian 16, status di `TASK.md` (Phase 2.5).
+
+### 19.1 Dashboard
+
+- Dashboard terlihat kosong. Tambahkan isi yang berguna, tetapi tata letak harus tetap bagus, unik, menarik, dan tidak biasa (bukan kumpulan kartu statistik generik).
+- **Kotak kursus:** semua kursus sebagai kotak. Jika dipilih, muncul info singkat kursus dan navigasi ke Attendance, File Manager (sudah terfilter ke kursus itu), Schedule (terfilter ke kursus itu), dan lainnya.
+- **Kutipan acak** (bahasa Inggris, API kutipan internasional) yang berubah tiap refresh atau halaman dibuka. Posisinya disesuaikan agar nyaman dilihat.
+- **File terbaru diunggah** dan **file terbaru dibuka**.
+- Ide tambahan yang cocok dengan layout. Catatan waktu terbaru bila fitur itu ada.
+
+### 19.2 Schedule
+
+- Kiri: kalender, sekitar 2/3 lebar. Kanan: daftar event, sekitar 1/3. Hanya daftar event yang bisa di-scroll, posisi kolom tetap.
+- Mode kecil (switch) pada daftar: **event yang sudah lewat** (geser ke kiri) dan **event yang akan datang** (geser ke kanan). Tujuannya agar jelas mana event yang sudah dan belum selesai.
+- Mobile: kolom ditumpuk, switch tetap ada. Switch harus bisa dipakai dengan keyboard dan tidak hanya lewat geser.
+
+### 19.3 Deadlines
+
+- Daftar deadline (Overdue, Today, Upcoming, Completed) memakai sekitar 2/3 layar. Di sebelahnya ada panel **saran pengerjaan** (sekitar 1/3) yang memperhitungkan prioritas dan batas waktu (aturan di `FEATURES.md` 16.3).
+- Posisi: pengguna menulis daftar di "2/3 layar kanan" dan saran "di kanannya". Dua kalimat itu tidak bisa dipenuhi bersamaan. Usulan: daftar di kiri (2/3), panel saran di kanan (1/3), konsisten dengan Schedule. Perlu konfirmasi pengguna sebelum dibuat.
+- Mobile: panel saran di atas daftar, ringkas.
+
+### 19.4 Courses
+
+- Dua tampilan yang bisa dipilih pengguna, mirip Google Drive: **daftar** (yang sekarang) dan **kartu persegi**. Kartu yang dipilih membuka info singkat dan navigasi yang sama dengan kotak kursus di dashboard. Pilihan diingat.
+
+### 19.5 File Manager
+
+- Tampilan seperti folder: setiap kursus adalah kotak tiruan folder yang mengarah ke halaman yang hanya memuat file kursus itu. File semua kursus tidak pernah ditampilkan bercampur.
+- Filter di dalam folder berdasarkan jenis: Material, Summary, Task.
+
+### 19.6 Attendance
+
+- Kartu per kursus dipendekkan dan dibuat dua kursus per baris. Grid pertemuan dibuat lebih lebar ke bawah agar muat.
+
+### 19.7 Masa depan: profil dan catatan waktu
+
+- **Edit profil:** foto profil wajib berupa tautan agar tidak memakai penyimpanan apa pun (dari internet atau platform foto terkenal seperti Pinterest). Nama, bio, dan sebagainya bisa diedit. Tidak ada username, pengenalnya adalah email.
+- **Catatan waktu:** pengguna menulis catatan pada tanggal tertentu. Satu catatan terbaru tampil di dashboard, sisanya di profil.
+
+### 19.8 Hasil pass aksesibilitas dan responsif (v1)
+
+- axe-core: 0 pelanggaran pada 9 halaman workspace, dialog yang terbuka, dan detail kursus, di tema terang dan gelap, desktop (1280 px) dan mobile (390 px).
+- Target sentuh minimal 44 px untuk semua kontrol (termasuk sidebar, toggle bulan/minggu, dan tautan aksi). Tidak ada scroll horizontal.
+- Transparansi (`opacity`) tidak dipakai untuk status "selesai" karena menurunkan kontras. Gunakan warna teks sekunder, coret, dan label.
+- Tombol hari di kalender memakai teks tersembunyi (`sr-only`) sebagai nama, bukan `aria-label`, agar nama cocok dengan teks yang terlihat.

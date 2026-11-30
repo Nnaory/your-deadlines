@@ -12,8 +12,8 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 ## Phase 0 / 0.5 — Planning & Specification
 
 - [x] Product, architecture, database, features, design, roadmap docs written (`docs/`)
-- [ ] Create `AGENTS.md` (referenced in `docs/ROADMAP.md` §5 but missing from the repo)
-- [ ] Align doc file names: docs reference lowercase (`database.md`, `design.md`) but files are uppercase (`DATABASE.md`, `DESIGN.md`). Matters on case-sensitive systems.
+- [x] Create `AGENTS.md` (repo root)
+- [x] Align doc file names: all references now use the uppercase file names (`DATABASE.md`, `DESIGN.md`, ...), which matters on case-sensitive systems
 
 ---
 
@@ -132,12 +132,57 @@ Verified in Edge (43 browser checks: create flow and validation, course CRUD, se
 - [x] Data access layer separated from UI (`src/lib/data`, see `docs/ARCHITECTURE.md` §15)
 - [x] Input validation on every form (shared modules in `src/lib/validation`, same limits as the database CHECKs)
 - [x] Delete confirmations, save feedback (`ConfirmDialog`, `StatusMessage`; all features)
-- [ ] Accessibility pass (keyboard, focus, contrast, not color-only status)
-- [ ] Responsive pass (mobile ≥ 44px touch targets)
-- [ ] Update `docs/` for any decision made during implementation
+- [x] Accessibility pass: axe-core on all 9 workspace pages, on the open dialogs (schedule, attendance, deadlines, files), and on course detail, in light and dark, desktop and mobile: 0 violations. Fixed: finished events lost contrast through `opacity`, calendar day buttons had a name that did not match their visible text, short links and the month/week toggle. Status is never color-only (icon or text). Escape closes dialogs
+- [x] Responsive pass (390 px and 1280 px): no horizontal scroll, all touch targets at least 44 px (sidebar, toggles, links); schedule and dashboard event rows stack time above title on small screens so titles are not cut off
+- [x] Update `docs/` for decisions made during implementation (this round: Phase 2.5, planned features, conventions)
 
 ---
 
+## Phase 2.5 - UX refinement (owner requests, not started)
+
+Requested by the owner after trying the Phase 2 build with demo data. Details and layouts are in `docs/FEATURES.md` section 16 and `docs/DESIGN.md` section 19. Do one item at a time, then review.
+
+### Done in the polish round
+- [x] Warning "Instant: uncached data outside Suspense" fixed: each workspace page renders its data inside its own `<Suspense>`, and the path-aware navigation components (`usePathname`) sit inside `<Suspense>` in the layout. Verified: no console errors on any page
+- [x] Demo data: `npm run db:demo` (`supabase/demo/demo_data.sql`) fills the owner's Semester 1 as if it were week 5 (dated meetings, attendance, weekly timetable, one-off events, 13 deadlines, 68 placeholder file links). It keeps existing courses and meetings and replaces attendance, schedule, deadlines, and files. A backup of the earlier data is in `.backup/` (git-ignored)
+
+### 1. Dashboard
+- [ ] Course tiles: every course of the semester as a card. Click opens a short info panel (attendance, summary progress, next deadline) with shortcuts: Attendance, File Manager already filtered to that course, Schedule filtered to that course, Course detail
+- [ ] Random quote (English, international quotes API, a new quote on every refresh or page open), placed where it looks good; needs a fallback when the API is down (see open decisions)
+- [ ] Recently uploaded files (latest added links) and recently opened files (links the user opened last; needs tracking, see open decisions)
+- [ ] Other ideas that fit the layout (for example this week at a glance, attendance streak). The layout must stay unique and attractive, not a generic card grid
+- [ ] Latest time note (from the future time-notes feature) once it exists
+
+### 2. Schedule layout
+- [ ] Two columns: calendar on the left (about 2/3), event list on the right (about 1/3) with its own scroll; only the list scrolls, the calendar stays in place
+- [ ] Small mode switch on the list: past events (move left) and upcoming events (move right). Makes clear which events are done and which are not
+- [ ] Mobile: the columns stack; the switch stays
+
+### 3. Deadlines layout
+- [ ] Two thirds of the screen for the grouped deadline list (Overdue, Today, Upcoming, Completed); the remaining third for a work suggestion panel
+- [ ] The suggestion takes priority and time left into account (proposed scoring in `docs/FEATURES.md` 16.3)
+
+### 4. Courses
+- [ ] Two views the user can switch between (like Google Drive): the current list, and square cards. A card opens the same quick info panel as the dashboard tiles. The choice is remembered
+
+### 5. File Manager
+- [ ] Folder style: one folder tile per course. Opening a folder shows only that course's links. No mixed view of all courses at once
+- [ ] Inside a folder: filter by type (Material, Summary, Task)
+- [ ] Deep links such as `/files/[courseId]` so the dashboard and course tiles can open a folder directly
+
+### 6. Attendance
+- [ ] Course cards are shorter and sit two per row; the meeting grid grows downward to fit
+
+### Future (owner plans, design first)
+- [ ] Edit profile: profile photo (link only, never stored in the app or in Supabase Storage; a direct image link or a link from well-known photo sites such as Pinterest), name, bio, and similar. No username: the email identifies the user
+- [ ] Time notes: the user writes a note on a chosen date (for example today). The newest note shows on the dashboard, the rest live in the profile
+
+### Open decisions for Phase 2.5
+1. Quotes API: which free service, caching, and the fallback quote list when it is unreachable
+2. "Recently opened files": needs to record when a link is opened (a small table or a column such as `last_opened_at`). Needs a migration and owner approval
+3. Profile photo from Pinterest and similar sites: a pin page URL is not an image URL. Getting the image means fetching the page on the server (risks: SSRF, hotlink blocking). Options: accept only direct image links, or resolve known sites on the server with strict limits
+4. Work suggestion scoring: the weights in FEATURES.md 16.3 are a proposal
+5. Position of the suggestion panel on Deadlines (see DESIGN.md 19.3)
 ## Backlog / v2+ (not in v1)
 
 Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but avoid choices that block these.
@@ -161,6 +206,7 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 ## Open Decisions (summary)
 
 1. Form validation library: none yet; revisit if Phase 2 forms grow
-2. Testing strategy (browser checks are run ad hoc; no committed test suite yet)
+2. Testing strategy (browser and axe checks are run ad hoc with a temporary test user; no committed test suite yet)
+3. Phase 2.5 decisions listed above
 
 Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema §16 accepted.

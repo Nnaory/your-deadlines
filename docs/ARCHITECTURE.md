@@ -89,7 +89,7 @@ The database stores application-owned data such as:
 - Course meetings
 - Attendance
 
-The detailed database schema is defined separately in `database.md`.
+The detailed database schema is defined separately in `DATABASE.md`.
 
 ---
 
@@ -550,3 +550,19 @@ Decided during Phase 1 and the start of Phase 2. These resolve part of §13.
 - Pages render in parallel with their layout. A layout check (such as the semester gate) does not stop the page from running, so pages must handle missing data themselves.
 - Functions (such as icon components) cannot be passed from Server to Client Components. Pass a key and resolve it on the client.
 
+## 16. Implementation Notes After Phase 2
+
+Conventions learned while building the MVP. They add to section 15.
+
+- **Suspense per page.** With Cache Components, each workspace page is a small sync component that renders `<Suspense fallback={<PageSkeleton />}>` around an async content component. The page reads data (`getActiveSemester()` and so on) inside that content component. Reading data directly in the page triggers the development warning "uncached data outside Suspense". Client components that call `usePathname()` (sidebar, mobile title, bottom nav) are wrapped in `<Suspense>` in the workspace layout, because dynamic routes such as `/courses/[id]` have no static pathname.
+- **Time on the client.** The server never reads the clock. Today's date and time come from `src/lib/schedule/local.ts` through `useSyncExternalStore` with a `null` server snapshot, so there is no hydration mismatch and no prerender error.
+- **Calendar math.** Dates are plain `YYYY-MM-DD` strings handled in UTC (`src/lib/schedule/dates.ts`), weeks start on Monday, and weekly events expand in `src/lib/schedule/occurrences.ts`. No date library.
+- **Feature logic in `src/lib/`**: `schedule/`, `deadlines/` (grouping), `courses/` (progress), `validation/`. Pure functions, easy to test with a script.
+- **Demo data** lives in `supabase/demo/demo_data.sql` (`npm run db:demo`). It is not a migration and is never pushed. It writes to the hosted project, so it is for the owner's own account only.
+- **Checks.** Accessibility and responsive checks run ad hoc: headless Edge with `puppeteer-core` and `axe-core` from a temporary folder, using a temporary test user that is deleted afterwards. No test dependency is added to the project.
+
+### Deferred decisions for the planned features (owner approval needed)
+
+- **Quotes API** (dashboard): provider, caching, and the fallback list. The call should run on the server and must not block the page (own `<Suspense>`).
+- **Recently opened files:** the app has to record opens, which needs a database change (`DATABASE.md` section 17).
+- **Profile photo links:** the app stores a URL only. Showing an image from any host needs a plain `<img>` (the Next.js image optimizer would need every host listed and would store a copy in its cache). Pinterest and similar page links are not image files. Resolving them on the server means fetching a user-supplied URL, which needs SSRF protection (allow-list of hosts, no private addresses, size and time limits). Until decided, only direct image links are safe to accept.

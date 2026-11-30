@@ -14,7 +14,7 @@ It describes:
 
 This document focuses on feature behavior rather than visual design.
 
-Detailed UI/UX decisions belong in `design.md`.
+Detailed UI/UX decisions belong in `DESIGN.md`.
 
 ---
 
@@ -172,6 +172,8 @@ Do not turn the dashboard into a complex analytics page unless explicitly reques
 
 Additional information may be introduced later if it provides clear value.
 
+The owner has since asked for a richer dashboard (course tiles, a random quote, recent files). See section 16.1. This is an explicit request, so it does not conflict with the rule above.
+
 ---
 
 # 6. Schedule
@@ -219,7 +221,7 @@ The Schedule feature should allow the user to:
 - Remove activities
 - Manage recurring activities
 
-The exact interaction pattern is defined in `design.md`.
+The exact interaction pattern is defined in `DESIGN.md`.
 
 ## 6.5 Feature Boundary
 
@@ -474,7 +476,7 @@ The user should be able to:
 
 The application should eventually provide a clear overview of attendance by course.
 
-The exact visualization is defined in `design.md`.
+The exact visualization is defined in `DESIGN.md`.
 
 ---
 
@@ -627,10 +629,10 @@ These decisions should be made when the relevant feature is implemented rather t
 When implementing a feature:
 
 1. Read this document.
-2. Check `product.md`.
-3. Check `architecture.md`.
-4. Check `database.md`.
-5. Check `design.md` when UI behavior is involved.
+2. Check `PRODUCT.md`.
+3. Check `ARCHITECTURE.md`.
+4. Check `DATABASE.md`.
+5. Check `DESIGN.md` when UI behavior is involved.
 6. Implement only the required behavior.
 7. Preserve feature boundaries.
 8. Do not introduce automatic relationships that are not specified.
@@ -644,3 +646,70 @@ Report the conflict and request clarification.
 ```
 
 ```
+
+---
+
+# 16. Planned Refinements & Future Features
+
+Requested by the owner after trying the Phase 2 build with demo data. They refine the MVP screens and add new ones. Status is tracked in `TASK.md` (Phase 2.5). Layout details are in `DESIGN.md` section 19. Feature boundaries from section 12 still apply: nothing here creates an automatic link between Schedule, Deadlines, and Files.
+
+## 16.1 Dashboard
+
+The dashboard should not look empty. It keeps Today's Schedule and Upcoming Deadlines and adds:
+
+- **Course tiles.** Every course of the active semester as a card. Selecting a card shows a short summary of that course (attendance, summary progress, next deadline) and shortcuts to:
+  - Attendance
+  - File Manager, already filtered to that course
+  - Schedule, filtered to that course
+  - Course detail
+- **Random quote.** An English quote from an international quotes API. A new quote appears on every refresh or page open. Placement is chosen for good composition. A built-in fallback list is used when the API cannot be reached.
+- **Recently uploaded files.** The latest links added to the File Manager.
+- **Recently opened files.** The links the user opened last. This needs the app to remember when a link is opened (see `DATABASE.md` section 17).
+- **Other useful items** that suit the layout, for example "this week at a glance" or an attendance streak. The dashboard must stay unique and attractive, not a generic grid of statistic cards.
+- **Latest time note** from the future time-notes feature (16.7).
+
+## 16.2 Schedule
+
+- Two columns: the calendar on the left (about two thirds) and the event list on the right (about one third).
+- Only the event list scrolls. The calendar stays in place.
+- A small switch on the list chooses **past events** (move left) or **upcoming events** (move right). This replaces the single list of the whole month, where finished and unfinished events were mixed.
+- The calendar keeps its month/week choice.
+
+## 16.3 Deadlines and work suggestion
+
+- The grouped list (Overdue, Today, Upcoming, Completed) takes about two thirds of the screen. A **work suggestion** panel takes the remaining third (see `DESIGN.md` 19.3 for its position).
+- The suggestion takes **priority** and **time left** into account.
+- Proposed scoring (to be tuned when implemented): `score = priority weight x urgency weight`.
+  - Priority weight: high 3, medium 2, low 1.
+  - Urgency weight by time left: overdue 5, within 24 hours 4, within 3 days 3, within 7 days 2, later 1.
+  - Open deadlines are ranked by score. Ties go to the earlier due date.
+  - The panel shows the top few items with a plain reason ("Overdue by 3 days", "High priority, due in 2 days") and a suggested order for today.
+- The suggestion only reads Deadlines. It does not create deadlines, schedule items, or files (section 12 still holds).
+
+## 16.4 Courses
+
+- Two views the user can switch between, similar to Google Drive: the existing **list**, and **square cards**.
+- Selecting a card opens the same short course summary and shortcuts as the dashboard tiles (16.1).
+- The chosen view is remembered.
+
+## 16.5 File Manager
+
+- The File Manager looks like folders. Each course is a folder tile. Opening a folder shows only the links of that course. The app never shows the links of all courses mixed together.
+- Inside a folder the user filters by type: Material, Summary, or Task.
+- A folder has its own address (for example `/files/[courseId]`), so the dashboard and course cards can open it directly.
+
+## 16.6 Attendance
+
+- Course cards are shorter and sit two per row. The meeting grid grows downward to fit.
+
+## 16.7 Future: profile and time notes (not scheduled)
+
+Planned by the owner. Design and decisions come before any code.
+
+- **Edit profile.**
+  - Profile photo is a link only. The app never stores the image, and nothing uses Supabase Storage, so it takes no storage.
+  - The link may point to an image on the internet or to a well-known photo platform such as Pinterest, so these links should be supported.
+  - Editable fields: name, bio, and similar. There is no username. The email identifies the user.
+- **Time notes.** The user can write a note or story on a chosen date (for example today). The newest note appears on the dashboard. All notes are listed in the profile.
+
+Open points: how a Pinterest or similar link becomes an image (a pin page is not an image file), and where profile data is stored (`DATABASE.md` section 17).
