@@ -98,19 +98,19 @@ export function CourseQuickPanel({ course, events, onClose, onEdit, onDelete }: 
           </dl>
 
           <nav aria-label={`Shortcuts for ${course.name}`} className="grid gap-2 sm:grid-cols-2">
-            <Link href={links.attendance} className={shortcut()}>
+            <Link href={links.attendance} onClick={onClose} className={shortcut()}>
               <ClipboardCheck aria-hidden="true" className="size-4" strokeWidth={1.75} />
               Attendance
             </Link>
-            <Link href={links.files} className={shortcut()}>
+            <Link href={links.files} onClick={onClose} className={shortcut()}>
               <FolderOpen aria-hidden="true" className="size-4" strokeWidth={1.75} />
               Files
             </Link>
-            <Link href={links.schedule} className={shortcut()}>
+            <Link href={links.schedule} onClick={onClose} className={shortcut()}>
               <CalendarDays aria-hidden="true" className="size-4" strokeWidth={1.75} />
               Schedule
             </Link>
-            <Link href={links.detail} className={shortcut()}>
+            <Link href={links.detail} onClick={onClose} className={shortcut()}>
               <Info aria-hidden="true" className="size-4" strokeWidth={1.75} />
               Course detail
             </Link>

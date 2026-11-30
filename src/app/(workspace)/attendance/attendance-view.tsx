@@ -259,7 +259,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
               )}
             </div>
 
-            <MeetingFiles files={files.filter((file) => file.meeting_id === open.id)} />
+            <MeetingFiles files={files.filter((file) => file.meeting_id === open.id)} onNavigate={closeDialog} />
 
             <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-between">
               <button
@@ -361,14 +361,14 @@ function Legend() {
   );
 }
 
-function MeetingFiles({ files }: { files: FileLink[] }) {
+function MeetingFiles({ files, onNavigate }: { files: FileLink[]; onNavigate: () => void }) {
   return (
     <div>
       <p className="mb-2 text-sm font-medium">Links</p>
       {files.length === 0 ? (
         <p className="text-sm text-ink-secondary">
           No links for this meeting. Add one in{" "}
-          <Link href="/files" className="font-medium text-accent underline">
+          <Link href="/files" onClick={onNavigate} className="font-medium text-accent underline">
             Files
           </Link>{" "}
           and choose this meeting.

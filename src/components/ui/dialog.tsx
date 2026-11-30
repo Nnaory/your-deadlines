@@ -31,6 +31,14 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
       dialog.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea")?.focus();
     }
     if (!open && dialog.open) dialog.close();
+
+    // Next.js keeps the previous page mounted (hidden) while the next one shows.
+    // A modal <dialog> left open there would keep blocking the whole document, so
+    // every page after it stays unclickable. Close it whenever this component is
+    // hidden, unmounted, or changes state.
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, [open]);
 
   return (
