@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/ui/skeleton";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { SignOutButton } from "@/components/shell/sign-out-button";
 import { ThemeSelector } from "@/components/theme/theme-selector";
 import { PageHeader } from "@/components/ui/page-header";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Settings · Your Deadlines" };
 
@@ -17,25 +19,33 @@ export default function SettingsPage() {
 }
 
 async function SettingsContent() {
-  const user = await requireUser();
+  const [user, { t }] = await Promise.all([requireUser(), getT()]);
 
   return (
     <>
-      <PageHeader title="Settings" />
+      <PageHeader title={t("nav.settings")} />
       <div className="flex max-w-xl flex-col gap-8">
         <section aria-labelledby="appearance-heading" className="rounded-xl border border-line bg-surface p-6">
           <h2 id="appearance-heading" className="mb-4 font-display text-xl font-semibold">
-            Appearance
+            {t("settings.appearance")}
           </h2>
           <ThemeSelector />
         </section>
 
+        <section aria-labelledby="language-heading" className="rounded-xl border border-line bg-surface p-6">
+          <h2 id="language-heading" className="mb-1 font-display text-xl font-semibold">
+            {t("settings.language")}
+          </h2>
+          <p className="mb-4 text-sm text-ink-secondary">{t("settings.languageHelp")}</p>
+          <LanguageSwitch compact />
+        </section>
+
         <section aria-labelledby="account-heading" className="rounded-xl border border-line bg-surface p-6">
           <h2 id="account-heading" className="mb-1 font-display text-xl font-semibold">
-            Account
+            {t("settings.account")}
           </h2>
           <p className="mb-4 text-sm text-ink-secondary">
-            Signed in as <span className="font-mono text-ink">{user.email}</span>
+            {t("settings.signedInAs")} <span className="font-mono text-ink">{user.email}</span>
           </p>
           <div className="w-fit">
             <SignOutButton />

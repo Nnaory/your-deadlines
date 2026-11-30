@@ -4,6 +4,7 @@ import { SignOutButton } from "@/components/shell/sign-out-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth";
 import { listSemesters } from "@/lib/data/semesters";
+import { getT } from "@/lib/i18n/server";
 import { LIMITS } from "@/lib/validation/academic";
 import { CreateSemesterForm } from "./create-semester-form";
 
@@ -24,7 +25,7 @@ export default function NewSemesterPage() {
 }
 
 async function NewSemester() {
-  const user = await requireUser();
+  const [user, { t }] = await Promise.all([requireUser(), getT()]);
   const semesters = await listSemesters();
   const isFirst = semesters.length === 0;
   const highest = semesters.at(-1)?.number ?? 0;
@@ -33,21 +34,19 @@ async function NewSemester() {
   return (
     <>
       <p className="mb-2 text-xs font-semibold tracking-wider text-accent uppercase">
-        {isFirst ? "Your Deadlines" : "New semester"}
+        {isFirst ? t("common.appName") : t("sem.new")}
       </p>
       <h1 className="mb-3 font-display text-4xl font-semibold tracking-tight">
-        {isFirst ? "Your academic year starts here." : `Set up Semester ${suggestedNumber}`}
+        {isFirst ? t("sem.firstTitle") : t("sem.setupTitle", { number: suggestedNumber })}
       </h1>
-      <p className="mb-10 max-w-prose text-ink-secondary">
-        A semester keeps its own courses, schedule, deadlines, files, and attendance.
-      </p>
+      <p className="mb-10 max-w-prose text-ink-secondary">{t("sem.description")}</p>
 
       <CreateSemesterForm suggestedNumber={suggestedNumber} canCancel={!isFirst} />
 
       {isFirst && (
         <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm text-ink-secondary">
           <p>
-            Signed in as <span className="font-mono text-ink">{user.email}</span>
+            {t("sem.signedInAs")} <span className="font-mono text-ink">{user.email}</span>
           </p>
           <div className="w-fit">
             <SignOutButton variant="ghost" />
@@ -60,7 +59,7 @@ async function NewSemester() {
 
 function FormSkeleton() {
   return (
-    <div role="status" aria-label="Loading">
+    <div role="status">
       <Skeleton className="mb-3 h-3 w-28" />
       <Skeleton className="mb-10 h-10 w-80" />
       <Skeleton className="mb-8 h-11 w-40" />

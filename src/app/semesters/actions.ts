@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { msg, type Msg } from "@/lib/i18n";
 import { createSemester, deleteSemester, updateSemesterNumber } from "@/lib/data/semesters";
 import {
   LIMITS,
@@ -17,7 +18,7 @@ import type { FormResult } from "@/lib/validation/form-result";
 
 export type CreateSemesterResult =
   | { ok: true }
-  | { ok: false; error?: string; numberError?: string; courseErrors?: CourseErrors[] };
+  | { ok: false; error?: Msg; numberError?: Msg; courseErrors?: CourseErrors[] };
 
 export async function createSemesterAction(input: {
   number: string;
@@ -29,10 +30,10 @@ export async function createSemesterAction(input: {
   const drafts = Array.isArray(input?.courses) ? input.courses : [];
 
   if (drafts.length === 0) {
-    return { ok: false, numberError: number.error, error: "Add at least one course." };
+    return { ok: false, numberError: number.error, error: msg("sem.errAddCourse") };
   }
   if (drafts.length > LIMITS.coursesPerSemester) {
-    return { ok: false, error: `A semester can have up to ${LIMITS.coursesPerSemester} courses.` };
+    return { ok: false, error: msg("sem.errTooMany", { max: LIMITS.coursesPerSemester }) };
   }
 
   const courseErrors: CourseErrors[] = [];
@@ -43,7 +44,7 @@ export async function createSemesterAction(input: {
     if (result.value) courses.push(result.value);
   });
   duplicateCodeIndexes(drafts.map((d) => ({ code: String(d?.code ?? "") }))).forEach((index) => {
-    courseErrors[index] = { ...courseErrors[index], code: "This code is used twice." };
+    courseErrors[index] = { ...courseErrors[index], code: msg("sem.errCodeTwice") };
   });
 
   const hasCourseErrors = courseErrors.some((errors) => Object.keys(errors).length > 0);
@@ -54,9 +55,9 @@ export async function createSemesterAction(input: {
   const result = await createSemester(number.value!, courses);
   if (!result.ok) {
     if (result.kind === "semester_number_taken") {
-      return { ok: false, numberError: `You already have Semester ${number.value}.` };
+      return { ok: false, numberError: msg("sem.errNumberTaken", { number: number.value! }) };
     }
-    return { ok: false, error: "Some values are not valid. Check the courses and try again." };
+    return { ok: false, error: msg("sem.errInvalidValues") };
   }
 
   // The client navigates on success. redirect() here would throw inside the
@@ -70,7 +71,7 @@ export async function updateSemesterAction(input: {
   number: string;
 }): Promise<FormResult<"number">> {
   await requireUser();
-  if (!isUuid(input?.id)) return { ok: false, error: "Semester not found." };
+  if (!isUuid(input?.id)) return { ok: false, error: msg("sem.errNotFound") };
 
   const number = parseSemesterNumber(input.number);
   if (number.error) return { ok: false, fieldErrors: { number: number.error } };
@@ -82,8 +83,8 @@ export async function updateSemesterAction(input: {
       fieldErrors: {
         number:
           result.kind === "semester_number_taken"
-            ? `You already have Semester ${number.value}.`
-            : "This number is not valid.",
+            ? msg("sem.errNumberTaken", { number: number.value! })
+            : msg("sem.errNumberInvalid"),
       },
     };
   }
@@ -94,7 +95,7 @@ export async function updateSemesterAction(input: {
 
 export async function deleteSemesterAction(id: string): Promise<FormResult> {
   await requireUser();
-  if (!isUuid(id)) return { ok: false, error: "Semester not found." };
+  if (!isUuid(id)) return { ok: false, error: msg("sem.errNotFound") };
 
   await deleteSemester(id);
   revalidatePath("/", "layout");

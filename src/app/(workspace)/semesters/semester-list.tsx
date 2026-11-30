@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { useServerUpdate } from "@/components/ui/use-server-update";
+import { useT } from "@/lib/i18n/client";
 import type { SemesterSummary } from "@/lib/data/semesters";
 import { LIMITS } from "@/lib/validation/academic";
 import { UNEXPECTED_ERROR } from "@/lib/validation/form-result";
@@ -20,6 +21,7 @@ type SemesterListProps = {
 };
 
 export function SemesterList({ semesters, activeId }: SemesterListProps) {
+  const { t, tp, tm } = useT();
   const [renaming, setRenaming] = useState<SemesterSummary | null>(null);
   const [deleting, setDeleting] = useState<SemesterSummary | null>(null);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
@@ -41,15 +43,15 @@ export function SemesterList({ semesters, activeId }: SemesterListProps) {
             <li key={semester.id} className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 font-display text-xl font-semibold">
-                  Semester {semester.number}
+                  {t("semester.name", { number: semester.number })}
                   {active && (
                     <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-sans text-xs font-semibold text-ink">
-                      Active
+                      {t("sem.active")}
                     </span>
                   )}
                 </p>
                 <p className="text-sm text-ink-secondary">
-                  {semester.courseCount} {semester.courseCount === 1 ? "course" : "courses"} ·{" "}
+                  {tp("sem.courseCount", semester.courseCount)} ·{" "}
                   <span className="font-mono">{semester.totalSks}</span> SKS
                 </p>
               </div>
@@ -66,7 +68,7 @@ export function SemesterList({ semesters, activeId }: SemesterListProps) {
                           const wait = serverUpdate.begin();
                           await switchSemester(semester.id);
                           await wait();
-                          status.show(`Switched to Semester ${semester.number}.`);
+                          status.show(t("sem.switched", { number: semester.number }));
                         } finally {
                           setSwitchingId(null);
                         }
@@ -74,14 +76,14 @@ export function SemesterList({ semesters, activeId }: SemesterListProps) {
                     }}
                     className={buttonClasses("secondary")}
                   >
-                    {switchingId === semester.id ? "Opening…" : "Open"}
+                    {switchingId === semester.id ? t("sem.opening") : t("sem.open")}
                     <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => setRenaming(semester)}
-                  aria-label={`Change number of Semester ${semester.number}`}
+                  aria-label={t("sem.changeAria", { number: semester.number })}
                   className={buttonClasses("ghost", "px-3")}
                 >
                   <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -89,7 +91,7 @@ export function SemesterList({ semesters, activeId }: SemesterListProps) {
                 <button
                   type="button"
                   onClick={() => setDeleting(semester)}
-                  aria-label={`Delete Semester ${semester.number}`}
+                  aria-label={t("sem.deleteAria", { number: semester.number })}
                   className={buttonClasses("ghost", "px-3 hover:text-danger")}
                 >
                   <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -103,7 +105,7 @@ export function SemesterList({ semesters, activeId }: SemesterListProps) {
       <Dialog
         open={renaming !== null}
         onClose={() => setRenaming(null)}
-        title="Change semester number"
+        title={t("sem.renameTitle")}
       >
         {renaming && (
           <RenameForm
@@ -112,7 +114,7 @@ export function SemesterList({ semesters, activeId }: SemesterListProps) {
             onCancel={() => setRenaming(null)}
             onDone={(number) => {
               setRenaming(null);
-              status.show(`Saved as Semester ${number}.`);
+              status.show(t("sem.savedAs", { number }));
             }}
           />
         )}
@@ -121,16 +123,16 @@ export function SemesterList({ semesters, activeId }: SemesterListProps) {
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
-        title={`Delete Semester ${deleting?.number ?? ""}?`}
-        description={`Its ${deleting?.courseCount ?? 0} courses and all schedules, deadlines, file links, and attendance in it are deleted too. This can’t be undone.`}
-        confirmLabel="Delete semester"
+        title={t("sem.deleteTitle", { number: deleting?.number ?? "" })}
+        description={t("sem.deleteBody", { count: deleting?.courseCount ?? 0 })}
+        confirmLabel={t("sem.deleteConfirm")}
         onConfirm={async () => {
           if (!deleting) return;
           const wait = serverUpdate.begin();
           const result = await deleteSemesterAction(deleting.id);
-          if (!result.ok) return result.error ?? "Couldn’t delete the semester.";
+          if (!result.ok) return result.error ? tm(result.error) : t("sem.deleteFailed");
           await wait();
-          status.show(`Semester ${deleting.number} deleted.`);
+          status.show(t("sem.deleted", { number: deleting.number }));
         }}
       />
     </>
@@ -148,6 +150,7 @@ function RenameForm({
   onCancel: () => void;
   onDone: (number: string) => void;
 }) {
+  const { t, tm } = useT();
   const [number, setNumber] = useState(String(semester.number));
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
@@ -166,16 +169,16 @@ function RenameForm({
               await wait();
               onDone(number);
             } else {
-              setError(result.fieldErrors?.number ?? result.error);
+              setError(tm(result.fieldErrors?.number ?? result.error));
             }
           } catch {
-            setError(UNEXPECTED_ERROR);
+            setError(tm(UNEXPECTED_ERROR));
           }
         });
       }}
     >
       <Field
-        label="Semester number"
+        label={t("sem.numberLabel")}
         type="number"
         inputMode="numeric"
         min={LIMITS.semesterNumber.min}
@@ -187,10 +190,10 @@ function RenameForm({
       />
       <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" onClick={onCancel} disabled={pending} className={buttonClasses("secondary")}>
-          Cancel
+          {t("common.cancel")}
         </button>
         <button type="submit" disabled={pending} className={buttonClasses("primary")}>
-          {pending ? "Saving…" : "Save changes"}
+          {pending ? t("common.saving") : t("common.saveChanges")}
         </button>
       </div>
     </form>
