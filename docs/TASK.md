@@ -100,10 +100,10 @@ Notes in `docs/DESIGN.md` §18.
 Verified in Edge (43 browser checks: create flow and validation, course CRUD, semester switch/rename/delete, returning-user login, mobile bottom sheet, no console errors) and `npm run db:check` (34 checks).
 
 ### Schedule
-- [ ] Create / view / edit / delete events (name, date/day, start, end, location, category, repeater, notes)
-- [ ] Recurring (weekly) events
-- [ ] `[?]` View style: calendar, weekly timeline, or list + calendar; calendar/date-picker library
-- [ ] Mobile list alternative
+- [x] Create / view / edit / delete events (name, date/day, start, end, location, category, repeater, notes)
+- [x] Recurring (weekly) events (expansion logic tested; edit/delete applies to the whole series)
+- [x] View style decided: list + calendar, switchable between month and week; no calendar library (native date/time inputs, own Tailwind grid)
+- [x] Mobile: calendar shows dots, the list below carries the details
 
 ### Deadlines
 - [ ] Create / view / edit / delete (name, date, time, priority, status, notes)
@@ -160,8 +160,7 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 
 ## Open Decisions (summary)
 
-1. Schedule view and calendar/date-picker library
-2. Form validation library: none yet; revisit if Phase 2 forms grow
-3. Testing strategy (browser checks are run ad hoc; no committed test suite yet)
+1. Form validation library: none yet; revisit if Phase 2 forms grow
+2. Testing strategy (browser checks are run ad hoc; no committed test suite yet)
 
 Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema §16 accepted.
