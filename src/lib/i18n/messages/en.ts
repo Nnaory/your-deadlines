@@ -513,6 +513,11 @@ export const en = {
   "ex.timeHM": "{hours} h {minutes} min",
   "ex.timeM": "{minutes} min",
   "ex.cardAria": "Greeting and reminders",
+  "card.minimize": "Minimize the greeting card",
+  "card.restore": "Show the greeting card",
+  "chat.label": "Chat with your assistant",
+  "chat.placeholder": "Chat is coming soon",
+  "chat.send": "Send message (not available yet)",
   // schedule import
   "imp.skipAllDay": "All-day event",
   "imp.skipCrossMidnight": "Ends on another day",

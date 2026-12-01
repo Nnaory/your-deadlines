@@ -512,6 +512,11 @@ export const id: Record<MessageKey, string> = {
   "ex.timeHM": "{hours} jam {minutes} menit",
   "ex.timeM": "{minutes} menit",
   "ex.cardAria": "Sapaan dan pengingat",
+  "card.minimize": "Kecilkan kartu sapaan",
+  "card.restore": "Tampilkan kartu sapaan",
+  "chat.label": "Ngobrol dengan asistenmu",
+  "chat.placeholder": "Chat segera hadir",
+  "chat.send": "Kirim pesan (belum tersedia)",
   // schedule import
   "imp.skipAllDay": "Acara sehari penuh",
   "imp.skipCrossMidnight": "Berakhir di hari lain",

@@ -183,27 +183,11 @@
   }
 }
 
-/* Expression card: each face plays a short motion when it appears. */
-@keyframes expr-bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px); } }
-@keyframes expr-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
-@keyframes expr-shift-left { 0% { transform: translateX(0); } 50%, 80% { transform: translateX(-9px); } 100% { transform: translateX(0); } }
-@keyframes expr-shift-right { 0% { transform: translateX(0); } 50%, 80% { transform: translateX(9px); } 100% { transform: translateX(0); } }
-@keyframes expr-tilt { 0% { transform: rotate(0); } 40%, 70% { transform: rotate(-7deg); } 100% { transform: rotate(0); } }
-@keyframes expr-tilt-back { 0% { transform: rotate(0); } 40%, 70% { transform: rotate(7deg); } 100% { transform: rotate(0); } }
-@keyframes expr-sleep { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
-@keyframes expr-shake-soft { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-@keyframes expr-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
-@keyframes expr-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-3px, 1px); } 40% { transform: translate(3px, -1px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(3px, 1px); } }
+/* Greeting card in panic: a ring that pulses around the card (components/greeting/greeting-card.tsx). */
 @keyframes expr-alert { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--danger) 0%, transparent); } }
 
-.expr-bounce { animation: expr-bounce 0.7s ease-out; }
-.expr-pop { animation: expr-pop 0.5s ease-out; }
-.expr-shift-left { animation: expr-shift-left 1.1s ease-in-out; }
-.expr-shift-right { animation: expr-shift-right 1.1s ease-in-out; }
-.expr-tilt { animation: expr-tilt 0.9s ease-in-out; }
-.expr-tilt-back { animation: expr-tilt-back 0.9s ease-in-out; }
-.expr-sleep { animation: expr-sleep 1.6s ease-in-out infinite; }
-.expr-shake-soft { animation: expr-shake-soft 0.35s linear 2; }
-.expr-wobble { animation: expr-wobble 0.8s ease-in-out; }
-.expr-shake { animation: expr-shake 0.32s linear infinite; }
 .expr-alert { animation: expr-alert 1.6s ease-in-out infinite; }
+
+/* The greeting card slides in once after it is first shown. */
+@keyframes card-in { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.card-in { animation: card-in 0.35s ease-out; }

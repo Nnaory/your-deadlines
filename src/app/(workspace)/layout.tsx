@@ -8,6 +8,7 @@ import { ProfileChip } from "@/components/shell/profile-chip";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
 import { SignOutButton } from "@/components/shell/sign-out-button";
 import { Logo } from "@/components/brand/logo";
+import { GreetingFooter } from "@/components/greeting/greeting-footer";
 import { PageSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -74,7 +75,7 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
 
         <main
           id="main"
-          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-10 lg:pb-12"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-72 sm:px-6 lg:px-8 lg:pt-10 lg:pb-44"
         >
           <Suspense fallback={<PageSkeleton />}>
             <SemesterGate>{children}</SemesterGate>
@@ -84,6 +85,11 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
 
       <Suspense fallback={null}>
         <BottomNav />
+      </Suspense>
+
+      {/* Last in the page, so keyboard users reach it after the content. It is fixed at the bottom right. */}
+      <Suspense fallback={null}>
+        <GreetingFooter />
       </Suspense>
     </div>
   );

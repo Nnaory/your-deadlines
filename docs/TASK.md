@@ -254,12 +254,15 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - Decisions as built: the server action redirects itself (so no page of the deleted account is rendered again); the login page clears the browser's Pomodoro data when it shows the notice; the dialog starts with focus on the email field (the shared Dialog behavior), not on Cancel
 
 ### 3. Greeting footer card (no images yet)
-- [ ] 3.1 Fixed footer card on every workspace page: above the content, bottom and toward the right, small; above the bottom nav on mobile; bottom padding so nothing is covered
-- [ ] 3.2 Minimize and restore (remembered), reduced motion, labelled region
-- [ ] 3.3 Greeting and friendly sentences reused from v1.0; remove the old dashboard expression card
-- [ ] 3.4 Panic state: striking card, task name, time left, link to Deadlines, danger badge when minimized, one announcement
-- [ ] 3.5 Chat placeholder: disabled field and button, "Chat is coming soon"
-- [ ] 3.6 Both languages; axe and responsive checks (390 px and 1280 px, light and dark)
+- [x] 3.1 Fixed footer card on every workspace page: above the content, bottom and toward the right, small; above the bottom nav on mobile; bottom padding so nothing is covered
+- [x] 3.2 Minimize and restore (remembered), reduced motion, labelled region
+- [x] 3.3 Greeting and friendly sentences reused from v1.0; remove the old dashboard expression card
+- [x] 3.4 Panic state: striking card, task name, time left, link to Deadlines, danger badge when minimized, one announcement
+- [x] 3.5 Chat placeholder: disabled field and button, "Chat is coming soon"
+- [x] 3.6 Both languages; axe and responsive checks (390 px and 1280 px, light and dark): 15 + 12 browser checks with a temporary account (removed afterwards), axe 0 violations in calm and panic, light, dark, and mobile
+- Built together with the card (needed to size it): the character is shown as a still picture (idle, and worried in panic) at the card's bottom line, rising above its top. Emotions, motion, effects, and clicking are task 4. The pictures are served resized by Next.js (about 20 KB instead of 1 MB)
+- Owner's pictures: 1024 x 1536 px, about 1 MB each (the doc suggested 800 x 1000 and under 150 KB). They work as they are; the originals add about 9 MB to the repository
+- Decisions as built: the card is chosen once per page load by the server (so it does not change when moving between pages); the minimized choice is remembered in the browser; the old dashboard expression card and its text faces are removed
 
 ### 4. Anime character
 - [ ] 4.1 Character component with placeholder silhouette, folder `public/characters/default/`, preloaded stacked images, cross-fade (owner draws the nine images, see `docs/CHARACTER_ASSETS.md`)

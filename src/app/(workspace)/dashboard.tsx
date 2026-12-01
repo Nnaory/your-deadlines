@@ -20,18 +20,12 @@ import { occurrencesInRange, shortTime, type ScheduleEvent } from "@/lib/schedul
 import { FILE_CATEGORY_LABELS, urlDomain } from "@/lib/validation/file";
 import { CATEGORY_LABELS } from "@/lib/validation/schedule";
 import { PRIORITY_LABELS } from "@/lib/validation/deadline";
-import { ExpressionCard } from "./expression-card";
 import { markFileOpenedAction } from "./files/actions";
 
 const MAX_DEADLINES = 5;
 const MAX_FILES = 5;
 
 type DashboardProps = {
-  /** Name from the profile, used in the greeting. */
-  name: string | null;
-  /** Greeting sentence number and first face of the expression card, chosen on the server per page open. */
-  phraseIndex: number;
-  faceIndex: number;
   /** The newest time note, if any. */
   note: Note | null;
   events: ScheduleEvent[];
@@ -46,7 +40,7 @@ const sectionTitle = "mb-3 text-xs font-semibold tracking-wider text-ink-muted u
 const card = "rounded-xl border border-line bg-surface";
 
 
-export function Dashboard({ name, phraseIndex, faceIndex, note, events, deadlines, courses, files, quote }: DashboardProps) {
+export function Dashboard({ note, events, deadlines, courses, files, quote }: DashboardProps) {
   const { t, tp, tm, fmt } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [openCourse, setOpenCourse] = useState<CourseCard | null>(null);
@@ -91,14 +85,6 @@ export function Dashboard({ name, phraseIndex, faceIndex, note, events, deadline
 
   return (
     <div className="flex flex-col gap-8">
-      <ExpressionCard
-        name={name}
-        phraseIndex={phraseIndex}
-        faceIndex={faceIndex}
-        deadlines={deadlines}
-        today={today}
-        time={time}
-      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Today */}
