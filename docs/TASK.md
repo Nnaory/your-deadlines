@@ -275,15 +275,16 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - Open: the pictures are 1 MB each; the owner will resize them later
 
 ### 5. Time-notes wall
-- [ ] 5.1 Migration on `notes`: `on_board`, `board_x`, `board_y`, `board_z`, CHECKs, cap of 60 notes on the board (needs the owner's approval to apply); `db:types`; `db:check`
-- [ ] 5.2 Data layer and server actions (move, bring to front, store, add to board, create from the board), validation, renumbering of the pile
-- [ ] 5.3 Pure helpers (clamp to board, free spot, renumber) with script checks
-- [ ] 5.4 Small wall card on the profile (empty area on the right) and the expanding board (grow from the card, focus trap, Escape, reduced motion)
-- [ ] 5.5 Board with grid motif, same-size notes, stacking, drag with pointer events (transform only, save on drop)
-- [ ] 5.6 Folder at the bottom right and the manager (stored notes, "Add to board", edit, delete with confirmation)
-- [ ] 5.7 Keyboard and non-drag alternatives (arrow keys, bring to front, "Move to storage"), touch support, reading order
-- [ ] 5.8 Dashboard card keeps showing the newest note overall
-- [ ] 5.9 Performance check with 60 stacked notes (trace), axe, both languages, light and dark, mobile and desktop
+- [x] 5.1 Migration `20261201041502_add_notes_board.sql` applied (owner's go-ahead: "lanjutkan"). On `notes`: `on_board`, `board_x`, `board_y`, `board_z`, CHECKs, cap of 60 notes on the board (needs the owner's approval to apply); `db:types`; `db:check`
+- [x] 5.2 Data layer and server actions (move, bring to front, store, add to board, create from the board), validation, renumbering of the pile
+- [x] 5.3 Pure helpers (clamp to board, free spot, renumber) with script checks
+- [x] 5.4 Small wall card on the profile (empty area on the right) and the expanding board (grow from the card, focus trap, Escape, reduced motion)
+- [x] 5.5 Board with grid motif, same-size notes, stacking, drag with pointer events (transform only, save on drop)
+- [x] 5.6 Folder at the bottom right and the manager (stored notes, "Add to board", edit, delete with confirmation)
+- [x] 5.7 Keyboard and non-drag alternatives (arrow keys, bring to front, "Move to storage"), touch support, reading order
+- [x] 5.8 Dashboard card keeps showing the newest note overall
+- [x] 5.9 Performance check with 60 notes on the board: while one note is dragged the other 59 are not touched (0 changes), 0 layout passes, frames at 16.7 ms (p95 16.9 ms). `db:check` 78 checks (17 new: positions, the 60-note limit, bring to front, renumbering, B and anon cannot place A's notes). 19 script checks (`scripts/tests/board.test.mts`). About 45 browser checks with a temporary account (removed afterwards): card on the right, open as a modal, new note on the board, drag and stack, positions kept after a reload, drop on the folder, manager and Add to board, keyboard (arrows, Shift, F, Enter, S), touch drag, full board, Escape and focus back to the Open button; axe 0 violations (profile, wall, manager, edit dialog, 60 notes, mobile dark). Indonesian texts are checked by `i18n:check` only, not by a browser run
+- Decisions as built: board 2400 x 1600 px, notes 176 x 176 px; a click on a note opens it (edit and delete there); each note has a small storage button (top right) as a second way besides dragging; a new note goes to the first free spot in the visible part of the board (a cascade of 28 px steps); the profile list shows a small mark "On the wall" or "In storage"; the board grows out of the card when opened (no animation with reduced motion); `place_note()` puts a note on top and renumbers the pile when it passes 1000
 
 ### Release v1.1.0
 - [ ] All five items reviewed by the owner; `typecheck`, `lint`, `i18n:check`, `build`, `db:check` pass; docs updated; temporary test accounts removed

@@ -242,6 +242,98 @@ begin
   select count(*) into n from public.courses where semester_id = sem_a;
   if n <> 0 then raise exception 'RLS_CHECK_FAILED: courses not cascaded'; end if; checks := checks + 1;
 
+  ---------------------------------------------------------------- notes wall
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  declare
+    note_1 uuid; note_2 uuid; z1 int; z2 int;
+  begin
+    insert into public.notes (note_date, body) values ('2026-12-02', 'wall one') returning id into note_1;
+    insert into public.notes (note_date, body) values ('2026-12-02', 'wall two') returning id into note_2;
+
+    select count(*) into n from public.notes where id = note_1 and not on_board and board_x is null and board_z = 0;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: new notes do not start in storage'; end if; checks := checks + 1;
+
+    failed := false;
+    begin update public.notes set on_board = true where id = note_1; exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: on_board without a position accepted'; end if; checks := checks + 1;
+
+    failed := false;
+    begin update public.notes set board_x = 5, board_y = 5 where id = note_1; exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a position without on_board accepted'; end if; checks := checks + 1;
+
+    failed := false;
+    begin perform public.place_note(note_1, -1, 10); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: negative position accepted'; end if; checks := checks + 1;
+
+    perform public.place_note(note_1, 100, 120);
+    perform public.place_note(note_2, 300, 40);
+    select board_z into z1 from public.notes where id = note_1;
+    select board_z into z2 from public.notes where id = note_2;
+    if z1 <> 1 or z2 <> 2 then raise exception 'RLS_CHECK_FAILED: z order after placing is % and %', z1, z2; end if; checks := checks + 1;
+
+    perform public.place_note(note_1, 100, 120);  -- bring to front
+    select board_z into z1 from public.notes where id = note_1;
+    if z1 <> 3 then raise exception 'RLS_CHECK_FAILED: bring to front gave z %', z1; end if; checks := checks + 1;
+
+    update public.notes set on_board = false, board_x = null, board_y = null where id = note_2;
+    select count(*) into n from public.notes where id = note_2 and not on_board;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: note was not stored'; end if; checks := checks + 1;
+
+    failed := false;
+    begin perform public.place_note(gen_random_uuid(), 1, 1); exception when no_data_found then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: placing a missing note did not fail'; end if; checks := checks + 1;
+
+    -- limit of 60 on the board
+    insert into public.notes (note_date, body, on_board, board_x, board_y, board_z)
+      select '2026-12-03', 'bulk ' || g, true, g, g, g from generate_series(1, 59) g;   -- 59 + note_1 = 60
+    select count(*) into n from public.notes where on_board;
+    if n <> 60 then raise exception 'RLS_CHECK_FAILED: expected 60 on the board, got %', n; end if; checks := checks + 1;
+
+    failed := false;
+    begin perform public.place_note(note_2, 10, 10); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a 61st note on the board was accepted'; end if; checks := checks + 1;
+
+    failed := false;
+    begin insert into public.notes (note_date, body, on_board, board_x, board_y) values ('2026-12-03', 'one too many', true, 1, 1); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a 61st note was inserted on the board'; end if; checks := checks + 1;
+
+    -- storing one frees a place
+    update public.notes set on_board = false, board_x = null, board_y = null where body = 'bulk 1';
+    perform public.place_note(note_2, 10, 10);
+    select count(*) into n from public.notes where on_board;
+    if n <> 60 then raise exception 'RLS_CHECK_FAILED: still not 60 after swapping, got %', n; end if; checks := checks + 1;
+
+    -- renumbering keeps the order and brings z back down
+    update public.notes set board_z = 1000 where body = 'bulk 2';
+    perform public.place_note(note_1, 100, 120);
+    select max(board_z) into z1 from public.notes where on_board;
+    if z1 > 60 then raise exception 'RLS_CHECK_FAILED: pile not renumbered, max z %', z1; end if; checks := checks + 1;
+    select board_z into z1 from public.notes where id = note_1;
+    select max(board_z) into z2 from public.notes where on_board and id <> note_1;
+    if z1 <= z2 then raise exception 'RLS_CHECK_FAILED: raised note is not on top after renumbering (% vs %)', z1, z2; end if; checks := checks + 1;
+  end;
+
+  -- B cannot place or see A's notes
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', user_b, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  failed := false;
+  begin perform public.place_note((select id from public.notes limit 1), 1, 1); exception when no_data_found then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: B placed an A note (or saw one)'; end if; checks := checks + 1;
+  failed := false;
+  begin perform public.place_note(gen_random_uuid(), 1, 1); exception when no_data_found then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: B placed a missing note'; end if; checks := checks + 1;
+  execute 'reset role';
+  execute 'set local role anon';
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  failed := false;
+  begin perform public.place_note(gen_random_uuid(), 1, 1); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: anon can call place_note'; end if; checks := checks + 1;
+  execute 'reset role';
+  delete from public.notes where user_id = user_a;  -- clean up before the delete_my_account block
+
   ---------------------------------------------------------------- delete_my_account
   -- fresh data for both users (as postgres)
   insert into public.semesters (user_id, number) values (user_a, 7), (user_b, 7);

@@ -215,27 +215,39 @@ export type Database = {
       };
       notes: {
         Row: {
+          board_x: number | null;
+          board_y: number | null;
+          board_z: number;
           body: string;
           created_at: string;
           id: string;
           note_date: string;
+          on_board: boolean;
           updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          board_x?: number | null;
+          board_y?: number | null;
+          board_z?: number;
           body: string;
           created_at?: string;
           id?: string;
           note_date: string;
+          on_board?: boolean;
           updated_at?: string;
           user_id?: string;
         };
         Update: {
+          board_x?: number | null;
+          board_y?: number | null;
+          board_z?: number;
           body?: string;
           created_at?: string;
           id?: string;
           note_date?: string;
+          on_board?: boolean;
           updated_at?: string;
           user_id?: string;
         };
@@ -401,6 +413,7 @@ export type Database = {
     Functions: {
       create_semester: { Args: { p_courses: Json; p_number: number }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      place_note: { Args: { p_id: string; p_x: number; p_y: number }; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

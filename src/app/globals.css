@@ -230,3 +230,81 @@
 @media (prefers-reduced-motion: reduce) {
   .ch-breathe, .ch-bubble, [class*="ch-m-"], .ch-fx { animation: none !important; }
 }
+/* Time-notes wall (components/wall). The paper colors are fixed on purpose: a note is paper with dark ink in both themes. */
+.wall-grid {
+  --wall-line: color-mix(in srgb, var(--text-primary) 11%, transparent);
+  background-color: var(--surface-muted);
+  background-image:
+    linear-gradient(var(--wall-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--wall-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.paper-0 { background: #fbf0c4; }
+.paper-1 { background: #f6d5c8; }
+.paper-2 { background: #d7e8d2; }
+.paper-3 { background: #d3e3ef; }
+.paper-4 { background: #e8d9ef; }
+.paper-5 { background: #f4e4b8; }
+
+.wall-note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 176px;
+  height: 176px;
+  padding: 20px 12px 10px;
+  color: #29251f;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.28), 0 3px 6px rgb(0 0 0 / 0.12);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.wall-note::before { /* a piece of tape */
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 54px;
+  height: 15px;
+  margin-left: -27px;
+  background: rgb(255 255 255 / 0.6);
+  border: 1px solid rgb(0 0 0 / 0.07);
+  transform: rotate(-2deg);
+}
+.wall-note[data-dragging="true"] {
+  cursor: grabbing;
+  box-shadow: 0 12px 24px rgb(0 0 0 / 0.32);
+  will-change: transform;
+}
+.wall-note-date { font-family: var(--font-mono), monospace; font-size: 0.7rem; color: #4d463d; }
+.wall-note-body { margin-top: 4px; font-size: 0.8125rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wall-store {
+  position: absolute;
+  right: 4px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: #29251f;
+  background: rgb(255 255 255 / 0.55);
+  cursor: pointer;
+}
+.wall-store::after { content: ""; position: absolute; inset: -9px; } /* 44 px touch area */
+.wall-store:hover { background: rgb(255 255 255 / 0.9); }
+
+/* The folder reacts while a note is dragged over it (set directly on the element, not through React). */
+.wall-folder[data-over="true"] .wall-drop { display: block; }
+.wall-folder[data-over="true"] { transform: scale(1.1); border-color: var(--accent); background: var(--accent-soft); }
+
+/* The board grows out of the small card it was opened from. */
+@keyframes wall-expand {
+  from { transform: translate(var(--fx), var(--fy)) scale(var(--fsx), var(--fsy)); border-radius: 16px; }
+  to { transform: none; border-radius: 0; }
+}
+.wall-expand { transform-origin: 0 0; animation: wall-expand 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .wall-expand { animation: none !important; }
+}

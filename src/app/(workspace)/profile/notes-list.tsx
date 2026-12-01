@@ -1,103 +1,20 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Folder, Pencil, Plus, StickyNote, Trash2 } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
-import { Field, inputClasses } from "@/components/ui/field";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { useServerUpdate } from "@/components/ui/use-server-update";
 import { useT } from "@/lib/i18n/client";
-import type { Msg } from "@/lib/i18n";
 import type { Note } from "@/lib/data/notes";
 import { localToday } from "@/lib/schedule/local";
-import { UNEXPECTED_ERROR, type FormResult } from "@/lib/validation/form-result";
-import { NOTE_LIMITS, type NoteDraft } from "@/lib/validation/notes";
+import type { FormResult } from "@/lib/validation/form-result";
+import { NoteForm } from "@/components/notes/note-form";
 import { createNoteAction, deleteNoteAction, updateNoteAction } from "./note-actions";
 
 type Editing = { mode: "add"; date: string } | { mode: "edit"; note: Note } | null;
-
-function NoteForm({
-  initial,
-  submitLabel,
-  pendingLabel,
-  onSubmit,
-  onDone,
-  onCancel,
-}: {
-  initial: NoteDraft;
-  submitLabel: string;
-  pendingLabel: string;
-  onSubmit: (note: NoteDraft) => Promise<FormResult<keyof NoteDraft>>;
-  onDone: () => void;
-  onCancel: () => void;
-}) {
-  const { t, tm } = useT();
-  const [note, setNote] = useState(initial);
-  const [errors, setErrors] = useState<Partial<Record<keyof NoteDraft, Msg>>>({});
-  const [formError, setFormError] = useState<Msg>();
-  const [pending, startTransition] = useTransition();
-  const bodyId = useId();
-
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    startTransition(async () => {
-      try {
-        const result = await onSubmit(note);
-        if (result.ok) onDone();
-        else {
-          setErrors(result.fieldErrors ?? {});
-          setFormError(result.error);
-        }
-      } catch {
-        setFormError(UNEXPECTED_ERROR);
-      }
-    });
-  }
-
-  return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <Field
-        label={t("pf.noteDate")}
-        type="date"
-        value={note.note_date}
-        onChange={(e) => setNote((n) => ({ ...n, note_date: e.target.value }))}
-        required
-        error={tm(errors.note_date)}
-      />
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={bodyId} className="text-sm font-medium">
-          {t("pf.noteBody")}
-        </label>
-        <textarea
-          id={bodyId}
-          rows={6}
-          value={note.body}
-          onChange={(e) => setNote((n) => ({ ...n, body: e.target.value }))}
-          maxLength={NOTE_LIMITS.body}
-          required
-          aria-invalid={errors.body ? true : undefined}
-          className={`${inputClasses} py-2 ${errors.body ? "border-danger" : "border-line-input"}`}
-        />
-        {errors.body && <p className="text-xs text-danger">{tm(errors.body)}</p>}
-      </div>
-      {formError && (
-        <p role="alert" className="text-sm text-danger">
-          {tm(formError)}
-        </p>
-      )}
-      <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button type="button" onClick={onCancel} disabled={pending} className={buttonClasses("secondary")}>
-          {t("common.cancel")}
-        </button>
-        <button type="submit" disabled={pending} className={buttonClasses("primary")}>
-          {pending ? pendingLabel : submitLabel}
-        </button>
-      </div>
-    </form>
-  );
-}
 
 export function NotesList({ notes }: { notes: Note[] }) {
   const { t, tm, fmt } = useT();
@@ -144,7 +61,13 @@ export function NotesList({ notes }: { notes: Note[] }) {
           {notes.map((note) => (
             <li key={note.id} className="rounded-lg border border-line bg-surface-raised p-4">
               <div className="mb-1 flex items-start justify-between gap-2">
-                <h3 className="text-sm font-semibold">{fmt.long(note.note_date)}</h3>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h3 className="text-sm font-semibold">{fmt.long(note.note_date)}</h3>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-xs text-ink-secondary">
+                    {note.on_board ? <StickyNote aria-hidden="true" className="size-3" /> : <Folder aria-hidden="true" className="size-3" />}
+                    {note.on_board ? t("wall.statusBoard") : t("wall.statusStored")}
+                  </span>
+                </div>
                 <div className="-mt-2 -mr-2 flex shrink-0">
                   <button
                     type="button"
