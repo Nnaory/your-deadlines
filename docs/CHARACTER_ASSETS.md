@@ -1,4 +1,4 @@
-﻿# Character assets (v1.1)
+# Character assets (v1.1)
 
 Put the anime character images in `public/characters/<character-id>/`. The first character is `default`. More characters can be added later as new folders (for example `public/characters/mika/`). The folder name is the character id: lowercase letters, digits, and hyphens only.
 
@@ -10,7 +10,7 @@ Nine required files, named exactly like this:
 |---|---|---|
 | `idle.webp` | Idle | Default pose, eyes open, mouth closed |
 | `blink.webp` | Blink | Same pose as idle, eyes closed (shown for a split second now and then) |
-| `talking.webp` | Talking | Same pose as idle, mouth open (alternates with idle while the bubble types) |
+| `talking.webp` | Talking | Same pose as idle, mouth open. Shown as the single picture for the whole time a neutral line is typed (the body nods a little). It does not alternate with idle |
 | `happy.webp` | Happy | A deadline was finished, good news, a click |
 | `thinking.webp` | Thinking | Random moment, or while waiting |
 | `worried.webp` | Worried | A deadline is close (panic state) |
@@ -18,7 +18,7 @@ Nine required files, named exactly like this:
 | `waving.webp` | Waving | First visit of the day, greeting |
 | `blushing.webp` | Blushing | Clicked many times, or a compliment line |
 
-Optional later: `talking-2.webp` (a second mouth shape). Not needed to start.
+Optional later: `talking-2.webp` (a second mouth shape). If it exists, the mouth can alternate between the two talking pictures. Until then, one picture is used.
 
 ## Image rules
 

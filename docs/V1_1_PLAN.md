@@ -118,7 +118,7 @@ Replaces the v1.0 expression card (text faces, `FEATURES.md` 17.3). The urgent r
 |---|---|
 | idle | Default |
 | blink | A split second every 3 to 6 seconds, over idle |
-| talking | While the bubble text types out (alternates with idle) |
+| talking | While a neutral line types out. One picture the whole time (no alternating with idle), the body nods a little. If a `talking-2` picture exists later, the two can alternate |
 | happy | Click, a deadline just marked done, good news |
 | thinking | Random when idle, and the character "thinks" before replying to a click |
 | worried | Panic state (deadline close) |

@@ -68,7 +68,6 @@ export function useCharacter({ panic, hour, today, doneCount }: Situation) {
   const [speech, setSpeech] = useState<Speech | null>(null);
   const [typed, setTyped] = useState(0);
   const [blink, setBlink] = useState(false);
-  const [flap, setFlap] = useState(false);
   const [inactive, setInactive] = useState(false);
 
   const base = baseEmotion({ panic, hour, inactive });
@@ -123,14 +122,6 @@ export function useCharacter({ panic, hour, today, doneCount }: Situation) {
       clearTimeout(end);
     };
   }, [speech, reducedMotion]);
-
-  // The mouth opens and closes while a neutral line is typed.
-  const talkingLine = speech?.emotion === "talking";
-  useEffect(() => {
-    if (!speaking || !talkingLine || reducedMotion) return;
-    const interval = setInterval(() => setFlap((f) => !f), 170);
-    return () => clearInterval(interval);
-  }, [speaking, talkingLine, reducedMotion]);
 
   // Blink now and then, only while resting with open eyes.
   useEffect(() => {
@@ -224,7 +215,8 @@ export function useCharacter({ panic, hour, today, doneCount }: Situation) {
   // What the picture shows now.
   let shown: Emotion;
   if (speech) {
-    shown = speech.emotion === "talking" ? (speaking && flap ? "talking" : base === "worried" ? "worried" : base) : speech.emotion;
+    // A neutral line uses the single talking picture while it is typed (the body nods a little), then goes back to rest.
+    shown = speech.emotion === "talking" ? (speaking ? "talking" : base) : speech.emotion;
   } else {
     shown = base === "idle" && blink ? "blink" : base;
   }
