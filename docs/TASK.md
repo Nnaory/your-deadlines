@@ -180,7 +180,7 @@ Requested by the owner after trying the Phase 2 build with demo data. Details an
 - [x] The old photo object is deleted whenever the photo is replaced or removed (upload new, save path, delete old; a failed save removes the new object again). Checked against the real storage: replace leaves one object, remove leaves none
 - [x] Time notes (section "Time notes" on the profile page): add, edit, delete a note for a chosen date, several per date allowed. The newest note (latest date, then latest written) shows on the dashboard under the quote
 - Checks: 50 `db:check` checks (profile, notes, and avatar folder isolation between users), 11 script checks for image type and profile validation, an end-to-end browser run (upload, replace, refuse non-image, save name and bio, notes, remove) and axe on the profile page and dialogs: no violations
-- Note: deleting a user account does not delete the files in Storage. A future "delete account" feature must remove the photo first
+- Note: deleting a user account does not delete the files in Storage. The v1.1 "delete account" feature (`docs/V1_1_PLAN.md` section 3) removes the photo first, then the account
 
 ### Decisions for Phase 2.5 (owner answers)
 1. Deadlines layout: list on the left (2/3), work suggestion on the right (1/3). The earlier "right" was a typing slip
@@ -228,11 +228,65 @@ One item at a time, then owner review. Recommended order: language layer first, 
 3. Expression card: text faces; tasks that passed less than 3 hours ago also make it panic (agent's choice, following the proposal)
 4. Background: faint ruled lines (proposal)
 5. Clock: 24-hour in both languages, no time zone name; language switch on the login pages: yes (proposal)
-6. Tab titles stay English for now (the page title text comes from static metadata). Translating them needs dynamic metadata; left for later
-### Future plans (v1.1 and later, recorded in `docs/FUTURE.md`)
-- Interactive time-notes wall: notes pinned like paper on a wall in the profile, wall can be widened, notes can be stacked ("ditumpuk", confirmed) or cleared, two modes (display: drag onto the board; save: drag to the storage area next to it)
-- Pomodoro timer for studying (helper feature, not a main feature)
-- AI question and answer (needs a discussion first): Gemini API, how the AI finds information in the database, privacy and limits
+6. Tab titles stay English for now (the page title text comes from static metadata). Translating them needs dynamic metadata; left for later. Confirmed by the owner for v1.1: English is fine
+7. v1.1 decisions: see `docs/V1_1_PLAN.md` (marked **(agent)**). Delete account: removes all data and the profile photo, keeps nothing (owner's answer)
+## v1.1 (planned, not started; full plan in `docs/V1_1_PLAN.md`)
+
+Order: simple first. One task at a time, then owner review. Items marked **(agent)** in the plan were decided by the agent as the owner asked and can be changed.
+
+### 1. Pomodoro timer (browser only, no database)
+- [x] 1.1 Pure logic in `src/lib/pomodoro/` (phases, remaining time from an end timestamp, long break after N rounds, limits) with script checks
+- [x] 1.2 Shared client component and `localStorage` hook (state survives refresh, tabs stay in step): start, pause, reset, skip, label, today's round count, sound switch, lengths in a small settings disclosure
+- [x] 1.3 Card at the bottom of the dashboard (no sidebar or nav entry)
+- [x] 1.4 Section "Other features" below the bio on the profile page (same timer)
+- [x] 1.5 English and Indonesian text, accessibility (timer not a live region, one polite announcement at phase end, reduced motion), tab title shows time while running
+- [x] 1.6 Checks: typecheck, lint, i18n:check, 47 script checks (scripts/tests/pomodoro.test.mts, run with 
+px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwards): start, pause, resume, reset, label, settings, phase end, end while the page was closed, corrupt storage, same timer on dashboard and profile, English and Indonesian, light and dark, 390 px and 1280 px, axe 0 violations, no console errors
+- Decisions as built: settings are saved when the field is left (Tab or Enter), so typing "500" does not pass through 5 and 50; Reset restarts the current phase; the next phase never starts by itself
+
+### 2. Delete account
+- [ ] 2.1 Migration: `delete_my_account()` (`security definer`, fixed `search_path`, no arguments, execute for `authenticated` only) (needs the owner's approval to apply)
+- [ ] 2.2 `db:check`: user A deleted leaves no rows in any table, user B untouched, anon cannot call it
+- [ ] 2.3 Server action: verify password, remove every object in the user's `avatars` folder (stop on failure), call the function, sign out, clear cookie
+- [ ] 2.4 Settings "Danger zone": dialog with a plain warning, email and password fields, field errors, redirect to login with "Account deleted"
+- [ ] 2.5 Client cleanup of the app's `localStorage` keys; both languages; accessibility
+- [ ] 2.6 End-to-end run with a temporary account that has a photo and notes (bucket empty, sign-in fails, no rows); temporary account removed
+
+### 3. Greeting footer card (no images yet)
+- [ ] 3.1 Fixed footer card on every workspace page: above the content, bottom and toward the right, small; above the bottom nav on mobile; bottom padding so nothing is covered
+- [ ] 3.2 Minimize and restore (remembered), reduced motion, labelled region
+- [ ] 3.3 Greeting and friendly sentences reused from v1.0; remove the old dashboard expression card
+- [ ] 3.4 Panic state: striking card, task name, time left, link to Deadlines, danger badge when minimized, one announcement
+- [ ] 3.5 Chat placeholder: disabled field and button, "Chat is coming soon"
+- [ ] 3.6 Both languages; axe and responsive checks (390 px and 1280 px, light and dark)
+
+### 4. Anime character
+- [ ] 4.1 Character component with placeholder silhouette, folder `public/characters/default/`, preloaded stacked images, cross-fade (owner draws the nine images, see `docs/CHARACTER_ASSETS.md`)
+- [ ] 4.2 Placement: starts at the card's bottom line, larger than the card, head above the top edge
+- [ ] 4.3 Emotion engine (pure function and script checks): idle, blink, talking, happy, thinking, worried, sleepy, waving, blushing; priority panic > click > sleepy > first open > random
+- [ ] 4.4 Motion per emotion and effects (sparkles, hearts, sweat drop, Zzz, question marks), CSS only, at most about 6 effects at once, paused when the tab is hidden, off with reduced motion
+- [ ] 4.5 Click interaction: new emotion, new line (line banks in both languages), typed speech bubble; many clicks cause blushing
+- [ ] 4.6 Checks: frame cost in a browser trace, axe, both languages
+
+### 5. Time-notes wall
+- [ ] 5.1 Migration on `notes`: `on_board`, `board_x`, `board_y`, `board_z`, CHECKs, cap of 60 notes on the board (needs the owner's approval to apply); `db:types`; `db:check`
+- [ ] 5.2 Data layer and server actions (move, bring to front, store, add to board, create from the board), validation, renumbering of the pile
+- [ ] 5.3 Pure helpers (clamp to board, free spot, renumber) with script checks
+- [ ] 5.4 Small wall card on the profile (empty area on the right) and the expanding board (grow from the card, focus trap, Escape, reduced motion)
+- [ ] 5.5 Board with grid motif, same-size notes, stacking, drag with pointer events (transform only, save on drop)
+- [ ] 5.6 Folder at the bottom right and the manager (stored notes, "Add to board", edit, delete with confirmation)
+- [ ] 5.7 Keyboard and non-drag alternatives (arrow keys, bring to front, "Move to storage"), touch support, reading order
+- [ ] 5.8 Dashboard card keeps showing the newest note overall
+- [ ] 5.9 Performance check with 60 stacked notes (trace), axe, both languages, light and dark, mobile and desktop
+
+### Release v1.1.0
+- [ ] All five items reviewed by the owner; `typecheck`, `lint`, `i18n:check`, `build`, `db:check` pass; docs updated; temporary test accounts removed
+- [ ] Push to `main` (Vercel deploys) and tag `v1.1.0`, only after the owner's go-ahead
+
+### Future plans (v1.2 and later, recorded in `docs/FUTURE.md`)
+- AI question and answer (needs a discussion first): Gemini API, how the AI finds information in the database, privacy and limits; the v1.1 chat placeholder is its entry point
+- Semester statistics
+- Google Drive API for the file manager (changes the "links only" rule, needs the owner's approval and a discussion about tokens and scopes)
 - More plans from the owner will be added over time
 ## Backlog / v2+ (not in v1)
 

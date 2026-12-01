@@ -594,6 +594,16 @@ Details in `V1_PLAN.md`. The language layer, calendar import, expression card, l
 - **Loader (P4) and background (P3).** CSS only, theme tokens, no library.
 - **AI question and answer (future).** Server-side only API key, function calling over the signed-in user's own database access (row-level security stays in force), read only, per-user limits, opt-in. See `FUTURE.md` section 3.
 
+### Architecture for v1.1 (planned, not built)
+
+Details in `V1_1_PLAN.md`.
+
+- **Pomodoro.** Pure logic in `src/lib/pomodoro/` (end timestamp, not a counter). One client component and a `localStorage` hook (with the `storage` event) shared by the dashboard card and the profile section. No database, no server clock.
+- **Delete account.** A server action: verify the password, remove the user's objects in the `avatars` bucket with the user's own session, then call `delete_my_account()` (`security definer`, fixed `search_path`, no arguments, `authenticated` only), then sign out. The service-role key is **not** used, so no new secret exists. If Supabase refuses the delete from a function, the fallback is the Auth Admin API, which needs the owner's approval for a server-only key.
+- **Greeting footer card and character.** A client component mounted once in the workspace layout (inside `<Suspense>`), fixed position, above page content and below dialogs. The greeting sentence and urgent state come from the server per request (`pickGreeting`, `findUrgent`); the emotion engine is a pure function (script-checked) driven by one timer on the client. Images are stacked and preloaded, motion and effects are CSS only. No animation library. Card state (minimized) in `localStorage`. The chat field is a disabled placeholder with no network call.
+- **Notes wall.** Board and note components are client components. Drag uses pointer events and writes `transform` through a ref during the drag, so React state does not change while moving. One server action saves the position on drop. Only the board-visible fields (id, date, first lines, position) are sent for the board. Pure helpers (clamp, free spot, renumber) live in `src/lib/notes/` with script checks.
+- **v1.2 (not built).** AI, semester statistics, and the Drive API are described in `FUTURE.md`; the Drive tokens and the AI key stay server only.
+
 ### Language layer as built
 
 - Root layout wraps the app in `<Suspense>` and `LanguageRoot`, which reads the language once per request (signed in: `user_settings.language`; otherwise the `yd-lang` cookie; default English) and gives it to client components through `LanguageProvider`. Server components call `getT()`.

@@ -15,7 +15,9 @@ Specs live in `docs/`. Read the ones that apply before changing code:
 | `docs/DESIGN.md` | Visual and interaction rules, page refinements (section 19) |
 | `docs/ROADMAP.md` | Phases and the agent execution rules (section 13) |
 | `docs/V1_PLAN.md` | The plan for everything between Phase 2.5 and the v1.0 release (polish, language, calendar import, expression card) |
-| `docs/FUTURE.md` | Ideas for v1.1 and later. Do not build them without the owner's go-ahead |
+| `docs/V1_1_PLAN.md` | The plan for v1.1 (Pomodoro, delete account, greeting footer card with character, notes wall) and its task order |
+| `docs/CHARACTER_ASSETS.md` | File names and image rules for the anime character (the owner draws the images) |
+| `docs/FUTURE.md` | Ideas for v1.2 and later (AI, semester statistics, Drive API). Do not build them without the owner's go-ahead |
 | `docs/TASK.md` | Current task list and open decisions. Update it as you finish work |
 
 If documents conflict, the order is: the owner's latest instruction, then `FEATURES.md` and `DATABASE.md`, then `ARCHITECTURE.md`, then `DESIGN.md`.

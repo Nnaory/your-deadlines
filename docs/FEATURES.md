@@ -728,6 +728,17 @@ Requested by the owner and built. Full plan, flows, limits, and checks are in `V
 
 Feature boundaries (section 12) still apply. The expression card only reads deadlines. The calendar import only writes schedule events.
 
-# 18. Future Features (not scheduled)
+# 18. Features for v1.1 (planned, not built)
 
-Recorded in `FUTURE.md`: an interactive notes wall, a Pomodoro timer, and an AI question and answer feature (needs discussion).
+Full plan in `V1_1_PLAN.md`. Summary:
+
+- **18.1 Pomodoro timer.** A helper, not a main feature: no sidebar entry. A card at the bottom of the dashboard and an "Other features" section below the bio in the profile, both showing the same timer (state in the browser). Focus, short break, long break; lengths set on the card; no link to courses or deadlines.
+- **18.2 Time-notes wall.** A small card in the profile expands into a board with a grid motif. The user creates notes and drags them around. All notes have the same size and can be stacked. A folder at the bottom right is the storage and manager: a note dropped there is kept but not drawn; the manager can add it back to the board, edit, or delete it. Keyboard alternatives to dragging are required.
+- **18.3 Greeting footer card with an anime character.** Replaces the expression card. A small card fixed at the bottom right of every workspace page, above the content, that can be minimized. A half-body anime character stands on the card's bottom line, larger than the card. Nine emotions (idle, happy, blink, talking, thinking, worried, sleepy, waving, blushing), still images moved with CSS and small effects. Click changes the emotion and the line. The deadline panic state stays: the card turns striking and the character looks worried. A chat field is shown as a disabled "coming soon" placeholder for the later AI.
+- **18.4 Delete account.** In Settings. Deletes the whole account and all data, including the profile photo, and keeps no copy. Needs email and password to confirm.
+
+Feature boundaries (section 12) still apply: none of these may create links between Schedule, Deadlines, and Files. The footer card only reads deadlines.
+
+# 19. Future Features (v1.2 and later, not scheduled)
+
+Recorded in `FUTURE.md`: AI question and answer (needs discussion; the v1.1 chat placeholder is its entry point), semester statistics, and the Google Drive API for the file manager (changes the "links only" rule, needs approval).

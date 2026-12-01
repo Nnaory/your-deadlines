@@ -2,13 +2,15 @@
 
 Ideas the owner wants after v1.0 is released. They are recorded here so that nothing is lost. None of them is built. Each needs a design discussion and the owner's approval before any code (`ROADMAP.md` section 13, `ARCHITECTURE.md` section 14). The plan for v1.0 itself is in `V1_PLAN.md`.
 
-The owner will add more future plans over time, in later updates. Add them to section 4 as they arrive.
+The owner will add more future plans over time, in later updates. Add them to section 6 as they arrive.
+
+**Status update:** the v1.1 items (notes wall, Pomodoro timer, delete account, greeting footer card with an anime character) now have a full plan in `V1_1_PLAN.md`, which replaces the sketches in sections 1 and 2 below. Where they differ, `V1_1_PLAN.md` wins (for example the wall is a fixed-size board with one size for all notes, and the stored notes live in a folder manager inside the board instead of an area beside it). The v1.2 items are in section 3 and sections 4 and 5.
 
 ---
 
-## 1. Interactive time-notes wall (planned for v1.1)
+## 1. Interactive time-notes wall (planned for v1.1, see `V1_1_PLAN.md` section 5)
 
-Owner's idea, kept in full:
+Owner's first idea, kept in full:
 
 - Make an **interactive page for time notes**. Notes can be **pinned like on a wall** in the profile. It should feel like **paper that is stuck on a wall**.
 - The **wall can be made wider**.
@@ -30,7 +32,9 @@ Plan sketch (to be discussed):
 
 Open points: the maximum wall size, paper styles (colors, tape, pins), whether notes can be resized, what "bersihkan" removes (from the wall only, or deleted for good).
 
-## 2. Pomodoro timer (planned for v1.1)
+Owner's later refinement (v1.1 plan): the wall is a **small card in the profile** (in the empty area on the right) that **expands** into a board with a **checked grid motif**. On it the user creates notes and drags them around. A **folder at the bottom right** is the storage and manager: a note dropped on the folder stays saved but is not drawn; to bring it back, open the folder, pick the note, and press "add to board". **All notes have the same size** (no resizing), but they **can be stacked** on each other. Rendering must stay light.
+
+## 2. Pomodoro timer (planned for v1.1, see `V1_1_PLAN.md` section 2)
 
 Owner's idea: a **Pomodoro timer for studying**. It is a **helper feature, not a main feature**, added "so there are a few more features".
 
@@ -43,7 +47,12 @@ Plan sketch (to be discussed):
 - Optional later: a count of finished rounds per day, shown in the profile.
 - Both languages (F2 of `V1_PLAN.md`). Accessible: the remaining time is announced at the end of a round, not every second.
 
-## 3. AI question and answer (needs a discussion)
+Owner's later refinement (v1.1 plan): it is not a main feature, so it gets **no sidebar entry**. It is a **card at the bottom of the dashboard** and a section **"Other features" below the bio in the profile**.
+
+## 3. AI question and answer (planned for v1.2, needs a discussion)
+
+The v1.1 greeting card has a disabled **chat placeholder** with an anime character; this is where the AI will plug in (see `V1_1_PLAN.md` section 4). The character's emotions can then follow the answer.
+
 
 Owner's idea, kept in full:
 
@@ -71,13 +80,36 @@ Discussion material (the agent's first thoughts, not decisions):
 
 **Questions for the owner:** read-only is enough at first? Is sending the data to Google acceptable (and with an opt-in)? Which questions matter most (schedule, deadlines, attendance, file links, notes)? A chat page, a small box on the dashboard, or both? Should answers be Indonesian and English following the app language?
 
-## 4. Other future plans
+## 4. Semester statistics (planned for v1.2)
+
+Owner's request: **statistics of the semester**. Not designed yet. First thoughts for the discussion, not decisions:
+
+- Read-only overview built from data that already exists: attendance rate per course and overall, deadlines finished on time or late, how the workload spreads over the weeks, summary progress, and (if the Pomodoro counter is kept) study rounds per day.
+- Probably one page or a section of the profile, computed on the server from the active semester, with simple own-made charts (no chart library unless needed).
+- It must not create links between Schedule, Deadlines, and Files (`FEATURES.md` section 12); it only reads and counts.
+- Questions for the owner: which numbers matter most, one semester or a comparison between semesters, and whether it needs a stored history (for example when deadlines are deleted).
+
+## 5. Google Drive API for the file manager (planned for v1.2, needs a discussion)
+
+Owner's request: connect the file manager to the **Google Drive API**. Today the app only stores external links (http/https) and never file contents (`AGENTS.md`, `FEATURES.md` section 8). This plan changes part of that rule, so it needs the owner's explicit approval first.
+
+Questions and first thoughts:
+
+- What the user gets: pick files and folders from their own Drive instead of pasting links, show the real file name, type, and last change, and keep the link valid.
+- Permissions: ask for the narrowest scope (for example read-only metadata, or only files the user picks with the Google Picker). Never a full-Drive write scope.
+- Tokens: Google OAuth refresh tokens are secrets. They would need encrypted storage (server only, row-level security, never in the browser) and a clear "disconnect" action that deletes them. Delete account (`V1_1_PLAN.md` section 3) must remove them too.
+- Contents: the app still does not store file contents. Only metadata and the link.
+- Google verification: sensitive scopes need an OAuth consent screen and may need Google's app review before public use.
+- Fallback: the manual link field stays, for users who do not connect Google.
+
+## 6. Other future plans
 
 To be added by the owner over time, in later updates. (Empty on purpose.)
 
 ---
 
-## 5. Order and release notes
+## 7. Order and release notes
 
-- v1.0: everything in `V1_PLAN.md`, then deploy.
-- v1.1: the interactive notes wall and the Pomodoro timer are the first planned items. The AI question and answer comes after the discussion in section 3.
+- v1.0: everything in `V1_PLAN.md`, released.
+- v1.1: planned in `V1_1_PLAN.md`, in this order: Pomodoro timer, delete account, greeting footer card, anime character, notes wall.
+- v1.2: AI integration (section 3, with the chat placeholder from v1.1 as the entry point), semester statistics (section 4), and the Google Drive API for the file manager (section 5). Each needs a design discussion and the owner's approval first.

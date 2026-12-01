@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PomodoroTimer } from "@/components/pomodoro/pomodoro-timer";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth";
@@ -45,6 +46,15 @@ async function ProfileContent() {
           <ProfileForm initial={{ display_name: profile.display_name ?? "", bio: profile.bio ?? "" }} />
         </section>
 
+        <section aria-labelledby="other-heading" className="flex flex-col gap-3">
+          <div>
+            <h2 id="other-heading" className="font-display text-xl font-semibold">
+              {t("pom.otherFeatures")}
+            </h2>
+            <p className="text-sm text-ink-secondary">{t("pom.otherFeaturesBody")}</p>
+          </div>
+          <PomodoroTimer headingLevel="h3" />
+        </section>
         <section id="notes" aria-labelledby="notes-heading" className="scroll-mt-6 rounded-xl border border-line bg-surface p-5 sm:p-6">
           <h2 id="notes-heading" className="mb-1 font-display text-xl font-semibold">
             {t("pf.timeNotes")}

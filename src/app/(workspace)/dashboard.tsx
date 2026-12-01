@@ -7,6 +7,7 @@ import { CourseQuickPanel } from "@/components/course/course-quick-panel";
 import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PomodoroTimer } from "@/components/pomodoro/pomodoro-timer";
 import type { CourseCard } from "@/lib/courses/cards";
 import type { Deadline } from "@/lib/data/deadlines";
 import type { FileLink } from "@/lib/data/files";
@@ -376,6 +377,11 @@ export function Dashboard({ name, phraseIndex, faceIndex, note, events, deadline
           stamp={(file) => t("db.opened", { when: ago(file.last_opened_at ?? file.created_at) })}
           courseById={courseById}
         />
+      </div>
+
+      {/* Helper feature: no navigation entry, so it sits at the bottom */}
+      <div className="max-w-2xl">
+        <PomodoroTimer />
       </div>
 
       <CourseQuickPanel course={openCourse} events={events} onClose={() => setOpenCourse(null)} />

@@ -653,6 +653,10 @@ Each item needs a migration and the owner's approval first (section 15).
 | Two languages (v1.0) | **Built:** `user_settings.language` (`en` or `id`, default `en`, CHECK on the two values), migration `20261130152223_add_language_setting.sql` | Also kept in a cookie so pages before sign-in use it. |
 | Schedule import (v1.0) | none | Events are saved in the existing `schedules` table. No file is stored. |
 | Expression card (v1.0) | none | Reads `deadlines`. |
-| Interactive notes wall (v1.1) | on `notes`: a state (`displayed` or `stored`), position (x, y), stacking order, optional rotation and color; per-user wall width in `user_settings` | See `FUTURE.md` section 1. |
-| Pomodoro timer (v1.1) | none at first (browser only) | Optional per-day counts later. |
+| Interactive notes wall (v1.1) | on `notes`: `on_board` (boolean, default false), `board_x`, `board_y` (integers, set when on the board), `board_z` (stacking order). At most 60 notes on the board per user. No color or rotation column (derived from the note id). No wall width setting (fixed board). | See `V1_1_PLAN.md` section 5.3. Migration needs approval. |
+| Pomodoro timer (v1.1) | none (browser only, `localStorage`) | Counts per day stay in the browser. |
+| Delete account (v1.1) | function `delete_my_account()` (`security definer`, no arguments, `authenticated` only) that deletes the caller's `auth.users` row; existing cascades remove all data | See `V1_1_PLAN.md` section 3. The photo is removed from Storage first, by the app. |
+| Greeting card and character (v1.1) | none (images in `public/characters/`, card state in `localStorage`) | Reads `deadlines` for the panic state. |
+| Semester statistics (v1.2) | probably none (computed from existing tables) | See `FUTURE.md` section 4. |
+| Google Drive API (v1.2) | encrypted storage of OAuth tokens per user | See `FUTURE.md` section 5. Must be removed by delete account. |
 | AI question and answer (later) | probably a usage counter per user and day, and an opt-in flag in `user_settings` | See `FUTURE.md` section 3. |

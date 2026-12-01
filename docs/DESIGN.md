@@ -888,3 +888,37 @@ Permintaan pengguna setelah mencoba Phase 2.5 dan profil. Rencana lengkap ada di
 - **Latar:** garis tipis tiap 32 px dari token `--bg-line`.
 - **Logo:** satu komponen yang memakai warna tema; favicon mengikuti skema warna sistem.
 - **Impor jadwal:** dialog lebar, tiap baris punya kotak centang, jam, pengulangan, pilihan mata kuliah dan kategori. Daftar "Dilewati" bisa dibuka, lengkap dengan alasan.
+
+---
+
+## 21. Rencana v1.1 (belum dibuat)
+
+Rencana lengkap ada di `V1_1_PLAN.md`. Bagian ini hanya aturan tampilan dan gerak.
+
+### 21.1 Kartu sapaan di footer dan karakter
+
+- Kartu kecil (sekitar 320 px) tetap di bagian bawah, condong ke kanan, di setiap halaman workspace. Lapisannya di atas konten halaman dan di bawah dialog. Di mobile kartu berada di atas bottom nav, versi ringkas. Halaman diberi padding bawah sebesar tinggi kartu supaya baris terakhir tetap terjangkau. Ada tombol kecil untuk melipat kartu menjadi tab kecil (pilihan diingat).
+- Karakter anime setengah badan berdiri di garis bawah kartu dan lebih besar dari kartu: bagian bawah gambar terpotong di garis bawah kartu, kepala, leher, dan bahu naik melewati garis atas kartu. Lebar sekitar 200 sampai 240 px. Teks kartu ada di sisi kiri atau di bawah wajah, tidak menutupi wajah. Gambar dekoratif (`alt` kosong).
+- Sembilan emosi: idle, blink, talking, happy, thinking, worried, sleepy, waving, blushing. Gambar ditumpuk dan dimuat lebih dulu, pergantian berupa cross-fade singkat dengan sedikit "pop". Kepala dan bahu harus di posisi sama pada semua gambar.
+- Gerak hanya dengan CSS (`transform` dan `opacity`): napas pelan, goyang halus, lompat kecil saat senang, gemetar saat cemas, mengangguk saat bicara, miring saat berpikir, tangan melambai, terkulai saat mengantuk. Efek kecil: kilau (happy), hati melayang (blushing), tetes keringat (worried), "Zzz" (sleepy), tanda tanya (thinking). Paling banyak sekitar 6 efek sekaligus, dihapus setelah selesai.
+- Klik mengganti emosi (tidak pernah sama dua kali berturut-turut) dan ucapan. Ucapan tampil di gelembung yang diketik huruf demi huruf, lalu hilang setelah beberapa detik. Pesan yang sama tetap ada sebagai teks di kartu untuk pembaca layar. Gelembung bukan live region.
+- Kondisi mendesak (kurang dari 3 jam): kartu berwarna mencolok (`bg-danger`, teks `accent-contrast`), cincin berdenyut, karakter `worried`, nama tugas, sisa waktu, ajakan, dan tombol ke Tenggat. Warna bukan satu-satunya penanda: ada ikon dan teks. Jika kartu dilipat, lencana bahaya tetap terlihat.
+- Placeholder chat: kolom ketik dan tombol kirim dinonaktifkan dengan teks "Chat is coming soon". Tidak bisa difokus dan tidak mengirim apa pun.
+- `prefers-reduced-motion`: napas, goyang, denyut, efek, dan pengetikan berhenti. Wajah tetap berganti.
+
+### 21.2 Timer Pomodoro
+
+- Kartu di bagian paling bawah dashboard dan bagian "Other features" di bawah bio profil, keduanya menampilkan timer yang sama. Tidak ada menu di sidebar.
+- Cincin kemajuan dengan waktu sisa besar (font mono), fase ditulis dengan teks dan ikon (Focus, Short break, Long break), tombol Start/Pause, Reset, Skip. Pengaturan durasi ada di bagian yang bisa dibuka di kartu. Bukan live region per detik: satu pengumuman saat fase selesai.
+
+### 21.3 Dinding catatan waktu
+
+- Di profil: kartu kecil "Time-notes wall" di area kosong sebelah kanan, berisi pratinjau kotak-kotak dan jumlah catatan di papan dan di penyimpanan. Dibuka dengan tombol, lalu papan membesar dari posisi kartu itu (animasi singkat, tanpa animasi saat reduced motion), memenuhi layar dengan fokus terkunci di dalamnya. Tombol tutup terlihat, Escape menutup.
+- Papan bermotif kotak-kotak (token tema, kontras sangat rendah). Semua catatan berukuran sama, tampak seperti kertas (warna dan kemiringan kecil dari hash id catatan), boleh bertumpuk. Catatan yang diangkat atau baru dilepas berada paling atas.
+- Folder di pojok kanan bawah papan: lepaskan catatan ke folder untuk menyimpannya (hilang dari papan tapi tetap ada). Klik folder membuka manajer: daftar catatan tersimpan, pilih satu, "Add to board". Ubah dan hapus (dengan konfirmasi) juga ada di sini.
+- Alternatif tanpa drag: fokus dengan Tab, panah menggeser (Shift untuk langkah besar), tombol "Move to storage". Fokus selalu terlihat. Target sentuh minimal 44 px.
+- Ringan: tanpa blur, tanpa `backdrop-filter`, satu bayangan kecil, `will-change` hanya pada catatan yang sedang diseret.
+
+### 21.4 Hapus akun
+
+- Kartu "Danger zone" di bagian bawah Settings, dengan batas jelas dan ikon peringatan (bukan hanya warna merah). Dialog berisi penjelasan singkat apa yang dihapus (semua data dan foto profil), bahwa ini tidak bisa dibatalkan, kolom email dan kata sandi, serta tombol hapus yang baru aktif setelah email cocok. Fokus awal pada tombol Batal.
