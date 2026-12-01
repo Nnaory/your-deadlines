@@ -9,7 +9,6 @@ import { listNotes } from "@/lib/data/notes";
 import { getT } from "@/lib/i18n/server";
 import { getProfile } from "@/lib/data/profile";
 import { AvatarEditor } from "./avatar-editor";
-import { NotesList } from "./notes-list";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Profile · Your Deadlines" };
@@ -57,16 +56,9 @@ async function ProfileContent() {
           </div>
           <PomodoroTimer headingLevel="h3" />
         </section>
-        <div className="xl:sticky xl:top-6 xl:col-start-2 xl:row-span-4 xl:row-start-1 xl:self-start">
+        <div id="wall" className="scroll-mt-6 xl:sticky xl:top-6 xl:col-start-2 xl:row-span-3 xl:row-start-1 xl:self-start">
           <WallCard notes={notes} />
         </div>
-
-        <section id="notes" aria-labelledby="notes-heading" className="scroll-mt-6 rounded-xl border border-line bg-surface p-5 sm:p-6 xl:col-start-1">
-          <h2 id="notes-heading" className="mb-1 font-display text-xl font-semibold">
-            {t("pf.timeNotes")}
-          </h2>
-          <NotesList notes={notes} />
-        </section>
       </div>
     </>
   );

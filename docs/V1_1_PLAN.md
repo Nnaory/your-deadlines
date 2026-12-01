@@ -149,7 +149,8 @@ A pinboard for the time notes. It **moves into the profile as a small card that 
 
 - A **small "Time-notes wall" card** in the empty area to the right on the profile page (below the photo and on larger screens beside the other cards; on mobile it stacks). It shows a tiny preview (a few note shapes on the grid motif) and the number of notes on the board and in storage.
 - The user **opens it to expand**. The board grows from that same card to cover the screen (a short grow animation from the card's position; without animation under reduced motion). It is a modal layer with a focus trap, a visible close button, and Escape to close. "Moves, but expands from one place."
-- The existing **"Time notes" list** on the profile stays as the readable, accessible list of all notes, and the place for add, edit, delete by form.
+- ~~The existing "Time notes" list on the profile stays.~~ Changed by the owner after review: the list is removed. All notes are reached through the wall only (notes on the board are opened with a click; stored notes are in the folder manager).
+- Owner's layout after review: the wall opens as a **popup** over the page (the page behind is darkened). The board fills the left side (only the grid). A narrow column on the right holds the title, a small "How it works" link (the explanation opens only when it is clicked), "New note", and at the bottom the folder with the close button next to it.
 
 ### 5.2 The board
 

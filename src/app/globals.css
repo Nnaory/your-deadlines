@@ -301,8 +301,8 @@
 
 /* The board grows out of the small card it was opened from. */
 @keyframes wall-expand {
-  from { transform: translate(var(--fx), var(--fy)) scale(var(--fsx), var(--fsy)); border-radius: 16px; }
-  to { transform: none; border-radius: 0; }
+  from { transform: translate(var(--fx), var(--fy)) scale(var(--fsx), var(--fsy)); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
 }
 .wall-expand { transform-origin: 0 0; animation: wall-expand 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Folder, Plus, X } from "lucide-react";
+import { CircleHelp, Folder, Plus, X } from "lucide-react";
 import { NoteForm } from "@/components/notes/note-form";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -89,20 +89,24 @@ export function WallBoard({ notes, from, onClose }: { notes: Note[]; from: DOMRe
   const [managerOpen, setManagerOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpId = useId();
   const serverUpdate = useServerUpdate(notes);
 
   // Open as a modal. The board grows out of the small card it was opened from.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
     if (from && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      dialog.style.setProperty("--fx", `${from.left}px`);
-      dialog.style.setProperty("--fy", `${from.top}px`);
-      dialog.style.setProperty("--fsx", String(from.width / window.innerWidth));
-      dialog.style.setProperty("--fsy", String(from.height / window.innerHeight));
+      // Grow out of the small card: start at the card's place and size, end at the popup's.
+      const to = dialog.getBoundingClientRect();
+      dialog.style.setProperty("--fx", `${from.left - to.left}px`);
+      dialog.style.setProperty("--fy", `${from.top - to.top}px`);
+      dialog.style.setProperty("--fsx", String(from.width / to.width));
+      dialog.style.setProperty("--fsy", String(from.height / to.height));
       dialog.classList.add("wall-expand");
     }
-    if (!dialog.open) dialog.showModal();
     return () => {
       if (dialog.open) dialog.close();
     };
@@ -312,80 +316,116 @@ export function WallBoard({ notes, from, onClose }: { notes: Note[]; from: DOMRe
       onClose={() => {
         if (!dialogRef.current?.open) onClose();
       }}
-      className="m-0 flex h-dvh max-h-none w-dvw max-w-none flex-col bg-surface p-0 text-ink backdrop:bg-(--overlay) [&:not([open])]:hidden"
+      onClick={(event) => {
+        // A click on the dark area around the popup closes it.
+        if (event.target === event.currentTarget) dialogRef.current?.close();
+      }}
+      className="fixed inset-0 m-auto h-[calc(100dvh-2rem)] max-h-none w-[calc(100vw-2rem)] max-w-none bg-transparent p-0 text-ink backdrop:bg-black/60 sm:h-[calc(100dvh-4rem)] sm:w-[calc(100vw-4rem)] [&:not([open])]:hidden"
     >
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-surface-raised px-4 py-2">
-        <h2 id={titleId} className="font-display text-xl font-semibold">
-          {t("wall.title")}
-        </h2>
-        <p className="text-sm text-ink-secondary">{t("wall.counts", { board: board.length, stored: stored.length })}</p>
-        <div className="ml-auto flex items-center gap-2">
-          <button
-            type="button"
-            disabled={full}
-            onClick={() => setEditing({ mode: "new", ...freeSpot() })}
-            className={buttonClasses("primary")}
-          >
-            <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            {t("wall.newNote")}
-          </button>
-          <button type="button" onClick={() => dialogRef.current?.close()} aria-label={t("wall.close")} className={buttonClasses("secondary", "px-3")}>
-            <X aria-hidden="true" className="size-5" />
-          </button>
-        </div>
-        <details className="w-full text-sm text-ink-secondary">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-ink">{t("wall.help")}</summary>
-          <p className="max-w-3xl">{t("wall.helpDrag")}</p>
-          <p className="mt-1 max-w-3xl">{t("wall.helpKeys")}</p>
-        </details>
-        {full && <p className="w-full text-sm text-warning">{t("wall.boardFull", { max: MAX_ON_BOARD })}</p>}
-        {error && (
-          <p role="alert" className="w-full text-sm text-danger">
-            {error}
-          </p>
-        )}
-        <p role="status" className="sr-only">
-          {announce}
-        </p>
-      </header>
-
-      {/* The board is bigger than the screen. This area scrolls (and can be focused, so the keyboard can scroll it). */}
-      <div ref={viewportRef} role="region" aria-label={t("wall.board")} tabIndex={0} className="relative min-h-0 flex-1 overflow-auto overscroll-contain">
+      <div className="flex h-full flex-col gap-3 md:flex-row md:gap-4">
+        {/* Left: the board, nothing else. It is bigger than the box, so the box scrolls (and can be focused, so the keyboard can scroll it). */}
         <div
-          ref={boardRef}
-          className="wall-grid relative"
-          style={{ width: BOARD.width, height: BOARD.height }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={(e) => endDrag(e, false)}
-          onPointerCancel={(e) => endDrag(e, true)}
-          onKeyDown={onKeyDown}
+          ref={viewportRef}
+          role="region"
+          aria-label={t("wall.board")}
+          tabIndex={0}
+          className="relative min-h-0 flex-1 overflow-auto overscroll-contain rounded-2xl border border-line-strong bg-surface-muted shadow-xl"
         >
-          {ordered.map((n) => (
-            <NotePaper key={n.id} id={n.id} x={n.board_x as number} y={n.board_y as number} z={n.board_z} date={n.note_date} body={n.body} />
-          ))}
+          <div
+            ref={boardRef}
+            className="wall-grid relative"
+            style={{ width: BOARD.width, height: BOARD.height }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={(e) => endDrag(e, false)}
+            onPointerCancel={(e) => endDrag(e, true)}
+            onKeyDown={onKeyDown}
+          >
+            {ordered.map((n) => (
+              <NotePaper key={n.id} id={n.id} x={n.board_x as number} y={n.board_y as number} z={n.board_z} date={n.note_date} body={n.body} />
+            ))}
+          </div>
+        </div>
+
+        {/* Right: a narrow column with the title, help, adding a note, the folder, and closing. */}
+        <div className="flex shrink-0 flex-col gap-3 md:w-60">
+          <div className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xl">
+            <h2 id={titleId} className="font-display text-xl leading-tight font-semibold">
+              {t("wall.title")}
+            </h2>
+            <p className="mt-1 text-xs text-ink-secondary">{t("wall.counts", { board: board.length, stored: stored.length })}</p>
+            <button
+              type="button"
+              aria-expanded={helpOpen}
+              aria-controls={helpId}
+              onClick={() => setHelpOpen((v) => !v)}
+              className="mt-1 -ml-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-xs font-medium text-accent underline underline-offset-2"
+            >
+              <CircleHelp aria-hidden="true" className="size-3.5" />
+              {t("wall.help")}
+            </button>
+          </div>
+
+          {helpOpen && (
+            <div id={helpId} className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-secondary shadow-xl">
+              <p>{t("wall.helpDrag")}</p>
+              <p className="mt-2">{t("wall.helpKeys")}</p>
+            </div>
+          )}
+
+          {full && <p className="rounded-xl bg-surface-raised p-3 text-sm text-warning shadow-xl">{t("wall.boardFull", { max: MAX_ON_BOARD })}</p>}
+          {error && (
+            <p role="alert" className="rounded-xl bg-surface-raised p-3 text-sm text-danger shadow-xl">
+              {error}
+            </p>
+          )}
+          <p role="status" className="sr-only">
+            {announce}
+          </p>
+
+          <div className="hidden flex-1 md:block" />
+
+          <div className="flex flex-wrap items-end gap-3 md:flex-col md:items-start">
+            <button
+              type="button"
+              disabled={full}
+              onClick={() => setEditing({ mode: "new", ...freeSpot() })}
+              className={buttonClasses("primary", "shadow-xl")}
+            >
+              <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              {t("wall.newNote")}
+            </button>
+
+            <div className="ml-auto flex items-end gap-3 md:ml-0">
+              {/* The folder: storage and manager. Drop a note here to keep it. */}
+              <button
+                ref={folderRef}
+                type="button"
+                onClick={() => setManagerOpen(true)}
+                aria-label={tp("wall.folder", stored.length)}
+                data-over="false"
+                className="wall-folder relative flex min-h-20 min-w-24 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-line-strong bg-surface-raised px-3 py-2 shadow-xl transition-transform duration-150 hover:border-accent"
+              >
+                <span aria-hidden="true" className="wall-drop pointer-events-none absolute bottom-full left-0 mb-2 hidden rounded-lg bg-ink px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-surface">
+                  {t("wall.dropHere")}
+                </span>
+                <Folder aria-hidden="true" className="size-8 text-accent" strokeWidth={1.5} />
+                <span aria-hidden="true" className="text-xs font-semibold">
+                  {t("wall.folderLabel")} · <span className="font-mono">{stored.length}</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => dialogRef.current?.close()}
+                aria-label={t("wall.close")}
+                className="grid size-12 place-items-center rounded-full border-2 border-line-strong bg-surface-raised text-ink shadow-xl hover:border-accent"
+              >
+                <X aria-hidden="true" className="size-5" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* The folder: storage and manager. It stays in the corner while the board scrolls. */}
-      <button
-        ref={folderRef}
-        type="button"
-        onClick={() => setManagerOpen(true)}
-        aria-label={tp("wall.folder", stored.length)}
-        data-over="false"
-        style={{ zIndex: 200000 }}
-        className="wall-folder absolute right-4 bottom-4 flex min-h-20 min-w-24 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-line-strong bg-surface-raised px-3 py-2 shadow-lg transition-transform duration-150 hover:border-accent"
-      >
-        <span aria-hidden="true" className="wall-drop pointer-events-none absolute right-0 bottom-full mb-2 hidden rounded-lg bg-ink px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-surface">
-          {t("wall.dropHere")}
-        </span>
-        <Folder aria-hidden="true" className="size-8 text-accent" strokeWidth={1.5} />
-        <span aria-hidden="true" className="text-xs font-semibold">
-          {t("wall.folderLabel")} · <span className="font-mono">{stored.length}</span>
-        </span>
-      </button>
-
       <WallManager
         open={managerOpen}
         onClose={() => setManagerOpen(false)}

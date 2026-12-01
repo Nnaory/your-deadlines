@@ -181,7 +181,7 @@ export function Dashboard({ note, events, deadlines, courses, files, quote }: Da
               <h2 id="note-heading" className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
                 {note ? t("db.latestNote", { when: fmt.relative(note.note_date, today) }) : t("db.timeNotes")}
               </h2>
-              <Link href="/profile#notes" className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline">
+              <Link href="/profile#wall" className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline">
                 {note ? t("db.allNotes") : t("db.addNote")}
               </Link>
             </div>
