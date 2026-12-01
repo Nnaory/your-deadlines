@@ -43,7 +43,7 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 - [x] Authenticated without semester → `/semesters/new` (placeholder until Phase 2)
 - [x] Auth config synced with `supabase/config.jsonc` (`config pull` then `config push`): site URL `http://localhost:3000`, redirect `http://localhost:3000/**`, min password 8
 - [x] Verified end to end against the hosted project (15 checks: redirects, login, wrong password, callback, protected pages, API insert under RLS)
-- Decision (reversible): email confirmation stays **on** (hosted default). Public sign-up stays **on**; RLS isolates users.
+- Decision (reversible): email confirmation stays **on** (hosted default). Changed before v1.1: turned **off** by the owner (see v1.1 section 6). Public sign-up stays **on**; RLS isolates users.
 - Note: Supabase's built-in email only delivers to members of the org team and is limited to about 2 emails per hour. Sign up with an email that is a member of RyannPy's Org, or set up custom SMTP before others sign up.
 - Decision: public sign-up stays on. Built-in Supabase email only reaches org team members, so in practice only the owner can confirm an account; RLS isolates any future users. Revisit when custom SMTP is added.
 
@@ -290,11 +290,11 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - [x] The wall is a popup over the page (the page behind is darkened, a click on the dark area or Escape closes it). Layout: the board on the left (only the grid), a narrow column on the right with the title and counts, a small "How it works" link that opens the explanation, "New note", and at the bottom the folder with the close button next to it. On small screens the column moves below the board. 16 browser checks, axe 0 violations (light, dark, mobile)
 - [x] The note list under the Pomodoro timer on the profile is removed. Notes are only reached through the wall (board, click to edit or delete, the folder for stored notes). The dashboard link "All notes" now goes to the wall card (`/profile#wall`)
 
-### 6. Final feature: own confirmation email (`docs/V1_1_PLAN.md` section 6)
-- [x] Email verification on sign-up stays required (`enable_confirmations`)
+### 6. Final feature: own confirmation email (`docs/V1_1_PLAN.md` section 6) - cancelled for v1.1 by the owner
+- [x] Owner's decision: email verification turned off (`enable_confirmations = false`, pushed). Sign-up signs in right away and goes to `/semesters/new` (checked in the browser with a temporary account, removed afterwards). The prepared work below is kept for a later version (`docs/FUTURE.md` section 7)
 - [x] Own confirmation email `supabase/templates/confirmation.html` (app colors and logo, English or Indonesian from the sign-up language), preview checked at 800 and 390 px in both languages
 - [x] New route `/auth/confirm` (token hash, works on another device); sign-up sends the language in the user metadata
-- [?] Custom SMTP: the owner chooses a provider (Brevo, Gmail SMTP, or Resend with an own domain) and creates the account. Needed both to send to anyone outside the project team and to use the own template on this free-tier project. Then: secrets in `.env.local`, uncomment `smtp` and `template` in `supabase/config.jsonc`, `npx supabase config push`, one real sign-up test
+- [ ] (later version) Custom SMTP: the owner chooses a provider (Brevo, Gmail SMTP, or Resend with an own domain) and creates the account. Needed both to send to anyone outside the project team and to use the own template on this free-tier project. Then: secrets in `.env.local`, uncomment `smtp` and `template` in `supabase/config.jsonc`, `npx supabase config push`, one real sign-up test
 
 ### Release v1.1.0
 - [ ] All five items reviewed by the owner; `typecheck`, `lint`, `i18n:check`, `build`, `db:check` pass; docs updated; temporary test accounts removed
@@ -305,6 +305,7 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - Semester statistics
 - Google Drive API for the file manager (changes the "links only" rule, needs the owner's approval and a discussion about tokens and scopes)
 - Mailbox: messages from the developer (what's new, maintenance, other news), each user can delete their own
+- Later than v1.2: email verification with the own confirmation email (needs custom SMTP)
 - More plans from the owner will be added over time
 ## Backlog / v2+ (not in v1)
 

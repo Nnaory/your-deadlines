@@ -91,7 +91,8 @@ export async function signUp(
     return { error: msg("auth.errCreate"), email };
   }
 
-  // With email confirmation enabled there is no session yet.
+  // Email confirmation is off (owner's decision for v1.1), so there is a session right away.
+  // If it is turned on again later, there is no session yet and the user is asked to check their email.
   if (!data.session) {
     return {
       message: msg("auth.checkEmail"),
@@ -99,7 +100,8 @@ export async function signUp(
     };
   }
 
-  redirect("/");
+  // A new account has no semester yet: start by creating one (same rule as signing in).
+  redirect("/semesters/new");
 }
 
 export async function signOut() {

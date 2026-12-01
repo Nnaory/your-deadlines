@@ -199,7 +199,11 @@ New columns on `notes` (a migration; needs the owner's approval when it is appli
 
 ---
 
-## 6. Final feature: email verification with an own confirmation email
+## 6. Final feature: email verification with an own confirmation email (cancelled for v1.1, moved to a later version)
+
+**Owner's decision:** the own email is cancelled for v1.1 because it needs custom SMTP. Email verification is **turned off** (enable_confirmations = false, pushed with `supabase config push`). A new account is signed in right away and goes to "create your first semester". The prepared work stays in the repository for later: the template, the `/auth/confirm` route, the language in the user metadata, and the commented `smtp` and `template` blocks in `supabase/config.jsonc`. See `FUTURE.md` section 7.
+
+The plan as it was written:
 
 Owner's request before the release: sign-up must be confirmed by email, and the confirmation email should look like the app.
 

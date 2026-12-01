@@ -2,7 +2,7 @@
 
 Ideas the owner wants after v1.0 is released. They are recorded here so that nothing is lost. None of them is built. Each needs a design discussion and the owner's approval before any code (`ROADMAP.md` section 13, `ARCHITECTURE.md` section 14). The plan for v1.0 itself is in `V1_PLAN.md`.
 
-The owner will add more future plans over time, in later updates. Add them to section 7 as they arrive.
+The owner will add more future plans over time, in later updates. Add them to section 8 as they arrive.
 
 **Status update:** the v1.1 items (notes wall, Pomodoro timer, delete account, greeting footer card with an anime character) now have a full plan in `V1_1_PLAN.md`, which replaces the sketches in sections 1 and 2 below. Where they differ, `V1_1_PLAN.md` wins (for example the wall is a fixed-size board with one size for all notes, and the stored notes live in a folder manager inside the board instead of an area beside it). The v1.2 items are in section 3 and sections 4 and 5.
 
@@ -114,14 +114,24 @@ First thoughts for the discussion, not decisions:
 - Links with other v1.2 items: the character could mention new mail; a "what's new" message could open by itself once after a release.
 - Questions for the owner: should users be able to reply (probably not at first)? Should a maintenance message also show as a banner on every page? Should deleted messages be gone for good or restorable?
 
-## 7. Other future plans
+## 7. Email verification with an own email (later version, not v1.2)
+
+Owner's decision before the v1.1 release: email verification is turned off for now and the own confirmation email is postponed. It is planned for a version after v1.2.
+
+- Why it waits: the Supabase built-in sender only reaches members of the project team (about 2 emails an hour), and new free-tier projects cannot edit email templates without custom SMTP. Both need an SMTP provider.
+- Already prepared (kept on purpose): `supabase/templates/confirmation.html` (app look, English and Indonesian), the `/auth/confirm` route (works on another device), the sign-up language in the user metadata, and commented `smtp` and `template` blocks in `supabase/config.jsonc`. Details and steps: `V1_1_PLAN.md` section 6.
+- To turn it on: choose a provider (Brevo, Gmail SMTP, or Resend with an own domain), put the secrets in `.env.local` and on the server only, uncomment the blocks, set `enable_confirmations` back to `true`, run `npx supabase config push`, and test one real sign-up.
+- While it is off: anyone can create an account with any email address, including one that is not theirs. Row-level security still keeps every account's data apart. Password reset by email is not offered either.
+
+## 8. Other future plans
 
 To be added by the owner over time, in later updates. (Empty on purpose.)
 
 ---
 
-## 8. Order and release notes
+## 9. Order and release notes
 
 - v1.0: everything in `V1_PLAN.md`, released.
 - v1.1: planned in `V1_1_PLAN.md`, in this order: Pomodoro timer, delete account, greeting footer card, anime character, notes wall.
 - v1.2: AI integration (section 3, with the chat placeholder from v1.1 as the entry point), semester statistics (section 4), the Google Drive API for the file manager (section 5), and the mailbox (section 6). Each needs a design discussion and the owner's approval first.
+- Later than v1.2: email verification with the own confirmation email (section 7).
