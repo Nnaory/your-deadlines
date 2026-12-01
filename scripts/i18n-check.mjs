@@ -29,6 +29,8 @@ const keys = [...enSource.matchAll(/^\s*"([^"]+)":/gm)].map((m) => m[1]);
 const used = (key) => {
   // greeting sentences are picked by number: t(`gr.${n}`)
   if (key.startsWith("gr.") && allText.includes("`gr.$")) return true;
+  // character lines are picked by number: t(`ch.${group}.${n}`)
+  if (/^ch\.\w+\.\d+$/.test(key) && allText.includes("`ch.$")) return true;
   if (allText.includes(`"${key}"`)) return true;
   // plural keys are used through tp("base", n)
   const plural = key.match(/^(.*)_(one|other)$/);

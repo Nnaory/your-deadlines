@@ -4,11 +4,14 @@ import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ChevronDown, Send, TriangleAlert } from "lucide-react";
 import { findUrgent } from "@/lib/deadlines/urgent";
+import type { Emotion } from "@/lib/character/emotions";
 import type { MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
 import { localNow, subscribeMinute } from "@/lib/schedule/local";
 import { useLocalFlag } from "@/lib/ui/local-flag";
 import { Character } from "./character";
+import { CharacterStage, type FxKind } from "./character-stage";
+import { useCharacter } from "./use-character";
 
 type OpenDeadline = { id: string; title: string; due_date: string; due_time: string | null; is_done: boolean };
 
@@ -18,6 +21,8 @@ type GreetingCardProps = {
   phraseIndex: number;
   /** Deadlines that are not done yet. */
   deadlines: OpenDeadline[];
+  /** How many deadlines are done. When it grows, the character is happy. */
+  doneCount: number;
 };
 
 function greetingKey(hour: number): MessageKey {
@@ -38,8 +43,8 @@ const ANCHOR = "fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))]
  * a striking color, names the task, and asks the user to finish it. It can be minimized in both states.
  * docs/V1_1_PLAN.md section 4.
  */
-export function GreetingCard({ name, phraseIndex, deadlines }: GreetingCardProps) {
-  const { t, tp } = useT();
+export function GreetingCard({ name, phraseIndex, deadlines, doneCount }: GreetingCardProps) {
+  const { t } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [minimized, setMinimized] = useLocalFlag("yd-card-min");
 
@@ -84,7 +89,47 @@ export function GreetingCard({ name, phraseIndex, deadlines }: GreetingCardProps
     );
   }
 
-  const greeting = `${t(greetingKey(Number(nowText.slice(11, 13))))}${name ? `, ${name.split(" ")[0]}` : ""}.`;
+  return (
+    <CardBody
+      name={name}
+      phraseIndex={phraseIndex}
+      today={nowText.slice(0, 10)}
+      hour={Number(nowText.slice(11, 13))}
+      doneCount={doneCount}
+      panic={panic}
+      urgentTitle={urgentTitle}
+      dueText={panic ? (first.minutesLeft < 0 ? t("ex.lateBy", { time: timeText }) : t("ex.dueIn", { time: timeText })) : ""}
+      moreCount={urgent.length - 1}
+      announcement={announcement}
+      onMinimize={() => setMinimized(true)}
+    />
+  );
+}
+
+const FX_FOR: Partial<Record<Emotion, FxKind>> = { happy: "sparkle", blushing: "heart", thinking: "think", talking: "note" };
+
+type CardBodyProps = {
+  name: string | null;
+  phraseIndex: number;
+  today: string;
+  hour: number;
+  doneCount: number;
+  panic: boolean;
+  urgentTitle: string;
+  dueText: string;
+  moreCount: number;
+  announcement: React.ReactNode;
+  onMinimize: () => void;
+};
+
+/** The open card. It holds the character's state, so it starts fresh each time the card is opened. */
+function CardBody({ name, phraseIndex, today, hour, doneCount, panic, urgentTitle, dueText, moreCount, announcement, onMinimize }: CardBodyProps) {
+  const { t, tp } = useT();
+  const { shown, base, speech, typed, speaking, click, reducedMotion } = useCharacter({ panic, hour, today, doneCount });
+
+  const fx = !reducedMotion && speech ? (FX_FOR[speech.emotion] ?? null) : null;
+  const mood = !reducedMotion && !fx ? (base === "worried" ? "worried" : base === "sleepy" ? "sleepy" : null) : null;
+  const greeting = `${t(greetingKey(hour))}${name ? `, ${name.split(" ")[0]}` : ""}.`;
 
   return (
     <aside
@@ -92,7 +137,26 @@ export function GreetingCard({ name, phraseIndex, deadlines }: GreetingCardProps
       className={`${ANCHOR} card-in w-[min(21rem,calc(100vw-1.5rem))] [--cw:7rem] sm:w-[22rem] sm:[--cw:9.5rem] lg:w-[24rem] lg:[--cw:11rem]`}
     >
       {announcement}
+      {/* What the character says after a click. Read out only when the user caused it. */}
+      <p role="status" className="sr-only">
+        {speech?.manual ? speech.text : ""}
+      </p>
       <div className="relative">
+        {/* Speech bubble, left of the head. The full text is laid out invisibly first, so the bubble does not jump while typing. */}
+        {speech && (
+          <div
+            key={speech.key}
+            aria-hidden="true"
+            className="ch-bubble pointer-events-none absolute right-[calc(var(--cw)-0.5rem)] bottom-full z-20 mb-2 w-max max-w-[min(15rem,calc(100vw-2rem))]"
+          >
+            <div className="relative rounded-2xl border border-line-strong bg-surface-raised px-3 py-2 text-sm text-ink shadow-lg">
+              <span className="invisible block">{speech.text}</span>
+              <span className="absolute inset-0 px-3 py-2">{speech.text.slice(0, typed)}</span>
+              <span className="absolute -right-1.5 bottom-3 size-3 rotate-45 border-t border-r border-line-strong bg-surface-raised" />
+            </div>
+          </div>
+        )}
+
         <div
           className={`relative min-h-[calc(var(--cw)*0.62)] rounded-2xl border p-4 pr-[calc(var(--cw)-0.5rem)] shadow-lg ${
             panic ? "expr-alert border-danger bg-danger text-accent-contrast" : "border-line bg-surface-raised"
@@ -101,10 +165,8 @@ export function GreetingCard({ name, phraseIndex, deadlines }: GreetingCardProps
           {panic ? (
             <>
               <p className="font-display text-base leading-tight font-semibold lg:text-lg">{urgentTitle}</p>
-              <p className="mt-1 text-sm">
-                {first.minutesLeft < 0 ? t("ex.lateBy", { time: timeText }) : t("ex.dueIn", { time: timeText })}
-              </p>
-              {urgent.length > 1 && <p className="mt-1 text-xs">{tp("ex.more", urgent.length - 1)}</p>}
+              <p className="mt-1 text-sm">{dueText}</p>
+              {moreCount > 0 && <p className="mt-1 text-xs">{tp("ex.more", moreCount)}</p>}
               <Link
                 href="/deadlines"
                 className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-accent-contrast px-4 text-sm font-semibold text-danger hover:opacity-90"
@@ -139,14 +201,20 @@ export function GreetingCard({ name, phraseIndex, deadlines }: GreetingCardProps
         </div>
 
         {/* The character: its bottom edge is the card's bottom line, its head rises above the card. */}
-        <Character
-          emotion={panic ? "worried" : "idle"}
-          className="pointer-events-none absolute right-0 bottom-0 z-10 w-(--cw) max-w-none drop-shadow-md"
+        <CharacterStage
+          shown={shown}
+          motion={speech?.emotion ?? base}
+          speaking={speaking && speech?.emotion === "talking"}
+          fx={fx}
+          fxKey={speech?.key ?? 0}
+          mood={mood}
+          label={t("ch.talk")}
+          onClick={click}
         />
 
         <button
           type="button"
-          onClick={() => setMinimized(true)}
+          onClick={onMinimize}
           aria-label={t("card.minimize")}
           className="absolute -top-4 -left-4 z-20 grid size-8 place-items-center rounded-full border border-line-strong bg-surface-raised text-ink shadow before:absolute before:-inset-2 before:content-[''] hover:bg-surface-muted"
         >

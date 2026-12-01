@@ -19,5 +19,6 @@ export async function GreetingFooter() {
     .map(({ id, title, due_date, due_time, is_done }) => ({ id, title, due_date, due_time, is_done }));
   const { phraseIndex } = pickGreeting();
 
-  return <GreetingCard name={profile.display_name} phraseIndex={phraseIndex} deadlines={open} />;
+  const doneCount = deadlines.length - open.length;
+  return <GreetingCard name={profile.display_name} phraseIndex={phraseIndex} deadlines={open} doneCount={doneCount} />;
 }

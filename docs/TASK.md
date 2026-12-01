@@ -265,12 +265,14 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - Decisions as built: the card is chosen once per page load by the server (so it does not change when moving between pages); the minimized choice is remembered in the browser; the old dashboard expression card and its text faces are removed
 
 ### 4. Anime character
-- [ ] 4.1 Character component with placeholder silhouette, folder `public/characters/default/`, preloaded stacked images, cross-fade (owner draws the nine images, see `docs/CHARACTER_ASSETS.md`)
-- [ ] 4.2 Placement: starts at the card's bottom line, larger than the card, head above the top edge
-- [ ] 4.3 Emotion engine (pure function and script checks): idle, blink, talking, happy, thinking, worried, sleepy, waving, blushing; priority panic > click > sleepy > first open > random
-- [ ] 4.4 Motion per emotion and effects (sparkles, hearts, sweat drop, Zzz, question marks), CSS only, at most about 6 effects at once, paused when the tab is hidden, off with reduced motion
-- [ ] 4.5 Click interaction: new emotion, new line (line banks in both languages), typed speech bubble; many clicks cause blushing
-- [ ] 4.6 Checks: frame cost in a browser trace, axe, both languages
+- [x] 4.1 Character component with placeholder silhouette, folder `public/characters/default/`, preloaded stacked images, cross-fade (owner draws the nine images, see `docs/CHARACTER_ASSETS.md`)
+- [x] 4.2 Placement: starts at the card's bottom line, larger than the card, head above the top edge
+- [x] 4.3 Emotion engine (pure function and script checks): idle, blink, talking, happy, thinking, worried, sleepy, waving, blushing; priority panic > click > sleepy > first open > random
+- [x] 4.4 Motion per emotion and effects (sparkles, hearts, sweat drop, Zzz, question marks), CSS only, at most about 6 effects at once, paused when the tab is hidden, off with reduced motion
+- [x] 4.5 Click interaction: new emotion, new line (line banks in both languages), typed speech bubble; many clicks cause blushing
+- [x] 4.6 Checks: 22 script checks (`scripts/tests/character.test.mts`, run with `npx tsx`) for the rules (priority, no repeat, blushing after 5 clicks in 8 s, line banks, timing). About 45 browser checks with a temporary account (removed afterwards): first greeting of the day, blinking, click, typing, blushing with hearts, return to rest, a random moment within 30 s, night (sleepy with Z), finishing a deadline (happy), panic (worried, sweat drop, stays worried on clicks, no cheerful moments), reduced motion (whole line at once, no effects, no running animation), axe 0 violations (light, dark, mobile, English, Indonesian), no console problems. Idle breathing caused 0 layout passes in 4 s
+- Decisions as built: all nine pictures are in the page at once (stacked, 236 KB in total after resizing), so changing emotion never waits for a download; blink, talking, and idle swap at once, the others fade in over 160 ms; only a click is announced to screen readers; a deadline marked done (not deleted) makes it happy; the first greeting of the day is remembered per browser; reduced motion turns off blinking, random moments, effects, and typing (the face still changes on a click)
+- Open: the pictures are 1 MB each; the owner will resize them later
 
 ### 5. Time-notes wall
 - [ ] 5.1 Migration on `notes`: `on_board`, `board_x`, `board_y`, `board_z`, CHECKs, cap of 60 notes on the board (needs the owner's approval to apply); `db:types`; `db:check`
