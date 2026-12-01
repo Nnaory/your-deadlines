@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { msg, normalizeLanguage, type Msg } from "@/lib/i18n";
-import { setLanguageCookie } from "@/lib/i18n/server";
+import { getLanguage, setLanguageCookie } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthFormState = {
@@ -69,13 +69,16 @@ export async function signUp(
   if (invalid) return { error: invalid, email };
 
   const origin = (await headers()).get("origin");
+  // The confirmation email is written in the language chosen on the sign-up page (supabase/templates).
+  const language = await getLanguage();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: origin
-      ? { emailRedirectTo: `${origin}/auth/callback` }
-      : undefined,
+    options: {
+      data: { language },
+      ...(origin ? { emailRedirectTo: `${origin}/auth/callback` } : {}),
+    },
   });
 
   if (error) {

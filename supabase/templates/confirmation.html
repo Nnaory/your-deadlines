@@ -1,0 +1,111 @@
+<!doctype html>
+<!--
+  Sign-up confirmation email for Your Deadlines (Supabase Auth template "confirmation").
+  Go template variables: .SiteURL, .TokenHash, .Email, .Data (user metadata; .Data.language is "en" or "id", missing for old accounts, so it is read with `print`).
+  The link goes to /auth/confirm, which works even when the email is opened on another device.
+  Email clients support little CSS: tables, inline styles, no web fonts, no SVG. Colors follow the light theme tokens.
+-->
+<html lang="{{ if eq (print .Data.language) "id" }}id{{ else }}en{{ end }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>{{ if eq (print .Data.language) "id" }}Konfirmasi emailmu{{ else }}Confirm your email{{ end }}</title>
+  </head>
+  <body style="margin:0; padding:0; background-color:#f4f0e8;">
+    <!-- Preview text shown next to the subject in the inbox -->
+    <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:#f4f0e8;">
+      {{ if eq (print .Data.language) "id" }}Satu klik lagi dan ruang kerja semestermu siap.{{ else }}One more click and your semester workspace is ready.{{ end }}
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f0e8;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+            <!-- Brand -->
+            <tr>
+              <td style="padding:0 4px 20px 4px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="vertical-align:middle; padding-right:12px;">
+                      <img src="{{ .SiteURL }}/apple-icon.png" width="40" height="40" alt="" style="display:block; border:0; border-radius:10px;" />
+                    </td>
+                    <td style="vertical-align:middle; font-family:Georgia, 'Times New Roman', serif; font-size:20px; font-weight:bold; color:#29251f;">
+                      Your Deadlines
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Card -->
+            <tr>
+              <td style="background-color:#fbf8f2; border:1px solid #dcd3c6; border-radius:16px;">
+                <!-- accent stripe -->
+                <div style="height:6px; background-color:#a6533a; border-radius:16px 16px 0 0; font-size:0; line-height:0;">&nbsp;</div>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="padding:32px 32px 8px 32px;">
+                      <p style="margin:0 0 8px 0; font-family:Arial, Helvetica, sans-serif; font-size:12px; font-weight:bold; letter-spacing:1.5px; text-transform:uppercase; color:#a6533a;">
+                        {{ if eq (print .Data.language) "id" }}Selangkah lagi{{ else }}One step left{{ end }}
+                      </p>
+                      <h1 style="margin:0 0 16px 0; font-family:Georgia, 'Times New Roman', serif; font-size:30px; line-height:1.2; font-weight:bold; color:#29251f;">
+                        {{ if eq (print .Data.language) "id" }}Konfirmasi emailmu{{ else }}Confirm your email{{ end }}
+                      </h1>
+                      <p style="margin:0 0 12px 0; font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#29251f;">
+                        {{ if eq (print .Data.language) "id" }}Hai! Terima kasih sudah mendaftar di Your Deadlines, ruang kerja pribadi untuk semester, jadwal, tenggat, dan catatanmu.{{ else }}Hi! Thanks for signing up for Your Deadlines, a personal workspace for your semester, schedule, deadlines, and notes.{{ end }}
+                      </p>
+                      <p style="margin:0 0 24px 0; font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#6b6258;">
+                        {{ if eq (print .Data.language) "id" }}Tekan tombol di bawah untuk memastikan alamat ini milikmu:{{ else }}Press the button below to confirm that this address is yours:{{ end }}
+                        <span style="font-family:'Courier New', Courier, monospace; color:#29251f;">{{ .Email }}</span>
+                      </p>
+                    </td>
+                  </tr>
+                  <!-- Button -->
+                  <tr>
+                    <td style="padding:0 32px 24px 32px;">
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td style="background-color:#a6533a; border-radius:10px;">
+                            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email"
+                               style="display:inline-block; padding:14px 28px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:#fffdf8; text-decoration:none; border-radius:10px;">
+                              {{ if eq (print .Data.language) "id" }}Konfirmasi email{{ else }}Confirm email{{ end }} &rarr;
+                            </a>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  <!-- Ruled "notebook" lines with a small hint, like the app's background -->
+                  <tr>
+                    <td style="padding:0 32px 28px 32px;">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e8e1d3;">
+                        <tr>
+                          <td style="padding:14px 0 0 0; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#6b6258;">
+                            {{ if eq (print .Data.language) "id" }}Tautan ini berlaku selama 1 jam. Tombol tidak berfungsi? Salin alamat ini ke browsermu:{{ else }}This link works for 1 hour. Button not working? Copy this address into your browser:{{ end }}
+                            <br />
+                            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email" style="color:#a6533a; word-break:break-all;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email</a>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="padding:20px 8px 0 8px; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#756c62; text-align:center;">
+                {{ if eq (print .Data.language) "id" }}Bukan kamu yang mendaftar? Abaikan email ini, tidak ada akun yang dibuat tanpa konfirmasi.{{ else }}Didn't sign up? Just ignore this email. No account is activated without confirmation.{{ end }}
+                <br />
+                Your Deadlines &middot; Made by Nnaory &middot; 2026
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

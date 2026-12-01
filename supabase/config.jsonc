@@ -282,11 +282,22 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
+      // Own sign-up confirmation email (docs/V1_1_PLAN.md section 6). NOT pushed yet:
+      // on this free-tier project Supabase only accepts edited templates once custom SMTP is set up.
+      // When SMTP is ready: uncomment both blocks, put the secret in .env.local (SMTP_PASS), run `npx supabase config push`.
+      // "smtp": {
+      //   "enabled": true,
+      //   "host": "smtp-relay.brevo.com",
+      //   "port": 587,
+      //   "user": "env(SMTP_USER)",
+      //   "pass": "env(SMTP_PASS)",
+      //   "admin_email": "env(SMTP_SENDER)",
+      //   "sender_name": "Your Deadlines"
+      // },
       // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
+      //   "confirmation": {
+      //     "subject": "Confirm your email · Your Deadlines",
+      //     "content_path": "./supabase/templates/confirmation.html"
       //   }
       // },
 

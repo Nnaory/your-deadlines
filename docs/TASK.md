@@ -290,6 +290,12 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - [x] The wall is a popup over the page (the page behind is darkened, a click on the dark area or Escape closes it). Layout: the board on the left (only the grid), a narrow column on the right with the title and counts, a small "How it works" link that opens the explanation, "New note", and at the bottom the folder with the close button next to it. On small screens the column moves below the board. 16 browser checks, axe 0 violations (light, dark, mobile)
 - [x] The note list under the Pomodoro timer on the profile is removed. Notes are only reached through the wall (board, click to edit or delete, the folder for stored notes). The dashboard link "All notes" now goes to the wall card (`/profile#wall`)
 
+### 6. Final feature: own confirmation email (`docs/V1_1_PLAN.md` section 6)
+- [x] Email verification on sign-up stays required (`enable_confirmations`)
+- [x] Own confirmation email `supabase/templates/confirmation.html` (app colors and logo, English or Indonesian from the sign-up language), preview checked at 800 and 390 px in both languages
+- [x] New route `/auth/confirm` (token hash, works on another device); sign-up sends the language in the user metadata
+- [?] Custom SMTP: the owner chooses a provider (Brevo, Gmail SMTP, or Resend with an own domain) and creates the account. Needed both to send to anyone outside the project team and to use the own template on this free-tier project. Then: secrets in `.env.local`, uncomment `smtp` and `template` in `supabase/config.jsonc`, `npx supabase config push`, one real sign-up test
+
 ### Release v1.1.0
 - [ ] All five items reviewed by the owner; `typecheck`, `lint`, `i18n:check`, `build`, `db:check` pass; docs updated; temporary test accounts removed
 - [ ] Push to `main` (Vercel deploys) and tag `v1.1.0`, only after the owner's go-ahead
@@ -298,6 +304,7 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - AI question and answer (needs a discussion first): Gemini API, how the AI finds information in the database, privacy and limits; the v1.1 chat placeholder is its entry point
 - Semester statistics
 - Google Drive API for the file manager (changes the "links only" rule, needs the owner's approval and a discussion about tokens and scopes)
+- Mailbox: messages from the developer (what's new, maintenance, other news), each user can delete their own
 - More plans from the owner will be added over time
 ## Backlog / v2+ (not in v1)
 

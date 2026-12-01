@@ -13,6 +13,7 @@ Simple first. One task at a time, then owner review (`ROADMAP.md` section 13).
 3. **Greeting footer card** (layout, layer, panic look, chat placeholder; no images yet).
 4. **Anime character** (emotions, motion, effects, interaction).
 5. **Time-notes wall** (new columns, drag and drop, storage manager). The most complex item, so it goes last.
+6. **Own confirmation email** (final feature, added by the owner before the release).
 
 Each item ends with `typecheck`, `lint`, `i18n:check`, and where the database changes, `db:push`, `db:types`, and `db:check`. Every new text exists in English and Indonesian.
 
@@ -198,7 +199,17 @@ New columns on `notes` (a migration; needs the owner's approval when it is appli
 
 ---
 
-## 6. Definition of done for v1.1
+## 6. Final feature: email verification with an own confirmation email
+
+Owner's request before the release: sign-up must be confirmed by email, and the confirmation email should look like the app.
+
+- **Verification:** already required since Phase 1 (`enable_confirmations` is on). A new account cannot sign in before the link is opened.
+- **Own email:** `supabase/templates/confirmation.html`. Light theme colors, the logo, a serif title, one accent button, the plain link below it, and a short footer. Table layout with inline styles, because email apps support little CSS (no web fonts, no SVG). English or Indonesian, following the language chosen on the sign-up page (sent as `language` in the user metadata; old accounts without it get English).
+- **Link:** `/auth/confirm?token_hash=…&type=email` (new route). It verifies the one-time token and works even when the email is opened on another device or browser. The old `/auth/callback` stays for the default email.
+- **Blocker (needs the owner):** Supabase does not deliver to addresses outside the project team without custom SMTP, and since June 2026 new free-tier projects cannot edit email templates until custom SMTP is set up ([Supabase changelog](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier), [custom SMTP guide](https://supabase.com/docs/guides/auth/auth-smtp)). So the template is written and prepared in `supabase/config.jsonc` (commented out) but not pushed. Steps when the owner has chosen an SMTP provider: create the account and sender, put `SMTP_USER`, `SMTP_PASS`, `SMTP_SENDER` in `.env.local` (never in the repository), uncomment the `smtp` and `template` blocks, raise the email rate limit, run `npx supabase config push`, then test one real sign-up.
+- **SMTP options (agent's notes, owner decides):** Brevo (free 300 emails a day, a single verified sender address is enough, no own domain needed), Gmail SMTP with an app password (simple, about 500 a day, sends from a personal address), Resend (free 3000 a month, but needs an own domain; a `vercel.app` address cannot be verified).
+
+## 7. Definition of done for v1.1
 
 - All five items built, each reviewed by the owner.
 - `npm run typecheck`, `lint`, `i18n:check`, `build`, and `db:check` pass.
@@ -206,6 +217,6 @@ New columns on `notes` (a migration; needs the owner's approval when it is appli
 - Docs updated; `TASK.md` shows the final state; a test account used for checks is removed afterwards.
 - Release as `v1.1.0` by a push to `main` only after the owner's go-ahead.
 
-## 7. Open decisions
+## 8. Open decisions
 
 None block the start. Everything marked **(agent)** above is a proposal the owner may change. Needs the owner later: the character images (nine files), and approval of the `notes` and function migrations when they are applied.

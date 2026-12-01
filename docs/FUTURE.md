@@ -2,7 +2,7 @@
 
 Ideas the owner wants after v1.0 is released. They are recorded here so that nothing is lost. None of them is built. Each needs a design discussion and the owner's approval before any code (`ROADMAP.md` section 13, `ARCHITECTURE.md` section 14). The plan for v1.0 itself is in `V1_PLAN.md`.
 
-The owner will add more future plans over time, in later updates. Add them to section 6 as they arrive.
+The owner will add more future plans over time, in later updates. Add them to section 7 as they arrive.
 
 **Status update:** the v1.1 items (notes wall, Pomodoro timer, delete account, greeting footer card with an anime character) now have a full plan in `V1_1_PLAN.md`, which replaces the sketches in sections 1 and 2 below. Where they differ, `V1_1_PLAN.md` wins (for example the wall is a fixed-size board with one size for all notes, and the stored notes live in a folder manager inside the board instead of an area beside it). The v1.2 items are in section 3 and sections 4 and 5.
 
@@ -102,14 +102,26 @@ Questions and first thoughts:
 - Google verification: sensitive scopes need an OAuth consent screen and may need Google's app review before public use.
 - Fallback: the manual link field stays, for users who do not connect Google.
 
-## 6. Other future plans
+## 6. Mailbox (planned for v1.2)
+
+Owner's request: a **mailbox** in the app where each user receives information from the developer, for example **what's new** after an update, **maintenance announcements**, and other news. Each user can **delete messages** from their own mailbox.
+
+First thoughts for the discussion, not decisions:
+
+- Data: one table of messages written by the developer (title, body, kind such as update, maintenance, info; published time; optional end time for maintenance notes) and one table per user for what they did with a message (read, deleted). Deleting hides the message for that user only, so one message can be sent to everyone without copying it per user. Delete account removes the user's rows (cascade).
+- Writing messages: not from the app at first. The developer adds them with SQL or a small script (no admin screen, no service key in the browser). Users can only read published messages and change their own read or deleted state (RLS).
+- In the app: an envelope with an unread count (sidebar and the mobile More menu), a list with the newest first, a message view, mark as read, delete. Both languages: a message can have an English and an Indonesian text.
+- Links with other v1.2 items: the character could mention new mail; a "what's new" message could open by itself once after a release.
+- Questions for the owner: should users be able to reply (probably not at first)? Should a maintenance message also show as a banner on every page? Should deleted messages be gone for good or restorable?
+
+## 7. Other future plans
 
 To be added by the owner over time, in later updates. (Empty on purpose.)
 
 ---
 
-## 7. Order and release notes
+## 8. Order and release notes
 
 - v1.0: everything in `V1_PLAN.md`, released.
 - v1.1: planned in `V1_1_PLAN.md`, in this order: Pomodoro timer, delete account, greeting footer card, anime character, notes wall.
-- v1.2: AI integration (section 3, with the chat placeholder from v1.1 as the entry point), semester statistics (section 4), and the Google Drive API for the file manager (section 5). Each needs a design discussion and the owner's approval first.
+- v1.2: AI integration (section 3, with the chat placeholder from v1.1 as the entry point), semester statistics (section 4), the Google Drive API for the file manager (section 5), and the mailbox (section 6). Each needs a design discussion and the owner's approval first.
