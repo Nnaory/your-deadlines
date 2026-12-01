@@ -87,7 +87,7 @@ export type Translator = {
 
 export function createTranslator(language: Language): Translator {
   const dictionary = dictionaries[language];
-  const t = (key: MessageKey, values?: Values) => fill(dictionary[key] ?? en[key], values);
+  const t = (key: MessageKey, values?: Values) => fill(dictionary[key] ?? en[key] ?? key, values);
   const locale = LOCALES[language];
   const fmt: DateFormats = {
     long: (date) => formatLongDate(date, locale),
