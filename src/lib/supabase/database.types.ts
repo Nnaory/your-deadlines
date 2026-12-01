@@ -400,6 +400,7 @@ export type Database = {
     };
     Functions: {
       create_semester: { Args: { p_courses: Json; p_number: number }; Returns: string };
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

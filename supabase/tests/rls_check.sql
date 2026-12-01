@@ -242,6 +242,54 @@ begin
   select count(*) into n from public.courses where semester_id = sem_a;
   if n <> 0 then raise exception 'RLS_CHECK_FAILED: courses not cascaded'; end if; checks := checks + 1;
 
+  ---------------------------------------------------------------- delete_my_account
+  -- fresh data for both users (as postgres)
+  insert into public.semesters (user_id, number) values (user_a, 7), (user_b, 7);
+  insert into public.courses (semester_id, name, code, sks)
+    select id, 'Del', 'DEL1', 2 from public.semesters where number = 7 and user_id in (user_a, user_b);
+  insert into public.profiles (user_id, display_name) values (user_a, 'A'), (user_b, 'B')
+    on conflict (user_id) do nothing;
+  insert into public.notes (user_id, note_date, body) values (user_a, '2026-12-01', 'a'), (user_b, '2026-12-01', 'b');
+  insert into public.user_settings (user_id, language) values (user_a, 'en'), (user_b, 'en')
+    on conflict (user_id) do nothing;
+
+  -- anon cannot call it
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  execute 'set local role anon';
+  failed := false;
+  begin perform public.delete_my_account(); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: anon can call delete_my_account'; end if; checks := checks + 1;
+  execute 'reset role';
+
+  -- A deletes A
+  perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.delete_my_account();
+  execute 'reset role';
+
+  select count(*) into n from auth.users where id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A still in auth.users after delete_my_account'; end if; checks := checks + 1;
+  select count(*) into n from public.semesters where user_id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A semesters remain'; end if; checks := checks + 1;
+  select count(*) into n from public.courses c where not exists (select 1 from public.semesters s where s.id = c.semester_id);
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: orphan courses remain'; end if; checks := checks + 1;
+  select count(*) into n from public.profiles where user_id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A profile remains'; end if; checks := checks + 1;
+  select count(*) into n from public.notes where user_id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A notes remain'; end if; checks := checks + 1;
+  select count(*) into n from public.user_settings where user_id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A settings remain'; end if; checks := checks + 1;
+
+  -- B is untouched
+  select count(*) into n from auth.users where id = user_b;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: B was deleted too'; end if; checks := checks + 1;
+  select count(*) into n from public.semesters where user_id = user_b;
+  if n < 1 then raise exception 'RLS_CHECK_FAILED: B semesters were deleted'; end if; checks := checks + 1;
+  select count(*) into n from public.profiles where user_id = user_b;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: B profile was deleted'; end if; checks := checks + 1;
+  select count(*) into n from public.notes where user_id = user_b;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: B notes were deleted'; end if; checks := checks + 1;
+
   raise exception 'RLS_CHECK_PASSED (% checks)', checks;
 end;
 $$;

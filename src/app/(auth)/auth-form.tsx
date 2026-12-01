@@ -7,11 +7,14 @@ import { Credit } from "@/components/brand/credit";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { buttonClasses } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
+import type { MessageKey } from "@/lib/i18n";
 import type { AuthFormState } from "./actions";
 
 type AuthFormProps = {
   mode: "login" | "signup";
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
+  /** A short confirmation shown above the form, for example after an account was deleted. */
+  notice?: MessageKey;
 };
 
 const COPY = {
@@ -35,7 +38,7 @@ const COPY = {
   },
 } as const;
 
-export function AuthForm({ mode, action }: AuthFormProps) {
+export function AuthForm({ mode, action, notice }: AuthFormProps) {
   const { t, tm } = useT();
   const [state, formAction, pending] = useActionState(action, {});
   const copy = COPY[mode];
@@ -96,6 +99,7 @@ export function AuthForm({ mode, action }: AuthFormProps) {
               </p>
             )}
             {state.message && <p className="text-success">{tm(state.message)}</p>}
+            {notice && !state.error && !state.message && <p className="text-success">{t(notice)}</p>}
           </div>
 
           <button type="submit" disabled={pending} className={buttonClasses("primary")}>

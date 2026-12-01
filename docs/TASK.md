@@ -245,12 +245,13 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - Decisions as built: settings are saved when the field is left (Tab or Enter), so typing "500" does not pass through 5 and 50; Reset restarts the current phase; the next phase never starts by itself
 
 ### 2. Delete account
-- [ ] 2.1 Migration: `delete_my_account()` (`security definer`, fixed `search_path`, no arguments, execute for `authenticated` only) (needs the owner's approval to apply)
-- [ ] 2.2 `db:check`: user A deleted leaves no rows in any table, user B untouched, anon cannot call it
-- [ ] 2.3 Server action: verify password, remove every object in the user's `avatars` folder (stop on failure), call the function, sign out, clear cookie
-- [ ] 2.4 Settings "Danger zone": dialog with a plain warning, email and password fields, field errors, redirect to login with "Account deleted"
-- [ ] 2.5 Client cleanup of the app's `localStorage` keys; both languages; accessibility
-- [ ] 2.6 End-to-end run with a temporary account that has a photo and notes (bucket empty, sign-in fails, no rows); temporary account removed
+- [x] 2.1 Migration 20261201031853_delete_my_account.sql applied with the owner's go-ahead: `delete_my_account()` (`security definer`, fixed `search_path`, no arguments, execute for `authenticated` only) (needs the owner's approval to apply)
+- [x] 2.2 `db:check` now 61 checks (11 new): user A deleted leaves no rows, user B untouched, anon cannot call it
+- [x] 2.3 Server action: verify password, remove every object in the user's `avatars` folder (stop on failure), call the function, sign out, clear cookie
+- [x] 2.4 Settings "Danger zone": dialog with a plain warning, email and password fields, field errors, redirect to login with "Account deleted"
+- [x] 2.5 Client cleanup of the app's `localStorage` keys; both languages; accessibility
+- [x] 2.6 End-to-end run in Edge with a temporary account that had a photo, a note, and demo data (run twice): wrong email keeps the button disabled, wrong password shows an error and changes nothing, correct data redirects to `/login?deleted=1` with the notice, session cookies and the Pomodoro data of the browser are gone, sign-in with the old account fails, the account row, its note, and its photo object are gone from the database and Storage, the owner's data is untouched. axe 0 violations on the dialog (English and Indonesian). Temporary account removed
+- Decisions as built: the server action redirects itself (so no page of the deleted account is rendered again); the login page clears the browser's Pomodoro data when it shows the notice; the dialog starts with focus on the email field (the shared Dialog behavior), not on Cancel
 
 ### 3. Greeting footer card (no images yet)
 - [ ] 3.1 Fixed footer card on every workspace page: above the content, bottom and toward the right, small; above the bottom nav on mobile; bottom padding so nothing is covered

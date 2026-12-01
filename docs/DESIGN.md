@@ -921,4 +921,4 @@ Rencana lengkap ada di `V1_1_PLAN.md`. Bagian ini hanya aturan tampilan dan gera
 
 ### 21.4 Hapus akun
 
-- Kartu "Danger zone" di bagian bawah Settings, dengan batas jelas dan ikon peringatan (bukan hanya warna merah). Dialog berisi penjelasan singkat apa yang dihapus (semua data dan foto profil), bahwa ini tidak bisa dibatalkan, kolom email dan kata sandi, serta tombol hapus yang baru aktif setelah email cocok. Fokus awal pada tombol Batal.
+- Kartu "Danger zone" di bagian bawah Settings, dengan batas jelas dan ikon peringatan (bukan hanya warna merah). Dialog berisi penjelasan singkat apa yang dihapus (semua data dan foto profil), bahwa ini tidak bisa dibatalkan, kolom email dan kata sandi, serta tombol hapus yang baru aktif setelah email cocok. Fokus awal pada kolom email (perilaku bawaan Dialog).

@@ -6,6 +6,7 @@ import { SignOutButton } from "@/components/shell/sign-out-button";
 import { ThemeSelector } from "@/components/theme/theme-selector";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { DeleteAccount } from "./delete-account";
 import { requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 
@@ -52,6 +53,7 @@ async function SettingsContent() {
             <SignOutButton />
           </div>
         </section>
+        {user.email && <DeleteAccount email={user.email} />}
         <section aria-labelledby="about-heading">
           <h2 id="about-heading" className="sr-only">
             {t("about.title")}
