@@ -296,9 +296,11 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - [x] New route `/auth/confirm` (token hash, works on another device); sign-up sends the language in the user metadata
 - [ ] (later version) Custom SMTP: the owner chooses a provider (Brevo, Gmail SMTP, or Resend with an own domain) and creates the account. Needed both to send to anyone outside the project team and to use the own template on this free-tier project. Then: secrets in `.env.local`, uncomment `smtp` and `template` in `supabase/config.jsonc`, `npx supabase config push`, one real sign-up test
 
-### Release v1.1.0
-- [ ] All five items reviewed by the owner; `typecheck`, `lint`, `i18n:check`, `build`, `db:check` pass; docs updated; temporary test accounts removed
-- [ ] Push to `main` (Vercel deploys) and tag `v1.1.0`, only after the owner's go-ahead
+### Release v1.1.0 (done)
+- [x] All items reviewed by the owner; `typecheck`, `lint`, `i18n:check`, `build`, `db:check` (78) pass; docs updated; temporary test accounts removed
+- [x] Pushed to `main` with the owner's go-ahead; Vercel deployed to https://your-deadlines.vercel.app
+- [x] Checked on the live site with a temporary account: sign-up without email confirmation, sign-in, dashboard with the greeting card, character picture, and Pomodoro, the wall popup, Settings danger zone, and delete account (which also removed the temporary account and its rows); axe 0 violations on the dashboard and the wall; no page errors
+- [x] Git tag `v1.1.0`
 
 ### Future plans (v1.2 and later, recorded in `docs/FUTURE.md`)
 - AI question and answer (needs a discussion first): Gemini API, how the AI finds information in the database, privacy and limits; the v1.1 chat placeholder is its entry point
