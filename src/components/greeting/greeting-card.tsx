@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { ChatPopup } from "@/components/chat/chat-popup";
 import Link from "next/link";
 import { ChevronDown, Flame, Send, TriangleAlert } from "lucide-react";
 import { findUrgent } from "@/lib/deadlines/urgent";
@@ -147,6 +148,8 @@ function CardBody({ name, phraseIndex, today, hour, doneCount, panic, levelText,
   const { t, tp } = useT();
   const { shown, base, speech, typed, speaking, click, reducedMotion } = useCharacter({ panic, hour, today, doneCount });
 
+  const [chatFrom, setChatFrom] = useState<DOMRect | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const fx = !reducedMotion && speech ? (FX_FOR[speech.emotion] ?? null) : null;
   const mood = !reducedMotion && !fx ? (base === "worried" ? "worried" : base === "angry" ? "angry" : base === "sleepy" ? "sleepy" : null) : null;
   const greeting = `${t(greetingKey(hour))}${name ? `, ${name.split(" ")[0]}` : ""}.`;
@@ -178,6 +181,7 @@ function CardBody({ name, phraseIndex, today, hour, doneCount, panic, levelText,
         )}
 
         <div
+          ref={cardRef}
           className={`relative min-h-[calc(var(--cw)*0.62)] rounded-2xl border p-4 pr-[calc(var(--cw)-0.5rem)] shadow-lg ${
             panic ? `${panic === 2 ? "expr-alert-hot" : "expr-alert"} border-danger bg-danger text-accent-contrast` : "border-line bg-surface-raised"
           }`}
@@ -202,24 +206,16 @@ function CardBody({ name, phraseIndex, today, hour, doneCount, panic, levelText,
             <>
               <p className="font-display text-base leading-tight font-semibold lg:text-lg">{greeting}</p>
               <p className="mt-1 text-sm text-ink-secondary">{t(`gr.${phraseIndex}` as MessageKey)}</p>
-              {/* Chat is planned for the AI helper (docs/FUTURE.md). Nothing here can be used yet. */}
-              <div className="mt-3 flex items-center gap-1.5">
-                <input
-                  type="text"
-                  disabled
-                  aria-label={t("chat.label")}
-                  placeholder={t("chat.placeholder")}
-                  className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface-muted px-2.5 text-xs text-ink-secondary placeholder:text-ink-secondary"
-                />
-                <button
-                  type="button"
-                  disabled
-                  aria-label={t("chat.send")}
-                  className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-muted text-ink-secondary"
-                >
-                  <Send aria-hidden="true" className="size-4" />
-                </button>
-              </div>
+              {/* Opens the chat with the character (docs/V1_2_PLAN.md section 7). It looks like a field and is a button. */}
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setChatFrom(cardRef.current?.getBoundingClientRect() ?? new DOMRect())}
+                className="mt-3 flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-line-input bg-surface px-2.5 text-left text-xs text-ink-secondary hover:border-ink-secondary"
+              >
+                <span className="min-w-0 flex-1 truncate">{t("chat.placeholder")}</span>
+                <Send aria-hidden="true" className="size-4 shrink-0 text-accent" />
+              </button>
             </>
           )}
         </div>
@@ -245,6 +241,7 @@ function CardBody({ name, phraseIndex, today, hour, doneCount, panic, levelText,
           <ChevronDown aria-hidden="true" className="size-4" />
         </button>
       </div>
+      {chatFrom && <ChatPopup from={chatFrom} onClose={() => setChatFrom(null)} />}
     </aside>
   );
 }

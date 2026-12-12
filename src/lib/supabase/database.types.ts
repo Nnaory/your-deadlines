@@ -38,6 +38,28 @@ export type Database = {
           },
         ];
       };
+      chat_usage: {
+        Row: {
+          busy_until: string | null;
+          count: number;
+          day: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          busy_until?: string | null;
+          count?: number;
+          day: string;
+          user_id: string;
+        };
+        Update: {
+          busy_until?: string | null;
+          count?: number;
+          day?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       courses: {
         Row: {
           code: string;
@@ -453,6 +475,7 @@ export type Database = {
       user_settings: {
         Row: {
           active_semester_id: string | null;
+          ai_enabled: boolean;
           created_at: string;
           language: string;
           updated_at: string;
@@ -461,6 +484,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           active_semester_id?: string | null;
+          ai_enabled?: boolean;
           created_at?: string;
           language?: string;
           updated_at?: string;
@@ -468,6 +492,7 @@ export type Database = {
         };
         Update: {
           active_semester_id?: string | null;
+          ai_enabled?: boolean;
           created_at?: string;
           language?: string;
           updated_at?: string;
@@ -488,8 +513,11 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      begin_chat_question: { Args: Record<PropertyKey, never>; Returns: string };
+      chat_questions_left: { Args: Record<PropertyKey, never>; Returns: number };
       create_semester: { Args: { p_courses: Json; p_number: number }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      finish_chat_question: { Args: { p_ok: boolean }; Returns: number };
       mark_mailbox_read: { Args: { p_id: string }; Returns: undefined };
       place_note: { Args: { p_id: string; p_x: number; p_y: number }; Returns: undefined };
       record_class_attendance: {

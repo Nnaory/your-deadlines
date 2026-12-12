@@ -2,8 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { LAST_SEEN_COOKIE, LAST_SEEN_COOKIE_MAX_AGE_S, checkSessionActivity } from "@/lib/auth/session-activity";
 
-/** Routes reachable without a session. */
-const PUBLIC_PATHS = ["/login", "/signup", "/auth"];
+/** Routes reachable without a session. `/api` checks the session itself and answers 401 instead of a redirect. */
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/api"];
 /** Routes that a signed-in user has no reason to see. */
 const GUEST_ONLY_PATHS = ["/login", "/signup"];
 

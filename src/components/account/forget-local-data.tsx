@@ -21,6 +21,11 @@ export function ForgetLocalData() {
         // nothing to clear
       }
     }
+    try {
+      window.sessionStorage.removeItem("yd-chat");
+    } catch {
+      // nothing to clear
+    }
   }, []);
   return null;
 }

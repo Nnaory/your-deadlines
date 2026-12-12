@@ -6,6 +6,8 @@ import { SignOutButton } from "@/components/shell/sign-out-button";
 import { ThemeSelector } from "@/components/theme/theme-selector";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { AiSwitch } from "@/components/chat/ai-switch";
+import { getChatStatus } from "@/lib/data/chat";
 import { DangerZone } from "./delete-account";
 import { requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
@@ -21,7 +23,7 @@ export default function SettingsPage() {
 }
 
 async function SettingsContent() {
-  const [user, { t }] = await Promise.all([requireUser(), getT()]);
+  const [user, { t }, chat] = await Promise.all([requireUser(), getT(), getChatStatus()]);
 
   return (
     <>
@@ -40,6 +42,14 @@ async function SettingsContent() {
           </h2>
           <p className="mb-4 text-sm text-ink-secondary">{t("settings.languageHelp")}</p>
           <LanguageSwitch compact />
+        </section>
+
+        <section aria-labelledby="ai-heading" className="rounded-xl border border-line bg-surface p-6">
+          <h2 id="ai-heading" className="mb-1 font-display text-xl font-semibold">
+            {t("ai.title")}
+          </h2>
+          <p className="mb-4 text-sm text-ink-secondary">{t("ai.body")}</p>
+          <AiSwitch enabled={chat.enabled} />
         </section>
 
         <section aria-labelledby="account-heading" className="rounded-xl border border-line bg-surface p-6">

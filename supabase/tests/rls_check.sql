@@ -471,6 +471,78 @@ begin
     execute 'reset role';
   end;
 
+  ---------------------------------------------------------------- AI chat: ai_enabled and chat_usage
+  declare
+    r text; left_n int;
+  begin
+    perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    insert into public.user_settings (user_id) values (user_a) on conflict (user_id) do nothing;
+    if (select ai_enabled from public.user_settings where user_id = user_a) then
+      raise exception 'RLS_CHECK_FAILED: ai_enabled is on by default'; end if; checks := checks + 1;
+
+    select public.chat_questions_left() into left_n;
+    if left_n <> 10 then raise exception 'RLS_CHECK_FAILED: a new user has % questions', left_n; end if; checks := checks + 1;
+
+    select public.begin_chat_question() into r;
+    if r <> 'ok' then raise exception 'RLS_CHECK_FAILED: begin gave %', r; end if; checks := checks + 1;
+    select public.begin_chat_question() into r;
+    if r <> 'busy' then raise exception 'RLS_CHECK_FAILED: a second question at the same time gave %', r; end if; checks := checks + 1;
+
+    select public.finish_chat_question(false) into left_n;
+    if left_n <> 10 then raise exception 'RLS_CHECK_FAILED: a failed question cost one (% left)', left_n; end if; checks := checks + 1;
+
+    for i in 1..10 loop
+      select public.begin_chat_question() into r;
+      if r <> 'ok' then raise exception 'RLS_CHECK_FAILED: question % refused (%)', i, r; end if;
+      perform public.finish_chat_question(true);
+    end loop;
+    select public.chat_questions_left() into left_n;
+    if left_n <> 0 then raise exception 'RLS_CHECK_FAILED: % left after 10', left_n; end if; checks := checks + 1;
+    select public.begin_chat_question() into r;
+    if r <> 'limit' then raise exception 'RLS_CHECK_FAILED: the 11th question gave %', r; end if; checks := checks + 1;
+    perform public.finish_chat_question(true);   -- a direct call cannot go past the limit
+    if (select count from public.chat_usage where user_id = user_a) <> 10 then
+      raise exception 'RLS_CHECK_FAILED: the count went past the limit'; end if; checks := checks + 1;
+
+    if (select day from public.chat_usage where user_id = user_a) <> (now() at time zone 'Asia/Jakarta')::date then
+      raise exception 'RLS_CHECK_FAILED: the day is not the Asia/Jakarta day'; end if; checks := checks + 1;
+
+    failed := false;
+    begin update public.chat_usage set count = 0 where user_id = user_a; exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: A can change the chat usage'; end if; checks := checks + 1;
+    failed := false;
+    begin delete from public.chat_usage where user_id = user_a; exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: A can delete the chat usage'; end if; checks := checks + 1;
+
+    -- reset keeps the usage and turns the chat off
+    update public.user_settings set ai_enabled = true where user_id = user_a;
+    perform public.reset_my_data();
+    if (select ai_enabled from public.user_settings where user_id = user_a) then
+      raise exception 'RLS_CHECK_FAILED: reset kept the AI chat on'; end if; checks := checks + 1;
+    select public.chat_questions_left() into left_n;
+    if left_n <> 0 then raise exception 'RLS_CHECK_FAILED: reset gave questions back (% left)', left_n; end if; checks := checks + 1;
+
+    -- B does not see A and has its own count
+    perform set_config('request.jwt.claims', json_build_object('sub', user_b, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.chat_usage;
+    if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees A chat usage'; end if; checks := checks + 1;
+    select public.chat_questions_left() into left_n;
+    if left_n <> 10 then raise exception 'RLS_CHECK_FAILED: B lost questions (% left)', left_n; end if; checks := checks + 1;
+    execute 'reset role';
+
+    -- anon
+    perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+    execute 'set local role anon';
+    failed := false;
+    begin perform public.begin_chat_question(); exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: anon can call begin_chat_question'; end if; checks := checks + 1;
+    failed := false;
+    begin select count(*) into n from public.chat_usage; exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: anon can read chat usage'; end if; checks := checks + 1;
+    execute 'reset role';
+  end;
+
   ---------------------------------------------------------------- deadlines.completed_at
   declare
     sem_d uuid; dl uuid; t1 timestamptz;
@@ -676,6 +748,8 @@ begin
   if n <> 0 then raise exception 'RLS_CHECK_FAILED: A settings remain'; end if; checks := checks + 1;
   select count(*) into n from public.mailbox_messages where user_id = user_a;
   if n <> 0 then raise exception 'RLS_CHECK_FAILED: A mailbox remains after delete_my_account'; end if; checks := checks + 1;
+  select count(*) into n from public.chat_usage where user_id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A chat usage remains after delete_my_account'; end if; checks := checks + 1;
   select count(*) into n from public.mailbox_messages where user_id = user_b;
   if n <> 1 then raise exception 'RLS_CHECK_FAILED: B mailbox touched by delete_my_account'; end if; checks := checks + 1;
 

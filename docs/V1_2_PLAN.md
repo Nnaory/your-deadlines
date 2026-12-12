@@ -285,6 +285,8 @@ What goes into the snapshot (and what does not):
 
 ### 7.4 Daily limit **(agent)**
 
+**As built:** the database counts only finished answers (`begin_chat_question` before, `finish_chat_question(ok)` after) instead of spending first and giving back, because a give-back function could be called by the user to get more questions. One question at a time per user keeps parallel requests from passing the limit. The model is `gemini-3.5-flash-lite` with "minimal" thinking and `gemini-3.6-flash` as a fallback (both free tier), checked in the official docs in December 2026; `gemini-4-hydrogen` was too slow on the free tier in the first real run. The character introduces herself as Nao (owner's request).
+
 - Table `chat_usage`: `user_id`, `day` (date), `count`; primary key `(user_id, day)`; `on delete cascade`. RLS: a user can read their own row; changing it is only through the function `consume_chat_question()`.
 - The function adds one, and **refuses at 10**, in one atomic statement (no race with two tabs). The day is calculated in the database in the **`Asia/Jakarta` time zone** **[decided]** (the owner is in Indonesia; **proposal**; the alternative is UTC, which resets at 07:00 local time).
 - The count is spent **before** the Gemini call and is **given back** if the call fails on our side (network, key, timeout) so a technical error does not cost the user a question.
