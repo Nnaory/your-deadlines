@@ -79,6 +79,7 @@ export type Database = {
       };
       deadlines: {
         Row: {
+          completed_at: string | null;
           created_at: string;
           due_date: string;
           due_time: string | null;
@@ -92,6 +93,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          completed_at?: string | null;
           created_at?: string;
           due_date: string;
           due_time?: string | null;
@@ -104,6 +106,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          completed_at?: string | null;
           created_at?: string;
           due_date?: string;
           due_time?: string | null;

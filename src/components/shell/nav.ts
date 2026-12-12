@@ -1,5 +1,6 @@
 import type { MessageKey } from "@/lib/i18n";
 import {
+  BarChart3,
   BookOpen,
   CalendarDays,
   ClipboardCheck,
@@ -27,6 +28,7 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/courses", labelKey: "nav.courses", icon: BookOpen },
   { href: "/files", labelKey: "nav.files", icon: FolderOpen },
   { href: "/attendance", labelKey: "nav.attendance", icon: ClipboardCheck },
+  { href: "/statistics", labelKey: "nav.statistics", icon: BarChart3 },
 ];
 
 export const SEMESTERS_NAV: NavItem = {
@@ -52,6 +54,7 @@ export const MORE_NAV: NavItem[] = [
   MAIN_NAV[3],
   MAIN_NAV[4],
   MAIN_NAV[5],
+  MAIN_NAV[6],
   PROFILE_NAV,
   SEMESTERS_NAV,
   SETTINGS_NAV,

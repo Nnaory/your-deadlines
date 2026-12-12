@@ -399,6 +399,36 @@ begin
   delete from public.semesters where user_id in (user_a, user_b) and number = 9;
   delete from public.notes where user_id = user_b and body = 'rb';
 
+  ---------------------------------------------------------------- deadlines.completed_at
+  declare
+    sem_d uuid; dl uuid; t1 timestamptz;
+  begin
+    perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    insert into public.semesters (number) values (12) returning id into sem_d;
+    insert into public.deadlines (semester_id, title, due_date) values (sem_d, 'Open one', '2026-12-20') returning id into dl;
+    select completed_at into t1 from public.deadlines where id = dl;
+    if t1 is not null then raise exception 'RLS_CHECK_FAILED: an open deadline has completed_at'; end if; checks := checks + 1;
+
+    update public.deadlines set is_done = true where id = dl;
+    select completed_at into t1 from public.deadlines where id = dl;
+    if t1 is null then raise exception 'RLS_CHECK_FAILED: marking done did not set completed_at'; end if; checks := checks + 1;
+
+    update public.deadlines set title = 'Renamed', completed_at = '2000-01-01' where id = dl;
+    if (select completed_at from public.deadlines where id = dl) is distinct from t1 then
+      raise exception 'RLS_CHECK_FAILED: completed_at changed by a client update'; end if; checks := checks + 1;
+
+    update public.deadlines set is_done = false where id = dl;
+    if (select completed_at from public.deadlines where id = dl) is not null then
+      raise exception 'RLS_CHECK_FAILED: reopening kept completed_at'; end if; checks := checks + 1;
+
+    insert into public.deadlines (semester_id, title, due_date, is_done, completed_at) values (sem_d, 'Done at once', '2026-12-20', true, '2000-01-01') returning id into dl;
+    select completed_at into t1 from public.deadlines where id = dl;
+    if t1 is null or t1 < now() - interval '1 minute' then raise exception 'RLS_CHECK_FAILED: insert done did not use now() (%)', t1; end if; checks := checks + 1;
+    execute 'reset role';
+    delete from public.semesters where id = sem_d;
+  end;
+
   ---------------------------------------------------------------- schedule_checks and record_class_attendance
   declare
     sem_c uuid; crs_c uuid; crs_o uuid; ev uuid; ev_study uuid; m1 uuid; m2 uuid; m3 uuid; m4 uuid; m_other uuid; st text; d date; z int;

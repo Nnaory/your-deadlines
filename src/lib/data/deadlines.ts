@@ -11,9 +11,11 @@ export type Deadline = {
   priority: Priority;
   is_done: boolean;
   notes: string | null;
+  /** When it was marked done (set by the database). Null when open, or done before v1.2. */
+  completed_at: string | null;
 };
 
-const COLUMNS = "id, title, due_date, due_time, priority, is_done, notes";
+const COLUMNS = "id, title, due_date, due_time, priority, is_done, notes, completed_at";
 
 /** All deadlines of one semester. RLS scopes to the signed-in user. Grouping happens in the UI. */
 export async function listDeadlines(semesterId: string): Promise<Deadline[]> {
