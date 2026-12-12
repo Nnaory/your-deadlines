@@ -302,7 +302,7 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - [x] Checked on the live site with a temporary account: sign-up without email confirmation, sign-in, dashboard with the greeting card, character picture, and Pomodoro, the wall popup, Settings danger zone, and delete account (which also removed the temporary account and its rows); axe 0 violations on the dashboard and the wall; no page errors
 - [x] Git tag `v1.1.0`
 
-## v1.2 (planned, not started; full plan in `docs/V1_2_PLAN.md`)
+## v1.2 (built, reviewed task by task; release v1.2.0 waits for the owner's go-ahead; full plan in `docs/V1_2_PLAN.md`)
 
 Order: small and self-contained first, then the data feature the others read, then the riskiest one. One task at a time, then owner review. Items marked **(agent)** in the plan were decided by the agent as the owner asked. Items marked **[?]** in the plan were answered by the owner (see "Decisions for v1.2" below). Every migration needs the owner's approval before it is applied; back up first. Dropped from v1.2: the Google Drive API (moved to `docs/FUTURE.md`).
 
@@ -362,8 +362,10 @@ Order: small and self-contained first, then the data feature the others read, th
 - Note for the release: `GEMINI_API_KEY` must also be added to the Vercel project (server only) by the owner; without it the live chat shows "not set up"
 
 ### 7. README and release v1.2.0
-- [ ] 7.1 New `README.md` (see `V1_2_PLAN.md` section 8); the owner provides or approves screenshots
-- [ ] 7.2 Docs up to date; `typecheck`, `lint`, `i18n:check`, `build`, `db:check` pass; temporary accounts removed
+- [x] 7.1 New `README.md` (see `V1_2_PLAN.md` section 8); the owner provides or approves screenshots
+  - Built: README in English with five screenshots in `docs/screenshots/` (demo data, approved by the owner), features, stack, local setup, scripts, structure, data and security, credits, license. `LICENSE`: MIT for the code (owner asked for a license); the character images in `public/characters/` are excluded, all rights reserved by Nnaory
+- [x] 7.2 Docs up to date; `typecheck`, `lint`, `i18n:check`, `build`, `db:check` pass; temporary accounts removed
+  - Checked: typecheck, lint, i18n:check (845 keys, 0 unused), build, `db:check` (158 checks), all script tests; no test accounts left (only the owner's account)
 - [ ] 7.3 Push to `main` and tag `v1.2.0` only after the owner's go-ahead; check the live site with a temporary account
 
 ### Additions to v1.2 (added by the owner later; details and open questions in `docs/V1_2_PLAN.md` section 11)

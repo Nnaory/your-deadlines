@@ -166,7 +166,7 @@ Rekomendasi pasangan font:
 | UI / body | **DM Sans** | Bersih, modern, mudah dibaca |
 | Numeric metadata / code | **IBM Plex Mono** | Presisi untuk waktu, kode, dan angka tertentu |
 
-**Perubahan v1.2 (permintaan owner, diputuskan):** **Ubuntu** untuk judul, menu, nama tugas, dan teks UI; **JetBrains Mono** untuk angka, tanggal deadline, jam, label semester, dan badge prioritas (tabular, menggantikan IBM Plex Mono); font **quote tetap Newsreader**. DM Sans dihapus. Ubuntu tidak punya bobot 600, jadi pakai 400, 500, 700. Rencana lengkap di `docs/V1_2_PLAN.md` bagian 11.1. Tabel di atas tetap sebagai catatan keadaan v1.0 dan v1.1 sampai perubahan ini dibangun.
+**Perubahan v1.2 (permintaan owner, diputuskan):** **Ubuntu** untuk judul, menu, nama tugas, dan teks UI; **JetBrains Mono** untuk angka, tanggal deadline, jam, label semester, dan badge prioritas (tabular, menggantikan IBM Plex Mono); font **quote tetap Newsreader**. DM Sans dihapus. Ubuntu tidak punya bobot 600, jadi pakai 400, 500, 700. Rencana lengkap di `docs/V1_2_PLAN.md` bagian 11.1. Tabel di atas tetap sebagai catatan keadaan v1.0 dan v1.1. **Sudah dibangun di v1.2** (token `--font-sans`, `--font-display`, `--font-mono`, `--font-quote` di `src/app/globals.css`; `font-semibold` dipetakan ke 700). Format tanggal bahasa Inggris: hari, bulan, tanggal, tahun.
 
 Gunakan font dengan fallback system yang sesuai. Bila memakai Google Fonts melalui Next.js, muat font melalui `next/font/google` agar lebih terkontrol dan tidak menambah ketergantungan pada pemanggilan font eksternal saat runtime.
 

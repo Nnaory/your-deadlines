@@ -744,7 +744,7 @@ Full plan in `V1_1_PLAN.md`. Summary:
 
 Feature boundaries (section 12) still apply: none of these may create links between Schedule, Deadlines, and Files. The footer card only reads deadlines.
 
-# 19. Features for v1.2 (planned, not built)
+# 19. Features for v1.2 (built; the state as built is in `TASK.md`)
 
 Full plan, flows, limits, and checks are in `V1_2_PLAN.md`. Summary:
 
@@ -755,6 +755,10 @@ Full plan, flows, limits, and checks are in `V1_2_PLAN.md`. Summary:
 - **19.5 Mailbox.** A page with its own sidebar entry and an unread count. Text messages from the developer (what's new, maintenance, other news). Users cannot reply. No banner, no images. A deleted message is gone for good.
 - **19.6 AI chat with Gemini.** A chat popup opened from the greeting card, like the notes wall. The character answers questions about the user's own data in the app and refuses other topics. 10 questions a day. Off until the user turns it on in Settings. Read only.
 - **19.7 README.** The repository's README is rewritten.
+- **19.8 Fonts and dates (added by the owner).** Ubuntu for headings, menus, task names, and text; JetBrains Mono (tabular digits) for numbers, dates, times, semester labels, and priority; the quote keeps Newsreader. English dates read weekday, month, day, year; the schedule list shows one date per group.
+- **19.9 Sign-out of old sessions (added by the owner).** A browser that has not been used for more than 7 days is signed out on its next visit, with a short notice on the login page. Closing the browser does not sign out.
+
+Changes made during the build (owner's review): the **mailbox** is an envelope icon in the header that opens a popup with the messages, not a page or a menu entry; the **AI chat** character is called **Nao** and introduces herself; attendance can be recorded for a class that already passed, never for one that has not started, and a recorded class can be changed.
 
 Feature boundaries (section 12) still apply, with the one exception in 19.3.
 
