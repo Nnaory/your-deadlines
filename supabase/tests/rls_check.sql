@@ -399,6 +399,78 @@ begin
   delete from public.semesters where user_id in (user_a, user_b) and number = 9;
   delete from public.notes where user_id = user_b and body = 'rb';
 
+  ---------------------------------------------------------------- mailbox
+  declare
+    msg_a uuid; msg_b uuid;
+  begin
+    -- as postgres (like mail:send): one copy each
+    insert into public.mailbox_messages (user_id, kind, title_en, body_en) values (user_a, 'update', 'Hello A', 'Body A') returning id into msg_a;
+    insert into public.mailbox_messages (user_id, kind, title_en, title_id, body_en, body_id) values (user_b, 'info', 'Hello B', 'Halo B', 'Body B', 'Isi B') returning id into msg_b;
+
+    failed := false;
+    begin insert into public.mailbox_messages (user_id, title_en, body_en) values (user_a, repeat('x', 121), 'b'); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a 121 character title accepted'; end if; checks := checks + 1;
+    failed := false;
+    begin insert into public.mailbox_messages (user_id, title_en, body_en) values (user_a, 't', repeat('x', 2001)); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a 2001 character body accepted'; end if; checks := checks + 1;
+    failed := false;
+    begin insert into public.mailbox_messages (user_id, title_en, body_en) values (user_a, '  ', 'b'); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: an empty title accepted'; end if; checks := checks + 1;
+    failed := false;
+    begin insert into public.mailbox_messages (user_id, kind, title_en, body_en) values (user_a, 'banner', 't', 'b'); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: an unknown kind accepted'; end if; checks := checks + 1;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    select count(*) into n from public.mailbox_messages;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: A sees % messages', n; end if; checks := checks + 1;
+
+    failed := false;
+    begin insert into public.mailbox_messages (user_id, title_en, body_en) values (user_a, 'self', 'made'); exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: A can write a message'; end if; checks := checks + 1;
+    failed := false;
+    begin update public.mailbox_messages set title_en = 'changed' where id = msg_a; exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: A can change a message'; end if; checks := checks + 1;
+
+    perform public.mark_mailbox_read(msg_a);
+    perform public.mark_mailbox_read(msg_b);   -- B's message: no effect
+    execute 'reset role';
+    select count(*) into n from public.mailbox_messages where id = msg_a and read_at is not null;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: mark_mailbox_read did not mark A message'; end if; checks := checks + 1;
+    select count(*) into n from public.mailbox_messages where id = msg_b and read_at is null;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: A marked B message as read'; end if; checks := checks + 1;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    delete from public.mailbox_messages where id = msg_b;   -- not visible: removes nothing
+    delete from public.mailbox_messages where id = msg_a;
+    execute 'reset role';
+    select count(*) into n from public.mailbox_messages where id = msg_b;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: A deleted B message'; end if; checks := checks + 1;
+    select count(*) into n from public.mailbox_messages where id = msg_a;
+    if n <> 0 then raise exception 'RLS_CHECK_FAILED: A message not removed for good'; end if; checks := checks + 1;
+
+    -- reset keeps the mailbox
+    insert into public.mailbox_messages (user_id, title_en, body_en) values (user_a, 'Kept', 'after reset');
+    perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    perform public.reset_my_data();
+    execute 'reset role';
+    select count(*) into n from public.mailbox_messages where user_id = user_a;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: reset removed the mailbox'; end if; checks := checks + 1;
+
+    -- anon
+    perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+    execute 'set local role anon';
+    failed := false;
+    begin select count(*) into n from public.mailbox_messages; exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: anon can read the mailbox'; end if; checks := checks + 1;
+    failed := false;
+    begin perform public.mark_mailbox_read(msg_b); exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: anon can call mark_mailbox_read'; end if; checks := checks + 1;
+    execute 'reset role';
+  end;
+
   ---------------------------------------------------------------- deadlines.completed_at
   declare
     sem_d uuid; dl uuid; t1 timestamptz;
@@ -602,6 +674,10 @@ begin
   if n <> 0 then raise exception 'RLS_CHECK_FAILED: A notes remain'; end if; checks := checks + 1;
   select count(*) into n from public.user_settings where user_id = user_a;
   if n <> 0 then raise exception 'RLS_CHECK_FAILED: A settings remain'; end if; checks := checks + 1;
+  select count(*) into n from public.mailbox_messages where user_id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A mailbox remains after delete_my_account'; end if; checks := checks + 1;
+  select count(*) into n from public.mailbox_messages where user_id = user_b;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: B mailbox touched by delete_my_account'; end if; checks := checks + 1;
 
   -- B is untouched
   select count(*) into n from auth.users where id = user_b;

@@ -229,6 +229,8 @@ Because a deleted message must really be removed from the account, each user get
 
 ### 6.3 Screens
 
+**Owner's revision (after the first build):** no Mailbox page and no sidebar or "More" entry. The mailbox is an **envelope icon in the header**, like in most apps, with the unread count. Opening it shows a **popup** with the list of messages and the open message. The text below describes the first build and is kept for the record.
+
 - New sidebar entry **Mailbox** (envelope icon) with an **unread count** badge (a number, not only a dot), and the same in the mobile "More" menu. The count is read with the page data, no polling.
 - The page: a list, newest first (kind label, title, date, an unread mark with text, not color alone), and the message view (title, "Message from the developer", date, the body as **plain text** with line breaks kept; links are shown as text and are not clickable). Opening a message marks it read. A **Delete** button with a confirmation ("This cannot be undone"). Empty state: "No messages."
 - Both languages: the message follows the app language.

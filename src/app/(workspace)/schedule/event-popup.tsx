@@ -86,7 +86,9 @@ export function EventPopup(props: EventPopupProps) {
     <dialog
       ref={ref}
       aria-label={props.target?.event.title}
-      onClose={props.onClose}
+      onClose={(e) => {
+        if (e.target === e.currentTarget) props.onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) props.onClose();
       }}

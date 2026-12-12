@@ -180,6 +180,43 @@ export type Database = {
           },
         ];
       };
+      mailbox_messages: {
+        Row: {
+          body_en: string;
+          body_id: string | null;
+          created_at: string;
+          id: string;
+          kind: string;
+          read_at: string | null;
+          title_en: string;
+          title_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body_en: string;
+          body_id?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          read_at?: string | null;
+          title_en: string;
+          title_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          body_en?: string;
+          body_id?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          read_at?: string | null;
+          title_en?: string;
+          title_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       meetings: {
         Row: {
           course_id: string;
@@ -453,6 +490,7 @@ export type Database = {
     Functions: {
       create_semester: { Args: { p_courses: Json; p_number: number }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      mark_mailbox_read: { Args: { p_id: string }; Returns: undefined };
       place_note: { Args: { p_id: string; p_x: number; p_y: number }; Returns: undefined };
       record_class_attendance: {
         Args: {

@@ -50,7 +50,11 @@ export function Dialog({ open, onClose, title, description, wide = false, childr
       ref={ref}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
-      onClose={onClose}
+      onClose={(event) => {
+        // React passes the close event of a dialog opened inside this one (a confirmation) up to here too.
+        // Only this dialog's own close should close it.
+        if (event.target === event.currentTarget) onClose();
+      }}
       onClick={(event) => {
         // Click on the backdrop (the dialog element itself) closes it.
         if (event.target === event.currentTarget) onClose();

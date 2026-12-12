@@ -13,6 +13,7 @@ import { PageSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireUser } from "@/lib/auth";
+import { MailboxButton } from "@/components/mailbox/mailbox-button";
 import { getProfile } from "@/lib/data/profile";
 import { getT } from "@/lib/i18n/server";
 import { getActiveSemester } from "@/lib/data/semesters";
@@ -66,10 +67,15 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
               <MobileTitle />
             </Suspense>
           </div>
-          <div className="w-40">
-            <Suspense fallback={<Skeleton className="h-11" />}>
-              <SemesterSwitcher compact />
+          <div className="flex items-center gap-1">
+            <Suspense fallback={<span className="size-11" />}>
+              <MailboxButton />
             </Suspense>
+            <div className="w-40">
+              <Suspense fallback={<Skeleton className="h-11" />}>
+                <SemesterSwitcher compact />
+              </Suspense>
+            </div>
           </div>
         </header>
 
