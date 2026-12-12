@@ -457,6 +457,12 @@ The relationship, if needed, should be explicit and minimal.
 
 ---
 
+### Schedule (class) and Attendance and File (exception, v1.2, planned)
+
+By the owner's decision, a Schedule event of category `class` with a course can be connected to the attendance and files of one of that course's meetings, through a small table `schedule_checks` (see "Data for v1.2" in section 19 and `V1_2_PLAN.md` section 4.2). The connection is written only by one function when the user saves the presence box. There is still **no column** between Schedule and Deadline, or between Deadline and File.
+
+---
+
 ## 12. Security / Row-Level Security
 
 Supabase Row-Level Security (RLS) should be used to protect user-owned academic data.
@@ -657,6 +663,9 @@ Each item needs a migration and the owner's approval first (section 15).
 | Pomodoro timer (v1.1) | none (browser only, `localStorage`) | Counts per day stay in the browser. |
 | Delete account (v1.1) | **Built** (migration `20261201031853_delete_my_account.sql`): function `delete_my_account()` (`security definer`, no arguments, `authenticated` only) that deletes the caller's `auth.users` row; existing cascades remove all data | See `V1_1_PLAN.md` section 3. The photo is removed from Storage first, by the app. |
 | Greeting card and character (v1.1) | none (images in `public/characters/`, card state in `localStorage`) | Reads `deadlines` for the panic state. |
-| Semester statistics (v1.2) | probably none (computed from existing tables) | See `FUTURE.md` section 4. |
-| Google Drive API (v1.2) | encrypted storage of OAuth tokens per user | See `FUTURE.md` section 5. Must be removed by delete account. |
-| AI question and answer (later) | probably a usage counter per user and day, and an opt-in flag in `user_settings` | See `FUTURE.md` section 3. |
+| Semester statistics (v1.2) | none for most numbers (computed from existing tables). Optional: `deadlines.completed_at` (nullable, forward only) for "finished on time" (open decision) | See `V1_2_PLAN.md` section 5. Course status for "SKS cleared" is not planned. |
+| Google Drive API (future v1.x, not v1.2) | encrypted storage of OAuth tokens per user | See `FUTURE.md` section 5. Must be removed by delete account. |
+| AI chat (v1.2) | Planned: table `chat_usage` (`user_id`, `day`, `count`, primary key `(user_id, day)`), function `consume_chat_question()` (atomic, refuses at 10 a day), column `user_settings.ai_enabled` (default `false`) | See `V1_2_PLAN.md` section 7. The chat history is not stored. The API key is a server environment variable, not data. |
+| Reset account (v1.2) | Planned: function `reset_my_data()` (`security invoker`, no arguments, `authenticated` only). No new table | See `V1_2_PLAN.md` section 3. Keeps the account, the chat usage, and the mailbox. |
+| Schedule, attendance, and files (v1.2) | Planned: table `schedule_checks` (`schedule_id`, `occurrence_date`, `meeting_id`; primary key `(schedule_id, occurrence_date)`; one check per meeting; meeting of the event's course) and function `record_class_attendance(...)` (`security invoker`, all or nothing) | See `V1_2_PLAN.md` section 4. No new column on `files` or `attendance`. |
+| Mailbox (v1.2) | Planned: table `mailbox_messages` (`user_id`, `kind`, `title_en`, `title_id`, `body_en`, `body_id`, `created_at`, `read_at`; one copy per user; users can select, delete, and mark read only; sending is by a developer script, not from the app) | See `V1_2_PLAN.md` section 6. Deleted means the row is removed. Cascade on delete account. |

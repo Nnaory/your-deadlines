@@ -166,6 +166,8 @@ Rekomendasi pasangan font:
 | UI / body | **DM Sans** | Bersih, modern, mudah dibaca |
 | Numeric metadata / code | **IBM Plex Mono** | Presisi untuk waktu, kode, dan angka tertentu |
 
+**Perubahan v1.2 (permintaan owner, diputuskan):** **Ubuntu** untuk judul, menu, nama tugas, dan teks UI; **JetBrains Mono** untuk angka, tanggal deadline, jam, label semester, dan badge prioritas (tabular, menggantikan IBM Plex Mono); font **quote tetap Newsreader**. DM Sans dihapus. Ubuntu tidak punya bobot 600, jadi pakai 400, 500, 700. Rencana lengkap di `docs/V1_2_PLAN.md` bagian 11.1. Tabel di atas tetap sebagai catatan keadaan v1.0 dan v1.1 sampai perubahan ini dibangun.
+
 Gunakan font dengan fallback system yang sesuai. Bila memakai Google Fonts melalui Next.js, muat font melalui `next/font/google` agar lebih terkontrol dan tidak menambah ketergantungan pada pemanggilan font eksternal saat runtime.
 
 ### 4.2 Hierarki tipografi
@@ -922,3 +924,41 @@ Rencana lengkap ada di `V1_1_PLAN.md`. Bagian ini hanya aturan tampilan dan gera
 ### 21.4 Hapus akun
 
 - Kartu "Danger zone" di bagian bawah Settings, dengan batas jelas dan ikon peringatan (bukan hanya warna merah). Dialog berisi penjelasan singkat apa yang dihapus (semua data dan foto profil), bahwa ini tidak bisa dibatalkan, kolom email dan kata sandi, serta tombol hapus yang baru aktif setelah email cocok. Fokus awal pada kolom email (perilaku bawaan Dialog).
+
+## 22. Rencana v1.2 (belum dibuat)
+
+Rencana lengkap ada di `V1_2_PLAN.md`. Bagian ini hanya aturan tampilan dan gerak.
+
+### 22.1 Karakter 1:1 dan emosi angry
+
+- Gambar persegi 1000 x 1000 px, sepuluh emosi (ditambah `angry`). Aturan penempatan sama seperti 21.1: bagian bawah gambar terpotong di garis bawah kartu, kepala naik melewati garis atas kartu.
+- Kondisi mendesak punya dua tingkat. Kurang dari 3 jam: kartu mencolok, karakter `worried`. Kurang dari 1 jam: kartu tetap mencolok, karakter `angry`, teks lebih tegas, efek tanda marah kecil di dekat kepala dan guncangan lebih kuat. Tingkat ditandai dengan ikon dan teks, bukan hanya warna. Lencana di kartu yang dilipat juga memakai ikon dan teks. Dengan reduced motion efek dan guncangan berhenti, wajah tetap berganti.
+
+### 22.2 Popup detail jadwal dengan dua panel
+
+- Klik acara (di kalender, di daftar sebelah kiri kalender, dan di "Today's schedule" dashboard) membuka kotak detail kecil: judul, tanggal dan jam, lokasi, mata kuliah, kategori, catatan, status centang. Tombol: Edit, Attendance (hanya acara `class` yang punya mata kuliah), dan tombol tutup (X, juga Escape).
+- Menekan Edit atau Attendance menggeser kotak detail sedikit ke kiri, lalu panel yang dipilih (form edit atau kotak presensi) muncul di sebelah kanannya. Menekan tombol yang lain menukar panel. Setiap panel punya tombol tutup sendiri: menutup panel mengembalikan detail ke tengah, menutup detail menutup semuanya. Escape menutup panel dulu, baru detail.
+- Di layar kecil tidak ada tempat untuk dua kotak: panel menggantikan detail di popup yang sama dengan tombol "Back". Dengan reduced motion geseran diganti perubahan langsung.
+- Satu dialog dengan fokus terkunci. Fokus kembali ke acara yang membukanya. Geseran tidak memindahkan fokus kecuali ke judul panel yang baru.
+- Pintasan: tombol ikon "Attendance" (target 44 px, label teks untuk pembaca layar) di setiap acara kelas pada daftar kiri kalender dan di jadwal dashboard. Membukanya langsung menampilkan detail yang sudah bergeser dan kotak presensi terbuka. Acara yang sudah dicentang menampilkan tanda centang dan teks "Attended" atau "Absent", bukan hanya warna. Kelas yang belum mulai: tombol nonaktif dengan alasan singkat.
+- Kotak presensi: judul (acara, tanggal, mata kuliah), dua pilihan besar Present dan Absent, nomor pertemuan, "Files from this class" dengan baris "Add a link" (opsional: kategori, judul, URL), tombol Save, Remove check, dan Close.
+
+### 22.3 Statistik
+
+- Entri baru "Statistics" di sidebar dan di menu "More" mobile. Urutan bagian: Academic overview, Course documentation, Attendance, Deadlines, Academic activity, Semester highlights.
+- Grafik dibuat sendiri dari elemen biasa dan token tema: progress bar, baris batang, dan contribution grid. Tidak ada library grafik. Setiap grafik punya angka sebagai teks. Sel grid punya label teks (tanggal dan nilai) dan tidak memakai warna saja. Data yang belum ada tampil "no data yet", bukan 0. Catatan singkat menjelaskan bahwa jumlah file tugas bukan tanda tugas selesai dan jadwal bukan bukti kehadiran.
+- Kartu sorotan memakai kata netral ("needs attention" dengan alasannya), bukan nilai atau peringkat.
+
+### 22.4 Kotak surat
+
+- Entri "Mailbox" di sidebar dan menu "More" dengan lencana jumlah belum dibaca (angka, bukan hanya titik). Daftar pesan terbaru di atas (label jenis, judul, tanggal, tanda belum dibaca dengan teks). Tampilan pesan: judul, tulisan "Message from the developer", tanggal, isi sebagai teks biasa dengan baris baru dipertahankan, tautan tidak bisa diklik. Tombol Delete dengan konfirmasi "This cannot be undone". Tanpa banner, tanpa gambar, tanpa balasan.
+
+### 22.5 Popup chat AI
+
+- Pola yang sama dengan dinding catatan: popup di atas halaman (halaman di belakang digelapkan), tumbuh dari kartu sapaan (langsung tanpa animasi saat reduced motion), fokus terkunci, tombol tutup terlihat, Escape menutup. Bisa ditutup dan dibuka lagi tanpa kehilangan percakapan (selama tab terbuka). Tombol "New chat" menghapusnya.
+- Isi: gambar karakter dengan emosi mengikuti keadaan (menunggu: thinking, mengetik: talking, selesai: happy atau worried), daftar pesan (pengguna dan karakter dibedakan oleh posisi dan label, bukan hanya warna), kolom ketik, tombol kirim, sisa pertanyaan hari ini ("7 of 10 questions left today"), dan satu baris "The character can be wrong". Jawaban teks biasa, area live region sopan yang diumumkan sekali per jawaban selesai.
+- Keadaan: belum dinyalakan (penjelasan dan tombol menyalakan), mengirim, jawaban, galat, batas harian tercapai, kunci belum diatur.
+
+### 22.6 Reset akun
+
+- Kartu "Reset account" di "Danger zone" Settings, di atas "Delete account", dengan ikon peringatan. Dialog: penjelasan (semua data dihapus, email dan kata sandi tetap, harus masuk lagi), kolom email dan kata sandi, tombol aktif setelah email cocok. Gaya sama seperti 21.4.

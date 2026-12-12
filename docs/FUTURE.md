@@ -1,10 +1,12 @@
-# Future Plans (v1.1 and later)
+# Future Plans (v1.3 and later)
 
-Ideas the owner wants after v1.0 is released. They are recorded here so that nothing is lost. None of them is built. Each needs a design discussion and the owner's approval before any code (`ROADMAP.md` section 13, `ARCHITECTURE.md` section 14). The plan for v1.0 itself is in `V1_PLAN.md`.
+Ideas the owner wants after the current release. They are recorded here so that nothing is lost. None of the items below is built. Each needs a design discussion and the owner's approval before any code (`ROADMAP.md` section 13, `ARCHITECTURE.md` section 14). The plan for v1.0 itself is in `V1_PLAN.md`.
 
 The owner will add more future plans over time, in later updates. Add them to section 8 as they arrive.
 
-**Status update:** the v1.1 items (notes wall, Pomodoro timer, delete account, greeting footer card with an anime character) now have a full plan in `V1_1_PLAN.md`, which replaces the sketches in sections 1 and 2 below. Where they differ, `V1_1_PLAN.md` wins (for example the wall is a fixed-size board with one size for all notes, and the stored notes live in a folder manager inside the board instead of an area beside it). The v1.2 items are in section 3 and sections 4 and 5.
+**Status update (v1.2):** the v1.2 plan is in `V1_2_PLAN.md`. It takes over the AI chat (section 3), semester statistics (section 4), and the mailbox (section 6), and adds reset account, the schedule-attendance-files connection, and a character update. Those three sections stay below with their original discussion, marked as moved. The **Google Drive API (section 5) was removed from v1.2** by the owner and stays here as a future plan. New in this file: the v1.3 plans (section 8) and the admin dashboard (section 9).
+
+**Earlier status update:** the v1.1 items (notes wall, Pomodoro timer, delete account, greeting footer card with an anime character) now have a full plan in `V1_1_PLAN.md`, which replaces the sketches in sections 1 and 2 below. Where they differ, `V1_1_PLAN.md` wins (for example the wall is a fixed-size board with one size for all notes, and the stored notes live in a folder manager inside the board instead of an area beside it). The v1.2 items are in section 3 and sections 4 and 5.
 
 ---
 
@@ -49,7 +51,9 @@ Plan sketch (to be discussed):
 
 Owner's later refinement (v1.1 plan): it is not a main feature, so it gets **no sidebar entry**. It is a **card at the bottom of the dashboard** and a section **"Other features" below the bio in the profile**.
 
-## 3. AI question and answer (planned for v1.2, needs a discussion)
+## 3. AI question and answer (moved to v1.2, see `V1_2_PLAN.md` section 7)
+
+Where the plan differs from the discussion below, `V1_2_PLAN.md` wins. Main changes: a compact snapshot in the prompt replaces function calling for the first version, the chat is a popup like the notes wall, 10 questions per day, off by default with an opt-in switch, and it refuses questions that are not about the app.
 
 The v1.1 greeting card has a disabled **chat placeholder** with an anime character; this is where the AI will plug in (see `V1_1_PLAN.md` section 4). The character's emotions can then follow the answer.
 
@@ -80,7 +84,9 @@ Discussion material (the agent's first thoughts, not decisions):
 
 **Questions for the owner:** read-only is enough at first? Is sending the data to Google acceptable (and with an opt-in)? Which questions matter most (schedule, deadlines, attendance, file links, notes)? A chat page, a small box on the dashboard, or both? Should answers be Indonesian and English following the app language?
 
-## 4. Semester statistics (planned for v1.2)
+## 4. Semester statistics (moved to v1.2, see `V1_2_PLAN.md` section 5)
+
+The owner wrote a full specification (academic overview, course documentation, attendance, deadlines, activity, highlights) with a new sidebar entry. Where it differs from the sketch below, `V1_2_PLAN.md` wins.
 
 Owner's request: **statistics of the semester**. Not designed yet. First thoughts for the discussion, not decisions:
 
@@ -89,7 +95,9 @@ Owner's request: **statistics of the semester**. Not designed yet. First thought
 - It must not create links between Schedule, Deadlines, and Files (`FEATURES.md` section 12); it only reads and counts.
 - Questions for the owner: which numbers matter most, one semester or a comparison between semesters, and whether it needs a stored history (for example when deadlines are deleted).
 
-## 5. Google Drive API for the file manager (planned for v1.2, needs a discussion)
+## 5. Google Drive API for the file manager (future, v1.x, needs a discussion)
+
+**Status:** the owner removed this from v1.2. It may come in a later version.
 
 Owner's request: connect the file manager to the **Google Drive API**. Today the app only stores external links (http/https) and never file contents (`AGENTS.md`, `FEATURES.md` section 8). This plan changes part of that rule, so it needs the owner's explicit approval first.
 
@@ -102,7 +110,9 @@ Questions and first thoughts:
 - Google verification: sensitive scopes need an OAuth consent screen and may need Google's app review before public use.
 - Fallback: the manual link field stays, for users who do not connect Google.
 
-## 6. Mailbox (planned for v1.2)
+## 6. Mailbox (moved to v1.2, see `V1_2_PLAN.md` section 6)
+
+Owner's answers: users cannot reply, no maintenance banner, no pictures, text only, marked as a message from the developer, and a deleted message is gone for good. Because of the last point the plan gives each user their own copy of a message instead of the shared-message design sketched below. `V1_2_PLAN.md` wins.
 
 Owner's request: a **mailbox** in the app where each user receives information from the developer, for example **what's new** after an update, **maintenance announcements**, and other news. Each user can **delete messages** from their own mailbox.
 
@@ -114,7 +124,7 @@ First thoughts for the discussion, not decisions:
 - Links with other v1.2 items: the character could mention new mail; a "what's new" message could open by itself once after a release.
 - Questions for the owner: should users be able to reply (probably not at first)? Should a maintenance message also show as a banner on every page? Should deleted messages be gone for good or restorable?
 
-## 7. Email verification with an own email (later version, not v1.2)
+## 7. Email verification with an own email (future, v1.x, needs a discussion)
 
 Owner's decision before the v1.1 release: email verification is turned off for now and the own confirmation email is postponed. It is planned for a version after v1.2.
 
@@ -123,15 +133,42 @@ Owner's decision before the v1.1 release: email verification is turned off for n
 - To turn it on: choose a provider (Brevo, Gmail SMTP, or Resend with an own domain), put the secrets in `.env.local` and on the server only, uncomment the blocks, set `enable_confirmations` back to `true`, run `npx supabase config push`, and test one real sign-up.
 - While it is off: anyone can create an account with any email address, including one that is not theirs. Row-level security still keeps every account's data apart. Password reset by email is not offered either.
 
-## 8. Other future plans
+## 8. Plans for v1.3
+
+Added by the owner with the v1.2 plan. All of them need a discussion before any design or code.
+
+- **Landing page.** A public page that presents the app before sign-in. Open points: purpose and content (features, screenshots, the character), whether it replaces the current entry page, languages (English and Indonesian), and whether it is part of this repository.
+- **Android app (APK).** Build the web app as an Android application. Open points: the approach (a web wrapper such as a Trusted Web Activity or Capacitor, or a PWA first), how sign-in and the session behave inside it, notifications, how it is published (Play Store or a direct APK), the app icon and name, and what changes for the character and the notes wall on a small touch screen.
+- **Sign-up and sign-in with Google.** Registration with a Google account. Open points: the Supabase Google provider and the OAuth consent screen, how it connects to existing email accounts (linking by the same email), what delete account and reset account do with it, and the password check that delete account asks for (a Google-only account has no password).
+
+## 9. Admin dashboard (future, v1.x, needs a discussion)
+
+A dashboard for the owner to watch the web app and the database. Not designed. First points for the discussion:
+
+- What to watch: number of users and sign-ups, errors, usage of the AI chat (daily counts, not the content), mailbox sending, database size and storage, and the health of the hosted services.
+- Where it lives: a separate protected area or a separate small app. Access only for the owner, with a strong check (an admin flag the database sets by hand, not a setting a user can change).
+- Privacy: no reading of users'' academic data or notes. Counts and technical numbers only.
+- Security: no service-role key in the browser, and every admin query goes through its own protected path. The existing rule "no admin screen at first" for the mailbox (`V1_2_PLAN.md` section 6) would be revisited here.
+
+## 10. Ideas left out of v1.2
+
+Small ideas that came up while planning v1.2 and were not scheduled:
+
+- The character mentions new mail, and a "what's new" message opens by itself once after a release.
+- The AI can write data (for example "add a deadline"), with a confirmation step.
+- A course status (in progress, passed) so statistics can show SKS cleared and remaining.
+- Function calling for the AI chat if the data grows beyond a compact snapshot.
+
+## 11. Other future plans
 
 To be added by the owner over time, in later updates. (Empty on purpose.)
 
 ---
 
-## 9. Order and release notes
+## 12. Order and release notes
 
 - v1.0: everything in `V1_PLAN.md`, released.
-- v1.1: planned in `V1_1_PLAN.md`, in this order: Pomodoro timer, delete account, greeting footer card, anime character, notes wall.
-- v1.2: AI integration (section 3, with the chat placeholder from v1.1 as the entry point), semester statistics (section 4), the Google Drive API for the file manager (section 5), and the mailbox (section 6). Each needs a design discussion and the owner's approval first.
-- Later than v1.2: email verification with the own confirmation email (section 7).
+- v1.1: `V1_1_PLAN.md`, released (Pomodoro, delete account, greeting card, character, notes wall).
+- v1.2: planned in `V1_2_PLAN.md`: character update (1:1 images, angry), reset account, schedule-attendance-files connection, semester statistics, mailbox, AI chat with Gemini, new README.
+- v1.3: landing page, Android app, sign-in with Google (section 8). Each needs a discussion first.
+- Future v1.x, no version fixed: Google Drive API (section 5), email verification with the own confirmation email (section 7), admin dashboard (section 9).

@@ -520,6 +520,8 @@ The application should maintain one active semester at a time for the current us
 
 The core features are separate systems.
 
+**Exception for v1.2 (owner's decision, built only in task 3 of `V1_2_PLAN.md`).** A Schedule event of category `class` that has a course can be connected to Attendance and to Files of that course's meeting, **only through the presence box, when the user presses Save**. The save records the attendance, can add file links to the meeting, and checks the occurrence off in the calendar. Nothing is created automatically, adding or editing an event never creates attendance or files, and **Deadlines stay separate** from Schedule, Attendance, and Files. All other rules in this section stay as they are.
+
 ## Schedule → Deadlines
 
 No automatic relationship is required.
@@ -740,6 +742,20 @@ Full plan in `V1_1_PLAN.md`. Summary:
 
 Feature boundaries (section 12) still apply: none of these may create links between Schedule, Deadlines, and Files. The footer card only reads deadlines.
 
-# 19. Future Features (v1.2 and later, not scheduled)
+# 19. Features for v1.2 (planned, not built)
 
-Recorded in `FUTURE.md`: AI question and answer (needs discussion; the v1.1 chat placeholder is its entry point), semester statistics, the Google Drive API for the file manager (changes the "links only" rule, needs approval), and a mailbox for messages from the developer.
+Full plan, flows, limits, and checks are in `V1_2_PLAN.md`. Summary:
+
+- **19.1 Character update.** The ten pictures are 1:1 (1000 x 1000 px). A new emotion, `angry`, joins the nine. The deadline rule has two levels: less than 3 hours away, the character is worried; less than 1 hour away, the character is angry. The card text follows the level.
+- **19.2 Reset account.** In Settings. Deletes all data (semesters and everything under them, notes, profile and photo) but keeps the account (email and password). The user signs in again and creates a new semester.
+- **19.3 Schedule, attendance, and file links connected.** Only for events of category `class` that have a course. Clicking an event opens a small detail popup (Edit, Attendance, Close). Choosing Edit or Attendance slides the detail to the left and shows the edit box or the presence box beside it. The presence box records present or absent for a meeting number, can optionally add file links (material, task, summary) for that meeting, and checks the event off in the calendar. The same shortcut is in the list beside the calendar and in the dashboard's schedule. This is an owner-approved exception to section 12 (see there).
+- **19.4 Semester statistics.** A new page with its own sidebar entry, following the active semester: academic overview, course documentation (material, summary, and task coverage), attendance, deadlines, academic activity, and highlights. Real data only, "no data yet" instead of zero, meetings not held are never absences.
+- **19.5 Mailbox.** A page with its own sidebar entry and an unread count. Text messages from the developer (what's new, maintenance, other news). Users cannot reply. No banner, no images. A deleted message is gone for good.
+- **19.6 AI chat with Gemini.** A chat popup opened from the greeting card, like the notes wall. The character answers questions about the user's own data in the app and refuses other topics. 10 questions a day. Off until the user turns it on in Settings. Read only.
+- **19.7 README.** The repository's README is rewritten.
+
+Feature boundaries (section 12) still apply, with the one exception in 19.3.
+
+# 20. Future Features (v1.3 and later, not scheduled)
+
+Recorded in `FUTURE.md`: a landing page, an Android app (APK), and sign-up with Google (v1.3); the Google Drive API for the file manager (changes the "links only" rule, needs approval), email verification with an own confirmation email, and an admin dashboard (future v1.x). Each needs a discussion first.

@@ -230,7 +230,7 @@ One item at a time, then owner review. Recommended order: language layer first, 
 5. Clock: 24-hour in both languages, no time zone name; language switch on the login pages: yes (proposal)
 6. Tab titles stay English for now (the page title text comes from static metadata). Translating them needs dynamic metadata; left for later. Confirmed by the owner for v1.1: English is fine
 7. v1.1 decisions: see `docs/V1_1_PLAN.md` (marked **(agent)**). Delete account: removes all data and the profile photo, keeps nothing (owner's answer)
-## v1.1 (planned, not started; full plan in `docs/V1_1_PLAN.md`)
+## v1.1 (built and released as v1.1.0; full plan in `docs/V1_1_PLAN.md`)
 
 Order: simple first. One task at a time, then owner review. Items marked **(agent)** in the plan were decided by the agent as the owner asked and can be changed.
 
@@ -302,12 +302,90 @@ px tsx), 30 + 5 browser checks (Edge headless, temporary account removed afterwa
 - [x] Checked on the live site with a temporary account: sign-up without email confirmation, sign-in, dashboard with the greeting card, character picture, and Pomodoro, the wall popup, Settings danger zone, and delete account (which also removed the temporary account and its rows); axe 0 violations on the dashboard and the wall; no page errors
 - [x] Git tag `v1.1.0`
 
-### Future plans (v1.2 and later, recorded in `docs/FUTURE.md`)
-- AI question and answer (needs a discussion first): Gemini API, how the AI finds information in the database, privacy and limits; the v1.1 chat placeholder is its entry point
-- Semester statistics
-- Google Drive API for the file manager (changes the "links only" rule, needs the owner's approval and a discussion about tokens and scopes)
-- Mailbox: messages from the developer (what's new, maintenance, other news), each user can delete their own
-- Later than v1.2: email verification with the own confirmation email (needs custom SMTP)
+## v1.2 (planned, not started; full plan in `docs/V1_2_PLAN.md`)
+
+Order: small and self-contained first, then the data feature the others read, then the riskiest one. One task at a time, then owner review. Items marked **(agent)** in the plan were decided by the agent as the owner asked. Items marked **[?]** in the plan were answered by the owner (see "Decisions for v1.2" below). Every migration needs the owner's approval before it is applied; back up first. Dropped from v1.2: the Google Drive API (moved to `docs/FUTURE.md`).
+
+### 1. Character update (1:1 images, angry)
+- [ ] 1.1 Check the ten pictures (1000 x 1000, `angry.webp` new): sizes, transparent edges, same head position
+- [ ] 1.2 Update the card and character layout for 1:1 (cut line, head above the card, placeholder, minimized tab, mobile); check in the browser
+- [ ] 1.3 `angry` emotion: urgent rule gets two levels (less than 3 hours: worried; less than 1 hour: angry; passed up to 3 hours ago: angry, decision 1), effects (anger mark, stronger shake), line bank, panic text for level 2, announcement when the level rises, badge by icon and text; both languages
+- [ ] 1.4 Script checks for the boundaries (3 h, 1 h, passed) and line banks; browser run with a temporary account (all ten emotions, both levels, reduced motion, axe, light and dark, mobile); update `CHARACTER_ASSETS.md`
+
+### 2. Reset account
+- [ ] 2.1 Migration with `reset_my_data()` (`security invoker`, no arguments, `authenticated` only) (needs the owner's approval to apply); `db:types`; `db:check`
+- [ ] 2.2 Server action: verify password, remove the avatars folder (stop on failure), call the function, sign out, clear browser data, redirect to login with the notice
+- [ ] 2.3 Settings "Danger zone": "Reset account" card and dialog (email and password), both languages, accessibility
+- [ ] 2.4 `db:check` (A emptied, account, chat usage, and mailbox kept, B untouched, anon denied); browser run with a temporary account that has a photo, a note, and demo data
+
+### 3. Schedule, attendance, and file links connected
+- [ ] 3.1 Migration: `schedule_checks` table and `record_class_attendance()` function (needs the owner's approval to apply); `db:types`; `db:check`
+- [ ] 3.2 Pure rules with script checks (valid occurrence, can record now)
+- [ ] 3.3 Data layer and server action (attendance, check, optional file links, all or nothing)
+- [ ] 3.4 Event detail popup (calendar, left list, dashboard) with Edit, Attendance, Close; the two-panel slide; mobile layout
+- [ ] 3.5 Presence box (present or absent, meeting number, optional file link rows, remove check); shortcut buttons on class events (left list and dashboard); check mark on events
+- [ ] 3.6 Update the boundary text in `FEATURES.md` section 12 and `DATABASE.md` section 11; both languages; accessibility; browser run
+- [ ] 3.7 Test data: if needed, reset the owner's account data and create new demo data **keeping email and password** (back up first, permission in `V1_2_PLAN.md` section 3.5)
+
+### 4. Semester statistics
+- [ ] 4.1 Pure functions in `src/lib/statistics/` with script checks (all rules in `V1_2_PLAN.md` section 5.2)
+- [ ] 4.2 Migration `deadlines.completed_at` (decision 5: yes; forward only; needs the owner's approval to apply)
+- [ ] 4.3 Data layer for the active semester; page with its own `<Suspense>`; "today" on the client
+- [ ] 4.4 Sections: academic overview, course documentation, attendance, deadlines, academic activity, semester highlights
+- [ ] 4.5 Own charts (bars, contribution grids) with text alternatives; empty and "no data yet" states
+- [ ] 4.6 Sidebar and mobile "More" entry; both languages; accessibility; compare the page with direct queries; browser run (demo and empty semester, switching semesters)
+
+### 5. Mailbox
+- [ ] 5.1 Migration `mailbox_messages` with RLS (select, delete, mark read), length CHECKs (needs the owner's approval to apply); `db:types`; `db:check`
+- [ ] 5.2 `npm run mail:send` (SQL script over the existing database connection, one copy per existing user)
+- [ ] 5.3 Mailbox page (list, message view as plain text, mark read, delete with confirmation, "Message from the developer"), sidebar and mobile entry with unread count
+- [ ] 5.4 Both languages (fallback to English); accessibility; browser run with test messages (removed afterwards)
+
+### 6. AI chat with Gemini
+- [ ] 6.1 Migration `chat_usage`, `consume_chat_question()`, `user_settings.ai_enabled` (needs the owner's approval to apply); `db:types`; `db:check`
+- [ ] 6.2 `src/lib/ai/`: config (`GEMINI_API_KEY`, `GEMINI_MODEL`, empty variable in `.env.example`), snapshot builder, prompt, limits, with script checks that need no network
+- [ ] 6.3 `POST /api/chat` (session, opt-in, input checks, daily count with give-back on our errors, streaming, no content in logs)
+- [ ] 6.4 Chat popup opened from the footer card (grows from the card, close and open again, conversation kept in the tab, new chat, counter, states, emotion from state, plain text)
+- [ ] 6.5 Settings switch "AI chat" (off by default) and the explanation of what is sent
+- [ ] 6.6 Both languages; accessibility; browser run with a faked Gemini response
+- [ ] 6.7 The owner adds the key; one real run together (schedule question, deadline question, off-topic refused, injection attempt ignored, the 11th question refused)
+
+### 7. README and release v1.2.0
+- [ ] 7.1 New `README.md` (see `V1_2_PLAN.md` section 8); the owner provides or approves screenshots
+- [ ] 7.2 Docs up to date; `typecheck`, `lint`, `i18n:check`, `build`, `db:check` pass; temporary accounts removed
+- [ ] 7.3 Push to `main` and tag `v1.2.0` only after the owner's go-ahead; check the live site with a temporary account
+
+### Additions to v1.2 (added by the owner later; details and open questions in `docs/V1_2_PLAN.md` section 11)
+
+#### A. Ubuntu as the global font
+- [x] A.1 Owner decided the scope: Ubuntu for headings, menus, task names, and body; JetBrains Mono for numbers, deadline dates, times, semester labels, and priority badges (tabular); the quote keeps its font (Newsreader)
+- [x] A.2 Ubuntu (400, 500, 700) and JetBrains Mono loaded with `next/font/google` in `src/app/layout.tsx`; Newsreader kept for the quote only; DM Sans and IBM Plex Mono removed; tokens in `globals.css` (`--font-sans` and `--font-display` = Ubuntu, `--font-mono` = JetBrains Mono, new `--font-quote` = Newsreader); `--font-weight-semibold: 700` so no weight is faked; `tabular-nums` on `.font-mono`
+- [x] A.3 Data style (`font-mono`) now on: deadline dates and times and priority text (deadline list, dashboard, suggestion panel), the semester label (page header eyebrow, semester selector, semester list). Schedule times, course codes, counts, and the Pomodoro digits already used it
+- [x] A.4 `DESIGN.md` section 4 note; `typecheck`, `lint`, `i18n:check`, `build` pass; browser run (Edge headless, temporary account removed afterwards): 245 checks on 10 pages x 390/1280 px x light/dark (body and headings Ubuntu, data JetBrains Mono, quote Newsreader, no horizontal scroll, axe 0 violations, no console errors, old fonts not loaded). Only Ubuntu 400/500/700 and JetBrains Mono were downloaded
+- Decisions as built: Newsreader is loaded as before (normal style; the italic of the quote is the browser's, same look as before)
+- [x] A.5 Date format revision (owner's request after review): English dates use the English order, weekday, month, day, year ("Monday, December 14, 2026", "Dec 14 – Dec 20, 2026", header clock "Sat, Dec 12, 2026 · 11:33"); locale `en-GB` replaced by `en-US` in `src/lib/i18n/index.ts` and `src/lib/schedule/dates.ts`. Indonesian keeps its own order ("Senin, 14 Desember 2026"). Weeks still start on Monday (own code). In the schedule event list the group heading no longer repeats the date: "Monday · December 14, 2026" (Today, Tomorrow, or Yesterday when it applies); new `fmt.relativeWeekday`. Checked in the browser on localhost with a temporary account (removed afterwards): list headings, month and week labels, header clock, deadline rows in English and Indonesian, axe 0 violations, no console errors; the 4 script suites still pass
+
+#### B. Automatic sign-out of old sessions
+- [ ] B.1 Find out whether Supabase `sessions.inactivity_timeout` is free on the project's plan (check the documentation and the project); record the result here
+- [x] B.2 Owner decided: idle limit 7 days; closing the browser does not end the session and there is no "Remember me" (the user sets cookie behavior in their own browser); use the Supabase setting only if it is free, otherwise the in-app way
+- [ ] B.3 If in-app: pure functions in `src/lib/auth/` with script checks (limit boundaries, no cookie, cookie from the future, corrupt value, refresh throttle)
+- [ ] B.4 If in-app: the proxy keeps the `last_seen` cookie, signs out after the limit, redirects to `/login?expired=1`; the login page shows the notice (English and Indonesian)
+- [ ] B.5 Reset account, delete account, and manual log out also clear `last_seen`; `ARCHITECTURE.md` updated
+- [ ] B.6 Browser run with a temporary account (cookie edited to an old time; users without the cookie are not signed out; redirect rules unchanged; axe on the notice); remove the account afterwards
+
+### Decisions for v1.2 (answered by the owner, see `docs/V1_2_PLAN.md` section 10)
+1. A deadline that passed up to 3 hours ago: `angry`
+2. After reset account: keep the language, AI opt-in back to off
+3. Attendance before a class has started: not allowed (disabled with a reason)
+4. Statistics: Total SKS only, no Cleared and Remaining
+5. `deadlines.completed_at` added, forward only
+6. Daily chat limit day: `Asia/Jakarta`
+7. AI chat off by default with an opt-in switch in Settings
+8. Snapshot in the prompt instead of function calling
+### Future plans (v1.3 and later, recorded in `docs/FUTURE.md`)
+- v1.3 (each needs a discussion): landing page; Android app (APK) built from the web app; sign-up and sign-in with Google
+- Future v1.x, no version fixed (each needs a discussion): Google Drive API for the file manager (changes the "links only" rule, needs the owner's approval; removed from v1.2), email verification with the own confirmation email (needs custom SMTP), admin dashboard to watch the web app and the database
+- Ideas left out of v1.2: the character mentions new mail, AI that can write data, a course status for SKS cleared, function calling for the chat
 - More plans from the owner will be added over time
 ## Backlog / v2+ (not in v1)
 
@@ -335,5 +413,6 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 2. Testing strategy (browser and axe checks are run ad hoc with a temporary test user; no committed test suite yet)
 3. Phase 2.5 decisions: answered, see above
 4. v1.0 final decisions: listed above
+5. v1.2 decisions: all eight answered by the owner (proposals accepted), see "Decisions for v1.2" in the v1.2 section and `docs/V1_2_PLAN.md` section 10
 
 Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema §16 accepted.
