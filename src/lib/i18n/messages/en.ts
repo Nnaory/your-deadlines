@@ -96,6 +96,7 @@ export const en = {
   "auth.errUnconfirmed": "Confirm your email first. Check your inbox.",
   "auth.errWrong": "Incorrect email or password.",
   "auth.errRate": "Too many emails sent. Try again later.",
+  "auth.expiredNotice": "You were signed out because you were away for a while. Sign in again to continue.",
   "auth.errWeak": "Choose a stronger password.",
   "auth.errCreate": "Could not create the account. Try again.",
   "auth.checkEmail": "Check your email to confirm your account, then log in.",

@@ -373,6 +373,8 @@ Owner's request: when a user has not come back for a long time, the session shou
 
 **Why it happens.** Supabase keeps the session in cookies set by `@supabase/ssr`, with a long expiry (about 400 days). The proxy (`src/proxy.ts`) refreshes the token on each visit, so the session never expires while the user keeps coming back, and it survives closing the tab and the browser.
 
+**Result of B.1 (checked in the Supabase documentation, "User sessions"): these settings are Pro plan only, so the in-app way below is used.**
+
 **What Supabase offers.** Settings `sessions.timebox` (force sign-out after a fixed time) and `sessions.inactivity_timeout` (sign-out after inactivity) exist in `supabase/config.jsonc` (commented out). To the agent's knowledge these need a paid plan (Pro) on the hosted project. The agent verifies this in the Supabase documentation and in the project before choosing, and records the result in `TASK.md`. If the owner's plan supports them, the preferred way is to turn them on and push the config (no code). If not, build it in the app, as below.
 
 **In-app way (proposal, agent):**

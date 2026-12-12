@@ -549,7 +549,7 @@ Decided during Phase 1 and the start of Phase 2. These resolve part of §13.
 - Do not call `redirect()` in a server action that the client awaits inside `try/catch`; the redirect is caught as an error. Return `{ ok: true }` and navigate on the client.
 - Pages render in parallel with their layout. A layout check (such as the semester gate) does not stop the page from running, so pages must handle missing data themselves.
 - Functions (such as icon components) cannot be passed from Server to Client Components. Pass a key and resolve it on the client.
-
+- **Automatic sign-out of old sessions (v1.2).** Supabase keeps a session alive as long as the user returns, and its own session timeout is a Pro plan feature. So the proxy (`src/lib/supabase/proxy.ts`) keeps the cookie `yd_last_seen` (httpOnly, lax, secure in production; only a time) and decides with the pure function `checkSessionActivity` in `src/lib/auth/session-activity.ts`: away longer than 7 days signs out this browser only (`signOut({ scope: "local" })`, other devices keep theirs) and redirects to `/login?expired=1`; a missing, corrupt, or future value starts over instead of signing out; the cookie is rewritten at most every 10 minutes; any request without a session deletes the cookie, so an old time never carries over to the next sign-in. The proxy is the only place that reads the clock for this. Closing the browser does not end a session (owner
 ## 16. Implementation Notes After Phase 2
 
 Conventions learned while building the MVP. They add to section 15.

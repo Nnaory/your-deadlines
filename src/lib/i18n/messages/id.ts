@@ -95,6 +95,7 @@ export const id: Record<MessageKey, string> = {
   "auth.errUnconfirmed": "Konfirmasi emailmu dulu. Cek kotak masuk.",
   "auth.errWrong": "Email atau kata sandi salah.",
   "auth.errRate": "Terlalu banyak email terkirim. Coba lagi nanti.",
+  "auth.expiredNotice": "Kamu keluar otomatis karena sudah lama tidak membuka aplikasi. Masuk lagi untuk melanjutkan.",
   "auth.errWeak": "Pilih kata sandi yang lebih kuat.",
   "auth.errCreate": "Akun tidak bisa dibuat. Coba lagi.",
   "auth.checkEmail": "Cek emailmu untuk mengonfirmasi akun, lalu masuk.",
