@@ -169,6 +169,6 @@ To be added by the owner over time, in later updates. (Empty on purpose.)
 
 - v1.0: everything in `V1_PLAN.md`, released.
 - v1.1: `V1_1_PLAN.md`, released (Pomodoro, delete account, greeting card, character, notes wall).
-- v1.2: built from `V1_2_PLAN.md`: character update (1:1 images, angry), reset account, schedule-attendance-files connection, semester statistics, mailbox (as an icon with a popup), AI chat with Nao (Gemini), the Ubuntu and JetBrains Mono fonts, sign-out after 7 days away, new README.
+- v1.2: `V1_2_PLAN.md`, released as `v1.2.0` on 2026-12-12: character update (1:1 images, angry), reset account, schedule-attendance-files connection, semester statistics, mailbox (as an icon with a popup), AI chat with Nao (Gemini), the Ubuntu and JetBrains Mono fonts, sign-out after 7 days away, new README.
 - v1.3: landing page, Android app, sign-in with Google (section 8). Each needs a discussion first.
 - Future v1.x, no version fixed: Google Drive API (section 5), email verification with the own confirmation email (section 7), admin dashboard (section 9).
