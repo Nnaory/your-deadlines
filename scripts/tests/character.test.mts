@@ -11,11 +11,13 @@ const check = (name: string, ok: boolean, extra = "") => { results.push(ok); con
 function seeded(seed: number) { let s = seed; return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
 
 // --- base emotion and priority
-check("daytime is idle", baseEmotion({ panic: false, hour: 14, inactive: false }) === "idle");
-check("night (00:00 to 04:59) is sleepy", baseEmotion({ panic: false, hour: 0, inactive: false }) === "sleepy" && baseEmotion({ panic: false, hour: 4, inactive: false }) === "sleepy");
-check("05:00 is awake", baseEmotion({ panic: false, hour: 5, inactive: false }) === "idle");
-check("inactive is sleepy", baseEmotion({ panic: false, hour: 12, inactive: true }) === "sleepy");
-check("panic beats night and inactivity", baseEmotion({ panic: true, hour: 2, inactive: true }) === "worried");
+check("daytime is idle", baseEmotion({ panic: 0, hour: 14, inactive: false }) === "idle");
+check("night (00:00 to 04:59) is sleepy", baseEmotion({ panic: 0, hour: 0, inactive: false }) === "sleepy" && baseEmotion({ panic: 0, hour: 4, inactive: false }) === "sleepy");
+check("05:00 is awake", baseEmotion({ panic: 0, hour: 5, inactive: false }) === "idle");
+check("inactive is sleepy", baseEmotion({ panic: 0, hour: 12, inactive: true }) === "sleepy");
+check("panic beats night and inactivity", baseEmotion({ panic: 1, hour: 2, inactive: true }) === "worried");
+check("level 2 is angry, also at night and when inactive", baseEmotion({ panic: 2, hour: 14, inactive: false }) === "angry" && baseEmotion({ panic: 2, hour: 2, inactive: true }) === "angry");
+check("level 1 stays worried, level 0 is calm again", baseEmotion({ panic: 1, hour: 14, inactive: false }) === "worried" && baseEmotion({ panic: 0, hour: 14, inactive: false }) === "idle");
 
 // --- clicks
 const r = registerClick([], 1000);
@@ -42,6 +44,8 @@ for (const base of ["idle", "sleepy", "worried"] as const) {
   }
 }
 check("click emotion: never repeats, worried stays worried in panic", ok);
+check("angry stays angry on every click, even a blush click (level 2 is never cheerful)", (() => { const g = seeded(5); for (let i = 0; i < 200; i++) { if (pickClickEmotion({ base: "angry", previous: i % 2 ? "angry" : null, blush: i % 3 === 0 }, g) !== "angry") return false; } return true; })());
+check("worried stays worried on a blush click too", pickClickEmotion({ base: "worried", previous: null, blush: true }, rnd) === "worried");
 check("click emotion can reach happy, waving, thinking, talking", (() => { const seen = new Set<string>(); const g = seeded(3); let p: (typeof EMOTIONS)[number] | null = null; for (let i = 0; i < 200; i++) { p = pickClickEmotion({ base: "idle", previous: p, blush: false }, g); seen.add(p); } return ["happy", "waving", "thinking", "talking"].every((x) => seen.has(x)); })());
 check("blush click gives blushing", pickClickEmotion({ base: "idle", previous: "happy", blush: true }, rnd) === "blushing");
 check("blush click never repeats blushing", pickClickEmotion({ base: "idle", previous: "blushing", blush: true }, rnd) !== "blushing");

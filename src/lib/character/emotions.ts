@@ -1,5 +1,5 @@
-/** The nine emotions of the character. One image per emotion: `public/characters/<id>/<emotion>.webp`. */
-export const EMOTIONS = ["idle", "blink", "talking", "happy", "thinking", "worried", "sleepy", "waving", "blushing"] as const;
+/** The ten emotions of the character. One image per emotion: `public/characters/<id>/<emotion>.webp`. */
+export const EMOTIONS = ["idle", "blink", "talking", "happy", "thinking", "worried", "angry", "sleepy", "waving", "blushing"] as const;
 export type Emotion = (typeof EMOTIONS)[number];
 
 export const DEFAULT_CHARACTER = "default";

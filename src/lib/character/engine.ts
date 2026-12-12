@@ -4,12 +4,15 @@ import type { Emotion } from "./emotions";
  * The character's behavior as pure functions (docs/V1_1_PLAN.md section 4.2). No clock, no timers, no React.
  * The component feeds them the situation and a random source, so they can be checked by a script.
  *
- * Priority when several things want the face: panic (worried) > a click > sleepy (night or idle too long)
+ * Priority when several things want the face: panic (angry or worried) > a click > sleepy (night or idle too long)
  * > the first greeting of the day > random moments.
  */
 
 /** Which line bank a spoken line comes from. Most banks are named after an emotion; `done` is for a finished deadline. */
 export type LineGroup = Exclude<Emotion, "idle" | "blink"> | "done";
+
+/** 0: calm. 1: a deadline is 1 to 3 hours away (worried). 2: less than 1 hour away or just passed (angry). */
+export type PanicLevel = 0 | 1 | 2;
 
 /** How many lines each bank has (keys `ch.<group>.1` to `ch.<group>.N` in the language files). */
 export const LINE_COUNTS: Record<LineGroup, number> = {
@@ -18,6 +21,7 @@ export const LINE_COUNTS: Record<LineGroup, number> = {
   thinking: 5,
   blushing: 5,
   worried: 4,
+  angry: 4,
   sleepy: 4,
   talking: 6,
   done: 3,
@@ -38,8 +42,9 @@ function choose<T>(items: readonly T[], random: Random): T {
 }
 
 /** The resting emotion when nothing else is going on. */
-export function baseEmotion(situation: { panic: boolean; hour: number; inactive: boolean }): Emotion {
-  if (situation.panic) return "worried";
+export function baseEmotion(situation: { panic: PanicLevel; hour: number; inactive: boolean }): Emotion {
+  if (situation.panic === 2) return "angry";
+  if (situation.panic === 1) return "worried";
   if (situation.hour < NIGHT_UNTIL_HOUR || situation.inactive) return "sleepy";
   return "idle";
 }
@@ -54,10 +59,10 @@ export function registerClick(recent: readonly number[], now: number): { recent:
 
 /**
  * The emotion a click brings. Never the same twice in a row.
- * In panic the character stays worried. Many clicks make it blush.
+ * In panic the character stays worried (level 1) or angry (level 2). Many clicks make it blush.
  */
 export function pickClickEmotion(input: { base: Emotion; previous: Emotion | null; blush: boolean }, random: Random): Emotion {
-  if (input.base === "worried") return "worried";
+  if (input.base === "worried" || input.base === "angry") return input.base;
   if (input.blush) return input.previous === "blushing" ? "happy" : "blushing";
   const pool: Emotion[] = input.base === "sleepy" ? ["sleepy", "happy", "thinking", "talking"] : ["happy", "waving", "thinking", "talking"];
   const options = pool.filter((emotion) => emotion !== input.previous);

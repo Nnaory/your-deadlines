@@ -25,6 +25,18 @@ const HEARTS = [
   { left: "80%", top: "44%", delay: "0.75s" },
 ];
 
+/** The anger mark: four short curved strokes in a cross (the cartoon "vein"). Takes its color from the text color. */
+function AngerMark({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 32 32" className={className} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round">
+      <path d="M4 12c5 0 8-3 8-8" />
+      <path d="M28 12c-5 0-8-3-8-8" />
+      <path d="M4 20c5 0 8 3 8 8" />
+      <path d="M28 20c-5 0-8 3-8 8" />
+    </svg>
+  );
+}
+
 type StageProps = {
   /** The picture to show. */
   shown: Emotion;
@@ -36,14 +48,14 @@ type StageProps = {
   fx: FxKind | null;
   fxKey: number;
   /** An effect that goes on while the mood lasts. */
-  mood: "worried" | "sleepy" | null;
+  mood: "worried" | "angry" | "sleepy" | null;
   label: string;
   onClick: () => void;
 };
 
 /**
- * The character: nine stacked pictures (one per emotion), a button over them, and small effects.
- * All nine pictures are in the page, so changing emotion needs no download and does not flicker.
+ * The character: ten stacked square pictures (one per emotion, 1:1), a button over them, and small effects.
+ * All ten pictures are in the page, so changing emotion needs no download and does not flicker.
  * Only `transform` and `opacity` change, so nothing is laid out again.
  * The pictures are decorative; the speech bubble and the card text carry the words.
  */
@@ -65,7 +77,7 @@ export function CharacterStage({ shown, motion, speaking, fx, fxKey, mood, label
     >
       <div className={`ch-motion ${motionClass}`}>
         <div className="ch-breathe">
-          <div className="relative aspect-[2/3] w-full">
+          <div className="relative aspect-square w-full">
             {failed ? (
               <UserRound aria-hidden="true" className="size-full text-line-strong" strokeWidth={1} />
             ) : (
@@ -78,7 +90,7 @@ export function CharacterStage({ shown, motion, speaking, fx, fxKey, mood, label
                     alt=""
                     aria-hidden="true"
                     fill
-                    sizes="(min-width: 1024px) 176px, 160px"
+                    sizes="(min-width: 1024px) 200px, 168px"
                     draggable={false}
                     onError={emotion === "idle" ? () => setFailed(true) : undefined}
                     className="pointer-events-none object-contain select-none"
@@ -131,6 +143,16 @@ export function CharacterStage({ shown, motion, speaking, fx, fxKey, mood, label
                 <span className="ch-fx ch-fx-drop text-info" style={{ left: "76%", top: "17%" }}>
                   <Droplet className="size-4" fill="currentColor" strokeWidth={0} />
                 </span>
+              )}
+              {mood === "angry" && (
+                <>
+                  <span className="ch-fx ch-fx-pop z-[2] text-accent-contrast" style={{ left: "74%", top: "3%" }}>
+                    <AngerMark className="size-9" />
+                  </span>
+                  <span className="ch-fx ch-fx-drop z-[2] text-accent-contrast" style={{ left: "82%", top: "26%", animationDelay: "0.5s" }}>
+                    <Droplet className="size-3.5" fill="currentColor" strokeWidth={0} />
+                  </span>
+                </>
               )}
               {mood === "sleepy" &&
                 ["0s", "0.9s", "1.8s"].map((delay, i) => (

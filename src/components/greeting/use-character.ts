@@ -15,6 +15,7 @@ import {
   pickMoment,
   registerClick,
   type LineGroup,
+  type PanicLevel,
 } from "@/lib/character/engine";
 import type { MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
@@ -47,7 +48,8 @@ export function usePrefersReducedMotion(): boolean {
 }
 
 type Situation = {
-  panic: boolean;
+  /** 0 calm, 1 worried, 2 angry (see `PanicLevel`). */
+  panic: PanicLevel;
   /** Local hour, 0 to 23. */
   hour: number;
   /** Local date, YYYY-MM-DD. */

@@ -2,9 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ChevronDown, Send, TriangleAlert } from "lucide-react";
+import { ChevronDown, Flame, Send, TriangleAlert } from "lucide-react";
 import { findUrgent } from "@/lib/deadlines/urgent";
 import type { Emotion } from "@/lib/character/emotions";
+import type { PanicLevel } from "@/lib/character/engine";
 import type { MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
 import { localNow, subscribeMinute } from "@/lib/schedule/local";
@@ -39,9 +40,10 @@ const ANCHOR = "fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))]
  * The greeting card, fixed at the bottom right of every workspace page, above the page content.
  * A half-body character stands on the card's bottom line and rises above its top edge.
  * Calm: a greeting, a friendly sentence, and a chat box that is not available yet.
- * Urgent (an open deadline is less than 3 hours away, or passed less than 3 hours ago): the card turns
- * a striking color, names the task, and asks the user to finish it. It can be minimized in both states.
- * docs/V1_1_PLAN.md section 4.
+ * Urgent (an open deadline is less than 3 hours away, or passed up to 3 hours ago): the card turns
+ * a striking color, names the task, and asks the user to finish it. Level 1 (1 to 3 hours left) is
+ * worried; level 2 (less than 1 hour left, or passed) is angry, firmer, and pulses harder.
+ * It can be minimized in both states. docs/V1_1_PLAN.md section 4, docs/V1_2_PLAN.md section 2.
  */
 export function GreetingCard({ name, phraseIndex, deadlines, doneCount }: GreetingCardProps) {
   const { t } = useT();
@@ -52,14 +54,28 @@ export function GreetingCard({ name, phraseIndex, deadlines, doneCount }: Greeti
   if (!nowText || minimized === null) return null;
 
   const urgent = findUrgent(deadlines, { date: nowText.slice(0, 10), time: nowText.slice(11, 16) });
-  const panic = urgent.length > 0;
   const first = urgent[0];
+  // The list is nearest first, so the first one has the highest level.
+  const level: PanicLevel = first ? first.level : 0;
+  const panic = level > 0;
   const minutes = first ? Math.abs(first.minutesLeft) : 0;
   const timeText = minutes >= 60 ? t("ex.timeHM", { hours: Math.floor(minutes / 60), minutes: minutes % 60 }) : t("ex.timeM", { minutes });
   const urgentTitle = first ? t("ex.urgentTitle", { title: first.deadline.title }) : "";
 
-  // Said once to screen readers when the panic state starts. The visible card carries the same words.
-  const announcement = panic ? <p role="alert" className="sr-only">{`${urgentTitle} ${first.minutesLeft < 0 ? t("ex.lateBy", { time: timeText }) : t("ex.dueIn", { time: timeText })}`}</p> : null;
+  const dueText = !panic
+    ? ""
+    : first.minutesLeft < 0
+      ? t("ex.lateBy", { time: timeText })
+      : level === 2
+        ? t("ex.dueInNow", { time: timeText })
+        : t("ex.dueIn", { time: timeText });
+  // The state in words (never color alone): overdue, urgent (less than 1 hour), or due soon (1 to 3 hours).
+  const levelText = !panic ? "" : first.minutesLeft < 0 ? t("ex.levelLate") : level === 2 ? t("ex.levelNow") : t("ex.levelSoon");
+
+  // Said to screen readers when the panic state starts, and again when it rises to level 2 (the key makes a new element).
+  const announcement = panic ? (
+    <p key={level} role="alert" className="sr-only">{`${levelText}. ${urgentTitle} ${dueText}`}</p>
+  ) : null;
 
   if (minimized) {
     return (
@@ -70,18 +86,20 @@ export function GreetingCard({ name, phraseIndex, deadlines, doneCount }: Greeti
             type="button"
             onClick={() => setMinimized(false)}
             aria-label={t("card.restore")}
-            className={`block size-14 overflow-hidden rounded-full border-2 shadow-lg ${
-              panic ? "expr-alert border-danger bg-danger" : "border-line-strong bg-accent-soft"
+            className={`relative block size-14 overflow-hidden rounded-full border-2 shadow-lg ${
+              panic ? `${level === 2 ? "expr-alert-hot" : "expr-alert"} border-danger bg-danger` : "border-line-strong bg-accent-soft"
             }`}
           >
-            <Character emotion={panic ? "worried" : "idle"} className="size-full object-cover object-top" />
+            {/* The square picture is enlarged so the face fills the round tab. */}
+            <Character
+              emotion={level === 2 ? "angry" : level === 1 ? "worried" : "idle"}
+              className="absolute top-[-34%] left-[-50%] h-auto w-[200%] max-w-none"
+            />
           </button>
           {panic && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-1 -right-1 grid size-6 place-items-center rounded-full border-2 border-surface-raised bg-danger text-accent-contrast"
-            >
-              <TriangleAlert className="size-3" strokeWidth={2.5} />
+            <span className="pointer-events-none absolute -right-2 -bottom-2 inline-flex items-center gap-0.5 rounded-full border-2 border-surface-raised bg-danger px-1.5 py-0.5 text-[10px] leading-none font-bold text-accent-contrast">
+              {level === 2 ? <Flame aria-hidden="true" className="size-3" strokeWidth={2.5} /> : <TriangleAlert aria-hidden="true" className="size-3" strokeWidth={2.5} />}
+              {levelText}
             </span>
           )}
         </div>
@@ -96,9 +114,10 @@ export function GreetingCard({ name, phraseIndex, deadlines, doneCount }: Greeti
       today={nowText.slice(0, 10)}
       hour={Number(nowText.slice(11, 13))}
       doneCount={doneCount}
-      panic={panic}
+      panic={level}
+      levelText={levelText}
       urgentTitle={urgentTitle}
-      dueText={panic ? (first.minutesLeft < 0 ? t("ex.lateBy", { time: timeText }) : t("ex.dueIn", { time: timeText })) : ""}
+      dueText={dueText}
       moreCount={urgent.length - 1}
       announcement={announcement}
       onMinimize={() => setMinimized(true)}
@@ -114,7 +133,8 @@ type CardBodyProps = {
   today: string;
   hour: number;
   doneCount: number;
-  panic: boolean;
+  panic: PanicLevel;
+  levelText: string;
   urgentTitle: string;
   dueText: string;
   moreCount: number;
@@ -123,18 +143,18 @@ type CardBodyProps = {
 };
 
 /** The open card. It holds the character's state, so it starts fresh each time the card is opened. */
-function CardBody({ name, phraseIndex, today, hour, doneCount, panic, urgentTitle, dueText, moreCount, announcement, onMinimize }: CardBodyProps) {
+function CardBody({ name, phraseIndex, today, hour, doneCount, panic, levelText, urgentTitle, dueText, moreCount, announcement, onMinimize }: CardBodyProps) {
   const { t, tp } = useT();
   const { shown, base, speech, typed, speaking, click, reducedMotion } = useCharacter({ panic, hour, today, doneCount });
 
   const fx = !reducedMotion && speech ? (FX_FOR[speech.emotion] ?? null) : null;
-  const mood = !reducedMotion && !fx ? (base === "worried" ? "worried" : base === "sleepy" ? "sleepy" : null) : null;
+  const mood = !reducedMotion && !fx ? (base === "worried" ? "worried" : base === "angry" ? "angry" : base === "sleepy" ? "sleepy" : null) : null;
   const greeting = `${t(greetingKey(hour))}${name ? `, ${name.split(" ")[0]}` : ""}.`;
 
   return (
     <aside
       aria-label={t("ex.cardAria")}
-      className={`${ANCHOR} card-in w-[min(21rem,calc(100vw-1.5rem))] [--cw:7rem] sm:w-[22rem] sm:[--cw:9.5rem] lg:w-[24rem] lg:[--cw:11rem]`}
+      className={`${ANCHOR} card-in w-[min(21.5rem,calc(100vw-1.5rem))] [--cw:7.5rem] sm:w-[24rem] sm:[--cw:10.5rem] lg:w-[26rem] lg:[--cw:12.5rem]`}
     >
       {announcement}
       {/* What the character says after a click. Read out only when the user caused it. */}
@@ -159,11 +179,15 @@ function CardBody({ name, phraseIndex, today, hour, doneCount, panic, urgentTitl
 
         <div
           className={`relative min-h-[calc(var(--cw)*0.62)] rounded-2xl border p-4 pr-[calc(var(--cw)-0.5rem)] shadow-lg ${
-            panic ? "expr-alert border-danger bg-danger text-accent-contrast" : "border-line bg-surface-raised"
+            panic ? `${panic === 2 ? "expr-alert-hot" : "expr-alert"} border-danger bg-danger text-accent-contrast` : "border-line bg-surface-raised"
           }`}
         >
           {panic ? (
             <>
+              <p className="mb-1 inline-flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
+                {panic === 2 ? <Flame aria-hidden="true" className="size-3.5" strokeWidth={2.5} /> : <TriangleAlert aria-hidden="true" className="size-3.5" strokeWidth={2.5} />}
+                {levelText}
+              </p>
               <p className="font-display text-base leading-tight font-semibold lg:text-lg">{urgentTitle}</p>
               <p className="mt-1 text-sm">{dueText}</p>
               {moreCount > 0 && <p className="mt-1 text-xs">{tp("ex.more", moreCount)}</p>}

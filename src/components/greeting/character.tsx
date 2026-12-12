@@ -15,7 +15,7 @@ export function Character({ emotion, className = "" }: { emotion: Emotion; class
 
   if (failed) {
     return (
-      <div aria-hidden="true" className={`flex aspect-[2/3] items-end justify-center text-line-strong ${className}`}>
+      <div aria-hidden="true" className={`flex aspect-square items-end justify-center text-line-strong ${className}`}>
         <UserRound className="size-full" strokeWidth={1} />
       </div>
     );
@@ -26,9 +26,9 @@ export function Character({ emotion, className = "" }: { emotion: Emotion; class
       src={characterImage(emotion)}
       alt=""
       aria-hidden="true"
-      width={1024}
-      height={1536}
-      sizes="(min-width: 1024px) 176px, 160px"
+      width={1000}
+      height={1000}
+      sizes="(min-width: 1024px) 200px, 168px"
       draggable={false}
       onError={() => setFailed(true)}
       className={`h-auto select-none ${className}`}
