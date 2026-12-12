@@ -7,10 +7,10 @@ export async function QuoteCard() {
 
   return (
     <figure className="relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-line bg-accent-soft p-6 sm:p-8">
-      <span aria-hidden="true" className="pointer-events-none absolute -top-4 right-4 font-display text-[9rem] leading-none text-accent opacity-20 select-none">
+      <span aria-hidden="true" className="pointer-events-none absolute -top-4 right-4 font-quote text-[9rem] leading-none text-accent opacity-20 select-none">
         ”
       </span>
-      <blockquote lang="en" className="relative font-display text-2xl leading-snug font-medium text-ink italic sm:text-[1.7rem]">
+      <blockquote lang="en" className="relative font-quote text-2xl leading-snug font-medium text-ink italic sm:text-[1.7rem]">
         {quote.text}
       </blockquote>
       {quote.author && (

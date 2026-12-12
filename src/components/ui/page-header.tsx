@@ -13,7 +13,7 @@ export function PageHeader({ title, eyebrow, description, actions }: PageHeaderP
     <header className="mb-8 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow && (
-          <p className="mb-2 text-xs font-semibold tracking-wider text-accent uppercase">
+          <p className="mb-2 font-mono text-xs font-semibold tracking-wider text-accent uppercase">
             {eyebrow}
           </p>
         )}

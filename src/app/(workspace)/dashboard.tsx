@@ -217,13 +217,13 @@ export function Dashboard({ note, events, deadlines, courses, files, quote }: Da
                       <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
                         <span className="inline-flex items-center gap-1">
                           <Clock aria-hidden="true" className="size-3.5" />
-                          <span className={s.urgency === "overdue" ? "font-medium text-danger" : ""}>
+                          <span className={`font-mono ${s.urgency === "overdue" ? "font-medium text-danger" : ""}`}>
                             {s.urgency === "overdue" && `${t("dl.overdueLabel")} · `}
                             {fmt.relative(s.deadline.due_date, today)}
                           </span>
                           {s.deadline.due_time && <span className="font-mono">{s.deadline.due_time.slice(0, 5)}</span>}
                         </span>
-                        <span className={s.deadline.priority === "high" ? "font-medium text-danger" : ""}>
+                        <span className={`font-mono ${s.deadline.priority === "high" ? "font-medium text-danger" : ""}`}>
                           {t("dl.priorityText", { priority: t(PRIORITY_LABELS[s.deadline.priority]) })}
                         </span>
                       </p>

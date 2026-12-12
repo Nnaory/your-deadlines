@@ -42,7 +42,7 @@ export function SemesterList({ semesters, activeId }: SemesterListProps) {
           return (
             <li key={semester.id} className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 font-display text-xl font-semibold">
+                <p className="flex items-center gap-2 font-mono text-xl font-semibold">
                   {t("semester.name", { number: semester.number })}
                   {active && (
                     <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-sans text-xs font-semibold text-ink">

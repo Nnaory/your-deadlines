@@ -39,7 +39,7 @@ export function SuggestionPanel({ suggestions }: { suggestions: Suggestion<Deadl
             </p>
             <p className="font-medium">{first.deadline.title}</p>
             <p className="text-sm text-ink-secondary">
-              {tm(first.reason)} · {t("dl.priorityText", { priority: t(PRIORITY_LABELS[first.deadline.priority]) })}
+              {tm(first.reason)} · <span className="font-mono">{t("dl.priorityText", { priority: t(PRIORITY_LABELS[first.deadline.priority]) })}</span>
             </p>
             {first.deadline.notes && <p className="mt-1 text-sm text-ink-secondary">{first.deadline.notes}</p>}
           </div>
@@ -56,7 +56,7 @@ export function SuggestionPanel({ suggestions }: { suggestions: Suggestion<Deadl
                     <div className="min-w-0">
                       <p className="text-sm font-medium">{s.deadline.title}</p>
                       <p className="text-xs text-ink-secondary">
-                        {tm(s.advice)} · {tm(s.reason)} · {t("dl.priorityText", { priority: t(PRIORITY_LABELS[s.deadline.priority]) })}
+                        {tm(s.advice)} · {tm(s.reason)} · <span className="font-mono">{t("dl.priorityText", { priority: t(PRIORITY_LABELS[s.deadline.priority]) })}</span>
                       </p>
                     </div>
                   </li>

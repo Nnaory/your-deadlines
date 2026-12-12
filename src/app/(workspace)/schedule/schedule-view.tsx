@@ -390,8 +390,8 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                   <div key={date}>
                     {!selected && (
                       <h3 className="mb-1.5 text-sm font-semibold text-ink-secondary">
-                        {fmt.relative(date, today)}
-                        <span className="font-normal"> · {fmt.dayMonthYear(date)}</span>
+                        {fmt.relativeWeekday(date, today)}
+                        <span className="font-mono font-normal"> · {fmt.dayMonthYear(date)}</span>
                       </h3>
                     )}
                     <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface-raised">

@@ -165,12 +165,12 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
                           <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
                             <span className="inline-flex items-center gap-1">
                               <Clock aria-hidden="true" className="size-3.5" />
-                              {fmt.long(deadline.due_date)}
+                              <span className="font-mono">{fmt.long(deadline.due_date)}</span>
                               {deadline.due_time && (
                                 <span className="font-mono"> {deadline.due_time.slice(0, 5)}</span>
                               )}
                             </span>
-                            <span className={deadline.priority === "high" && !deadline.is_done ? "font-medium text-danger" : ""}>
+                            <span className={`font-mono ${deadline.priority === "high" && !deadline.is_done ? "font-medium text-danger" : ""}`}>
                               {t("dl.priorityText", { priority: t(PRIORITY_LABELS[deadline.priority]) })}
                             </span>
                           </p>

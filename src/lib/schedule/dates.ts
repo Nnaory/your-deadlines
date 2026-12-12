@@ -70,7 +70,7 @@ export function dayOfMonth(value: string): number {
   return Number(value.slice(8, 10));
 }
 
-const DEFAULT_LOCALE = "en-GB";
+const DEFAULT_LOCALE = "en-US";
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 /** Cached Intl formatter. Dates are plain calendar days, so everything is formatted in UTC. */
@@ -84,7 +84,7 @@ function formatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.Da
   return found;
 }
 
-/** "Monday, 30 November 2026" */
+/** "Monday, November 30, 2026" (English order: weekday, month, day, year) */
 export const formatLongDate = (value: string, locale = DEFAULT_LOCALE) =>
   formatter(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(parseDate(value));
 /** "November 2026" */
@@ -93,21 +93,22 @@ export const formatMonthYear = (value: string, locale = DEFAULT_LOCALE) =>
 /** "Monday" */
 export const formatWeekday = (value: string, locale = DEFAULT_LOCALE) =>
   formatter(locale, { weekday: "long" }).format(parseDate(value));
-/** "30 November 2026" (no weekday) */
+/** "November 30, 2026" (no weekday) */
 export const formatDayMonthYear = (value: string, locale = DEFAULT_LOCALE) =>
   formatter(locale, { day: "numeric", month: "long", year: "numeric" }).format(parseDate(value));
-/** "Mon, 30 Nov 2026" for the page header clock */
+/** "Mon, Nov 30, 2026" for the page header clock */
 export const formatShortDate = (value: string, locale = DEFAULT_LOCALE) =>
   formatter(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(parseDate(value));
 
 export function formatWeekRange(anchor: string, locale = DEFAULT_LOCALE): string {
   const days = weekDays(anchor);
   const short = formatter(locale, { day: "numeric", month: "short" });
-  return `${short.format(parseDate(days[0]))} – ${short.format(parseDate(days[6]))} ${days[6].slice(0, 4)}`;
+  const withYear = formatter(locale, { day: "numeric", month: "short", year: "numeric" });
+  return `${short.format(parseDate(days[0]))} – ${withYear.format(parseDate(days[6]))}`;
 }
 
 /**
- * "Today", "Tomorrow", "Yesterday", or a short date such as "Mon 2 Nov".
+ * "Today", "Tomorrow", "Yesterday", or a short date such as "Mon, Nov 2".
  * `words` holds the three translated words, so this file does not know the language.
  */
 export function relativeDayLabel(
@@ -121,6 +122,23 @@ export function relativeDayLabel(
   if (diff === 1) return words.tomorrow;
   if (diff === -1) return words.yesterday;
   return formatter(locale, { weekday: "short", day: "numeric", month: "short" }).format(parseDate(value));
+}
+
+/**
+ * "Today", "Tomorrow", "Yesterday", or the full weekday name such as "Monday".
+ * Used where the full date is printed next to it, so the date is not repeated.
+ */
+export function relativeWeekdayLabel(
+  value: string,
+  today: string,
+  words: { today: string; tomorrow: string; yesterday: string },
+  locale = DEFAULT_LOCALE,
+): string {
+  const diff = daysBetween(today, value);
+  if (diff === 0) return words.today;
+  if (diff === 1) return words.tomorrow;
+  if (diff === -1) return words.yesterday;
+  return formatWeekday(value, locale);
 }
 
 /** Short weekday names, Monday first: ["Mon", "Tue", ...] or ["Sen", "Sel", ...]. */

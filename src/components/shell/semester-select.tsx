@@ -38,8 +38,8 @@ export function SemesterSelect({ semesters, activeId, compact = false }: Semeste
             const next = event.target.value;
             startTransition(() => switchSemester(next));
           }}
-          className={`w-full cursor-pointer appearance-none rounded-lg border border-line-input bg-surface-raised pr-9 font-medium text-ink transition-colors duration-150 hover:border-ink-secondary disabled:cursor-wait disabled:opacity-70 ${
-            compact ? "min-h-11 pl-3 text-sm" : "min-h-11 pl-3 font-display text-lg"
+          className={`w-full cursor-pointer appearance-none rounded-lg border border-line-input bg-surface-raised pr-9 font-mono font-medium text-ink transition-colors duration-150 hover:border-ink-secondary disabled:cursor-wait disabled:opacity-70 ${
+            compact ? "min-h-11 pl-3 text-sm" : "min-h-11 pl-3 text-base"
           }`}
         >
           {semesters.map((semester) => (

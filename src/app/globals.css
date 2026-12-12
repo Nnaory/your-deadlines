@@ -84,9 +84,13 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
 
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-sans: var(--font-ubuntu), ui-sans-serif, system-ui, sans-serif;
+  /* Headings use Ubuntu too. The serif is kept only for the quote card (font-quote). */
+  --font-display: var(--font-ubuntu), ui-sans-serif, system-ui, sans-serif;
+  --font-quote: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  /* Ubuntu has no 600 weight; use 700 so the browser never fakes one. */
+  --font-weight-semibold: 700;
 }
 
 @layer base {
@@ -103,6 +107,11 @@
     color: var(--text-primary);
     font-family: var(--font-sans);
     line-height: 1.55;
+  }
+
+  /* Data font: digits of equal width so times and dates line up. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Set briefly while the theme changes, so colors switch instantly. */

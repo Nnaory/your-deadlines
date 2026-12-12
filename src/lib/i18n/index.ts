@@ -15,6 +15,7 @@ import {
   formatWeekRange,
   formatWeekday,
   relativeDayLabel,
+  relativeWeekdayLabel,
   weekdayLabels,
 } from "@/lib/schedule/dates";
 import { en } from "./messages/en";
@@ -37,8 +38,8 @@ export type PluralKey = PluralBase<MessageKey>;
 
 const dictionaries: Record<Language, Record<MessageKey, string>> = { en, id };
 
-/** Locale used for dates and numbers. Weeks start on Monday in both. */
-export const LOCALES: Record<Language, string> = { en: "en-GB", id: "id-ID" };
+/** Locale used for dates and numbers. Weeks start on Monday in both (own code, not the locale). English uses the English order: weekday, month, day, year. */
+export const LOCALES: Record<Language, string> = { en: "en-US", id: "id-ID" };
 
 export function isLanguage(value: unknown): value is Language {
   return value === "en" || value === "id";
@@ -55,20 +56,22 @@ function fill(text: string, values?: Values): string {
 
 /** Date helpers already bound to the language. Dates are "YYYY-MM-DD" strings. */
 export type DateFormats = {
-  /** "Monday, 30 November 2026" */
+  /** "Monday, November 30, 2026" */
   long: (date: string) => string;
-  /** "30 November 2026" */
+  /** "November 30, 2026" */
   dayMonthYear: (date: string) => string;
   /** "November 2026" */
   monthYear: (date: string) => string;
-  /** "Mon, 30 Nov 2026" */
+  /** "Mon, Nov 30, 2026" */
   short: (date: string) => string;
   /** "Monday" */
   weekday: (date: string) => string;
-  /** "26 Oct – 1 Nov 2026" */
+  /** "Oct 26 – Nov 1, 2026" */
   weekRange: (anchor: string) => string;
-  /** "Today", "Tomorrow", "Yesterday", or "Mon 2 Nov" */
+  /** "Today", "Tomorrow", "Yesterday", or "Mon, Nov 2" */
   relative: (date: string, today: string) => string;
+  /** "Today", "Tomorrow", "Yesterday", or the full weekday ("Monday"), for places that print the full date beside it */
+  relativeWeekday: (date: string, today: string) => string;
   /** Short weekday names, Monday first */
   weekdays: () => string[];
 };
@@ -98,6 +101,8 @@ export function createTranslator(language: Language): Translator {
     weekRange: (anchor) => formatWeekRange(anchor, locale),
     relative: (date, today) =>
       relativeDayLabel(date, today, { today: t("common.today"), tomorrow: t("common.tomorrow"), yesterday: t("common.yesterday") }, locale),
+    relativeWeekday: (date, today) =>
+      relativeWeekdayLabel(date, today, { today: t("common.today"), tomorrow: t("common.tomorrow"), yesterday: t("common.yesterday") }, locale),
     weekdays: () => weekdayLabels(locale),
   };
   return {

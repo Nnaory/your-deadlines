@@ -1,26 +1,32 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { DM_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { JetBrains_Mono, Newsreader, Ubuntu } from "next/font/google";
 import { Loader } from "@/components/ui/loader";
 import { LanguageRoot } from "@/components/i18n/language-root";
 import { ThemeSync } from "@/components/theme/theme-sync";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+// Ubuntu: headings, menus, task names, body. It has no 600 weight, so 400, 500, and 700 are loaded
+// and `font-semibold` is mapped to 700 in globals.css.
+const ubuntu = Ubuntu({
+  variable: "--font-ubuntu",
   subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  display: "swap",
 });
 
+// JetBrains Mono: data and time (numbers, dates, times, codes, labels, badges). Variable font.
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Newsreader: only the quote card on the dashboard (kept on purpose).
 const newsreader = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -35,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${dmSans.variable} ${newsreader.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${ubuntu.variable} ${jetbrainsMono.variable} ${newsreader.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
