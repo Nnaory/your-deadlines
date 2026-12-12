@@ -2,25 +2,29 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Clock, MapPin, Repeat } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, Clock, MapPin, Repeat } from "lucide-react";
 import { CourseQuickPanel } from "@/components/course/course-quick-panel";
 import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { PomodoroTimer } from "@/components/pomodoro/pomodoro-timer";
 import type { CourseCard } from "@/lib/courses/cards";
 import type { Deadline } from "@/lib/data/deadlines";
 import type { FileLink } from "@/lib/data/files";
+import type { Meeting } from "@/lib/data/meetings";
 import type { Note } from "@/lib/data/notes";
 import { suggestWork } from "@/lib/deadlines/suggestions";
 import { useT } from "@/lib/i18n/client";
 import { addDays, dayOfMonth, startOfWeek } from "@/lib/schedule/dates";
 import { localNow, subscribeMinute } from "@/lib/schedule/local";
 import { occurrencesInRange, shortTime, type ScheduleEvent } from "@/lib/schedule/occurrences";
+import { checkState, findCheck, isClassWithCourse, type ScheduleCheck } from "@/lib/schedule/presence";
 import { FILE_CATEGORY_LABELS, urlDomain } from "@/lib/validation/file";
 import { CATEGORY_LABELS } from "@/lib/validation/schedule";
 import { PRIORITY_LABELS } from "@/lib/validation/deadline";
 import { markFileOpenedAction } from "./files/actions";
+import { CheckBadge, EventPopup, type PopupTarget } from "./schedule/event-popup";
 
 const MAX_DEADLINES = 5;
 const MAX_FILES = 5;
@@ -32,6 +36,9 @@ type DashboardProps = {
   deadlines: Deadline[];
   courses: CourseCard[];
   files: FileLink[];
+  meetings: Meeting[];
+  /** Checked days of class events (attendance shortcut). */
+  checks: ScheduleCheck[];
   /** Server-rendered quote card. It streams in by itself. */
   quote: ReactNode;
 };
@@ -40,10 +47,12 @@ const sectionTitle = "mb-3 text-xs font-semibold tracking-wider text-ink-muted u
 const card = "rounded-xl border border-line bg-surface";
 
 
-export function Dashboard({ note, events, deadlines, courses, files, quote }: DashboardProps) {
+export function Dashboard({ note, events, deadlines, courses, files, meetings, checks, quote }: DashboardProps) {
   const { t, tp, tm, fmt } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [openCourse, setOpenCourse] = useState<CourseCard | null>(null);
+  const [popup, setPopup] = useState<PopupTarget | null>(null);
+  const status = useStatusMessage();
 
   if (!nowText) {
     return (
@@ -106,7 +115,7 @@ export function Dashboard({ note, events, deadlines, courses, files, quote }: Da
           ) : (
             <>
               <ol className={`${card} divide-y divide-line overflow-hidden`}>
-                {todayEvents.map(({ event }, index) => {
+                {todayEvents.map(({ event, date }, index) => {
                   const ended = event.end_time.slice(0, 5) <= time;
                   const started = event.start_time.slice(0, 5) <= time;
                   const state: "finished" | "now" | "next" | null = ended
@@ -118,52 +127,81 @@ export function Dashboard({ note, events, deadlines, courses, files, quote }: Da
                         : null;
                   const stateText = { finished: t("sch.finished"), now: t("db.stateNow"), next: t("db.stateNext") };
                   const course = event.course_id ? courseById.get(event.course_id) : undefined;
+                  const checked = checkState(findCheck(checks, event.id, date), meetings);
                   return (
-                    <li key={event.id} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
-                      <div className="shrink-0 font-mono text-sm text-ink-secondary sm:w-24">
-                        {shortTime(event.start_time)}
-                        <span aria-hidden="true">–</span>
-                        <span className="sr-only"> {t("sch.to")} </span>
-                        {shortTime(event.end_time)}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className={`font-medium ${ended ? "text-ink-secondary line-through decoration-1" : ""}`}>
-                          {event.title}
-                        </p>
-                        <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
-                          <span>{t(CATEGORY_LABELS[event.category])}</span>
-                          {course && <span className="font-mono">{course.code}</span>}
-                          {event.location && (
-                            <span className="inline-flex min-w-0 items-center gap-1">
-                              <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
-                              <span className="truncate">{event.location}</span>
-                            </span>
-                          )}
-                          {event.repeat === "weekly" && (
-                            <span className="inline-flex items-center gap-1">
-                              <Repeat aria-hidden="true" className="size-3.5" />
-                              {t("sch.weekly")}
-                            </span>
-                          )}
-                        </p>
-                      </div>
-                      {state && (
-                        <span
-                          className={`w-fit shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                            state === "now"
-                              ? "border-accent bg-accent text-accent-contrast"
-                              : state === "next"
-                                ? "border-accent text-accent"
-                                : "border-line text-ink-secondary"
-                          }`}
-                        >
-                          {stateText[state]}
+                    <li key={event.id} className="flex items-center gap-2 px-2 py-1.5 sm:px-3">
+                      {/* The row opens the event detail. */}
+                      <button
+                        type="button"
+                        onClick={() => setPopup({ event, date, panel: null })}
+                        className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left hover:bg-surface-muted sm:flex-row sm:items-center sm:gap-4"
+                      >
+                        <span className="block shrink-0 font-mono text-sm text-ink-secondary sm:w-24">
+                          {shortTime(event.start_time)}
+                          <span aria-hidden="true">–</span>
+                          <span className="sr-only"> {t("sch.to")} </span>
+                          {shortTime(event.end_time)}
                         </span>
+                        <span className="block min-w-0 flex-1">
+                          <span className={`block font-medium ${ended ? "text-ink-secondary line-through decoration-1" : ""}`}>
+                            {event.title}
+                          </span>
+                          <span className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
+                            <span>{t(CATEGORY_LABELS[event.category])}</span>
+                            {course && <span className="font-mono">{course.code}</span>}
+                            {event.location && (
+                              <span className="inline-flex min-w-0 items-center gap-1">
+                                <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
+                                <span className="truncate">{event.location}</span>
+                              </span>
+                            )}
+                            {event.repeat === "weekly" && (
+                              <span className="inline-flex items-center gap-1">
+                                <Repeat aria-hidden="true" className="size-3.5" />
+                                {t("sch.weekly")}
+                              </span>
+                            )}
+                          </span>
+                        </span>
+                        {(state || checked) && (
+                          <span className="flex w-fit shrink-0 flex-wrap items-center gap-1.5">
+                            {checked && (
+                              <CheckBadge
+                                state={checked}
+                                label={checked === "present" ? t("pr.stateAttended") : checked === "absent" ? t("pr.stateAbsent") : t("pr.stateChecked")}
+                              />
+                            )}
+                            {state && (
+                              <span
+                                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                                  state === "now"
+                                    ? "border-accent bg-accent text-accent-contrast"
+                                    : state === "next"
+                                      ? "border-accent text-accent"
+                                      : "border-line text-ink-secondary"
+                                }`}
+                              >
+                                {stateText[state]}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </button>
+                      {isClassWithCourse(event) && (
+                        <button
+                          type="button"
+                          onClick={() => setPopup({ event, date, panel: "attendance" })}
+                          aria-label={t("pr.openAria", { title: event.title, date: fmt.long(date) })}
+                          className={buttonClasses("ghost", "shrink-0 px-3")}
+                        >
+                          <ClipboardCheck aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                        </button>
                       )}
                     </li>
                   );
                 })}
               </ol>
+              <StatusMessage message={status.message} />
               <p className="mt-2 text-sm">
                 <Link href="/schedule" className="inline-flex min-h-11 items-center font-medium text-accent underline">
                   {t("db.openSchedule")}
@@ -371,6 +409,16 @@ export function Dashboard({ note, events, deadlines, courses, files, quote }: Da
       </div>
 
       <CourseQuickPanel course={openCourse} events={events} onClose={() => setOpenCourse(null)} />
+      <EventPopup
+        target={popup}
+        onClose={() => setPopup(null)}
+        onStatus={(text) => status.show(text)}
+        events={events}
+        courses={courses}
+        meetings={meetings}
+        checks={checks}
+        now={{ date: today, time }}
+      />
     </div>
   );
 }

@@ -239,6 +239,10 @@
 @keyframes ch-pop { 0% { opacity: 0; transform: scale(0.3) rotate(-10deg); } 25% { opacity: 1; transform: scale(1.25) rotate(0deg); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
 @keyframes ch-z { 0% { opacity: 0; transform: translate(0, 6px) scale(0.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -26px) scale(1.2); } }
 
+/* Event popup (app/(workspace)/schedule/event-popup.tsx): the panel slides in from the right while the popup widens. */
+@keyframes ev-panel-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@media (min-width: 64rem) { .ev-panel-in { animation: ev-panel-in 0.3s ease-out; } }
+
 /* The speech bubble types out; it fades in once. */
 .ch-bubble { animation: ch-bubble-in 0.18s ease-out; transform-origin: 100% 100%; }
 @keyframes ch-bubble-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }

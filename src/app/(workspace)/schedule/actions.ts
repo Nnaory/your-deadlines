@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { msg, type Msg } from "@/lib/i18n";
 import { createSchedule, createSchedules, deleteSchedule, updateSchedule } from "@/lib/data/schedules";
+import { recordClassAttendance, removeScheduleCheck } from "@/lib/data/schedule-checks";
+import { isValidDate } from "@/lib/schedule/dates";
 import { isUuid } from "@/lib/validation/academic";
+import { validatePresence, type PresenceDraft } from "@/lib/validation/presence";
 import { validateSchedule, type ScheduleDraft, type ScheduleInput } from "@/lib/validation/schedule";
 import type { FormResult } from "@/lib/validation/form-result";
 
@@ -106,6 +109,35 @@ export async function deleteScheduleAction(id: string): Promise<FormResult> {
   if (!isUuid(id)) return { ok: false, error: msg("sch.errNotFound") };
 
   await deleteSchedule(id);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/**
+ * Saves the presence box of one day of a class event (docs/V1_2_PLAN.md section 4).
+ * Nothing happens until the user presses Save; the database function does it all or nothing.
+ * "Not started yet" is decided on the client (the user's clock); the database refuses days far ahead.
+ */
+export async function recordClassAttendanceAction(input: { scheduleId: string; date: string; draft: PresenceDraft }): Promise<FormResult> {
+  await requireUser();
+  if (!isUuid(input?.scheduleId) || !isValidDate(input?.date)) return { ok: false, error: msg("sch.errNotFound") };
+  const { value, errors } = validatePresence(input.draft ?? {});
+  if (!value) return { ok: false, fieldErrors: errors };
+
+  const result = await recordClassAttendance(input.scheduleId, input.date, value);
+  if (!result.ok) {
+    if (result.kind === "meeting_already_checked") return { ok: false, fieldErrors: { meeting_id: msg("pr.errMeetingTaken") } };
+    return { ok: false, error: msg("pr.errInvalid") };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Removes the check of one day. The attendance and the file links stay. */
+export async function removeClassCheckAction(input: { scheduleId: string; date: string }): Promise<FormResult> {
+  await requireUser();
+  if (!isUuid(input?.scheduleId) || !isValidDate(input?.date)) return { ok: false, error: msg("sch.errNotFound") };
+  await removeScheduleCheck(input.scheduleId, input.date);
   revalidatePath("/", "layout");
   return { ok: true };
 }

@@ -399,6 +399,142 @@ begin
   delete from public.semesters where user_id in (user_a, user_b) and number = 9;
   delete from public.notes where user_id = user_b and body = 'rb';
 
+  ---------------------------------------------------------------- schedule_checks and record_class_attendance
+  declare
+    sem_c uuid; crs_c uuid; crs_o uuid; ev uuid; ev_study uuid; m1 uuid; m2 uuid; m3 uuid; m4 uuid; m_other uuid; st text; d date; z int;
+  begin
+    perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    insert into public.semesters (number) values (11) returning id into sem_c;
+    insert into public.courses (semester_id, name, code, sks) values (sem_c, 'Check', 'CHK1', 2) returning id into crs_c;
+    insert into public.courses (semester_id, name, code, sks) values (sem_c, 'Other', 'CHK2', 2) returning id into crs_o;
+    insert into public.meetings (course_id, number) values (crs_c, 1) returning id into m1;
+    insert into public.meetings (course_id, number, date) values (crs_c, 2, '2026-10-01') returning id into m2;
+    insert into public.meetings (course_id, number) values (crs_c, 3) returning id into m3;
+    insert into public.meetings (course_id, number) values (crs_c, 4) returning id into m4;
+    insert into public.meetings (course_id, number) values (crs_o, 1) returning id into m_other;
+    -- weekly on Mondays from 2026-11-02 to 2026-11-30
+    insert into public.schedules (semester_id, course_id, title, category, date, start_time, end_time, repeat, repeat_until)
+      values (sem_c, crs_c, 'Check class', 'class', '2026-11-02', '08:00', '09:40', 'weekly', '2026-11-30') returning id into ev;
+    insert into public.schedules (semester_id, course_id, title, category, date, start_time, end_time)
+      values (sem_c, crs_c, 'Study', 'study', '2026-11-03', '10:00', '11:00') returning id into ev_study;
+
+    -- a valid save: attendance, meeting date, check, two file links
+    perform public.record_class_attendance(ev, '2026-11-09', m1, 'absent',
+      '[{"category":"material","title":"Slides","url":"https://drive.google.com/a"},{"category":"summary","title":" Notes ","url":"https://drive.google.com/b"}]');
+    select status into st from public.attendance where meeting_id = m1;
+    if st is distinct from 'absent' then raise exception 'RLS_CHECK_FAILED: attendance not recorded (%)', st; end if; checks := checks + 1;
+    select date into d from public.meetings where id = m1;
+    if d is distinct from '2026-11-09'::date then raise exception 'RLS_CHECK_FAILED: meeting date not set (%)', d; end if; checks := checks + 1;
+    select count(*) into n from public.schedule_checks where schedule_id = ev and occurrence_date = '2026-11-09' and meeting_id = m1;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: check row missing'; end if; checks := checks + 1;
+    select count(*) into n from public.files where meeting_id = m1 and course_id = crs_c and (title = 'Slides' or title = 'Notes');
+    if n <> 2 then raise exception 'RLS_CHECK_FAILED: file links not saved (%)', n; end if; checks := checks + 1;
+
+    -- saving again changes the status and keeps one check
+    perform public.record_class_attendance(ev, '2026-11-09', m1, 'present', '[]');
+    select status into st from public.attendance where meeting_id = m1;
+    select count(*) into n from public.schedule_checks where schedule_id = ev;
+    if st <> 'present' or n <> 1 then raise exception 'RLS_CHECK_FAILED: second save gave % and % checks', st, n; end if; checks := checks + 1;
+
+    -- a meeting date that exists is not overwritten
+    perform public.record_class_attendance(ev, '2026-11-16', m2, 'present', null);
+    select date into d from public.meetings where id = m2;
+    if d <> '2026-10-01'::date then raise exception 'RLS_CHECK_FAILED: existing meeting date overwritten (%)', d; end if; checks := checks + 1;
+
+    -- not a day of the event: wrong weekday, after repeat_until, before the first day
+    failed := false;
+    begin perform public.record_class_attendance(ev, '2026-11-10', m3, 'present', '[]'); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a wrong weekday was accepted'; end if; checks := checks + 1;
+    failed := false;
+    begin perform public.record_class_attendance(ev, '2026-12-07', m3, 'present', '[]'); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a day after repeat_until was accepted'; end if; checks := checks + 1;
+    failed := false;
+    begin perform public.record_class_attendance(ev, '2026-10-26', m3, 'present', '[]'); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a day before the event was accepted'; end if; checks := checks + 1;
+    -- the failed calls left nothing behind
+    select count(*) into n from public.attendance where meeting_id = m3;
+    if n <> 0 then raise exception 'RLS_CHECK_FAILED: a failed save left an attendance row'; end if; checks := checks + 1;
+
+    -- a meeting of another course, the same meeting twice, too many files, a bad link, a study event, a future day
+    failed := false;
+    begin perform public.record_class_attendance(ev, '2026-11-23', m_other, 'present', '[]'); exception when invalid_parameter_value then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a meeting of another course was accepted'; end if; checks := checks + 1;
+    failed := false;
+    begin perform public.record_class_attendance(ev, '2026-11-23', m1, 'present', '[]'); exception when unique_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: one meeting checked by two days'; end if; checks := checks + 1;
+    failed := false;
+    begin
+      perform public.record_class_attendance(ev, '2026-11-23', m3, 'present',
+        (select jsonb_agg(jsonb_build_object('category', 'task', 'title', 'T' || g, 'url', 'https://x.example/' || g)) from generate_series(1, 6) g));
+    exception when invalid_parameter_value then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: six file links accepted'; end if; checks := checks + 1;
+    failed := false;
+    begin
+      perform public.record_class_attendance(ev, '2026-11-23', m3, 'present', '[{"category":"task","title":"Bad","url":"javascript:alert(1)"}]');
+    exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a javascript link accepted'; end if; checks := checks + 1;
+    select count(*) into n from public.attendance where meeting_id = m3;
+    select count(*) + n into n from public.schedule_checks where occurrence_date = '2026-11-23';
+    if n <> 0 then raise exception 'RLS_CHECK_FAILED: a save with a bad link was not undone'; end if; checks := checks + 1;
+    failed := false;
+    begin perform public.record_class_attendance(ev_study, '2026-11-03', m3, 'present', '[]'); exception when invalid_parameter_value then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a study event was checked'; end if; checks := checks + 1;
+    failed := false;
+    begin perform public.record_class_attendance(ev, '2030-01-07', m3, 'present', '[]'); exception when invalid_parameter_value then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: a day years ahead was accepted'; end if; checks := checks + 1;
+    failed := false;
+    begin insert into public.schedule_checks (schedule_id, occurrence_date) values (ev, '2026-11-11'); exception when check_violation then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: direct insert of a wrong day accepted'; end if; checks := checks + 1;
+
+    -- user B sees nothing and cannot record on A''s event
+    perform set_config('request.jwt.claims', json_build_object('sub', user_b, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.schedule_checks;
+    if n <> 0 then raise exception 'RLS_CHECK_FAILED: B sees A checks'; end if; checks := checks + 1;
+    failed := false;
+    begin perform public.record_class_attendance(ev, '2026-11-23', m3, 'present', '[]'); exception when invalid_parameter_value then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: B recorded on A event'; end if; checks := checks + 1;
+    delete from public.schedule_checks where schedule_id = ev;
+    perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.schedule_checks where schedule_id = ev;
+    if n <> 2 then raise exception 'RLS_CHECK_FAILED: B deleted A checks'; end if; checks := checks + 1;
+
+    -- remove a check: attendance and files stay
+    delete from public.schedule_checks where schedule_id = ev and occurrence_date = '2026-11-16';
+    select count(*) into n from public.attendance where meeting_id = m2;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: removing a check removed the attendance'; end if; checks := checks + 1;
+
+    -- event changes: an earlier repeat_until prunes later days; a new course removes all checks
+    perform public.record_class_attendance(ev, '2026-11-30', m4, 'present', '[]');
+    update public.schedules set repeat_until = '2026-11-23' where id = ev;
+    select count(*) into n from public.schedule_checks where schedule_id = ev;
+    if n <> 1 then raise exception 'RLS_CHECK_FAILED: shortened series kept % checks', n; end if; checks := checks + 1;
+    update public.schedules set course_id = crs_o where id = ev;
+    select count(*) into n from public.schedule_checks where schedule_id = ev;
+    if n <> 0 then raise exception 'RLS_CHECK_FAILED: a new course kept the checks'; end if; checks := checks + 1;
+
+    -- deleting the event deletes its checks, the attendance stays
+    update public.schedules set course_id = crs_c where id = ev;
+    perform public.record_class_attendance(ev, '2026-11-02', m3, 'present', '[]');
+    delete from public.schedules where id = ev;
+    select count(*) into n from public.schedule_checks where schedule_id = ev;
+    select count(*) into z from public.attendance where meeting_id = m3;
+    if n <> 0 or z <> 1 then raise exception 'RLS_CHECK_FAILED: event delete gave % checks and % attendance', n, z; end if; checks := checks + 1;
+    execute 'reset role';
+
+    -- anon
+    perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+    execute 'set local role anon';
+    failed := false;
+    begin perform public.record_class_attendance(ev, '2026-11-02', m3, 'present', '[]'); exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: anon can call record_class_attendance'; end if; checks := checks + 1;
+    failed := false;
+    begin select count(*) into n from public.schedule_checks; exception when insufficient_privilege then failed := true; end;
+    if not failed then raise exception 'RLS_CHECK_FAILED: anon can read schedule_checks'; end if; checks := checks + 1;
+    execute 'reset role';
+    delete from public.semesters where id = sem_c;
+  end;
+
   ---------------------------------------------------------------- delete_my_account
   -- fresh data for both users (as postgres)
   insert into public.semesters (user_id, number) values (user_a, 7), (user_b, 7);

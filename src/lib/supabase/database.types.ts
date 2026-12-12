@@ -281,6 +281,43 @@ export type Database = {
         };
         Relationships: [];
       };
+      schedule_checks: {
+        Row: {
+          created_at: string;
+          meeting_id: string | null;
+          occurrence_date: string;
+          schedule_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          meeting_id?: string | null;
+          occurrence_date: string;
+          schedule_id: string;
+        };
+        Update: {
+          created_at?: string;
+          meeting_id?: string | null;
+          occurrence_date?: string;
+          schedule_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "schedule_checks_meeting_id_fkey";
+            columns: ["meeting_id"];
+            isOneToOne: true;
+            referencedRelation: "meetings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "schedule_checks_schedule_id_fkey";
+            columns: ["schedule_id"];
+            isOneToOne: false;
+            referencedRelation: "schedules";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       schedules: {
         Row: {
           category: string;
@@ -414,6 +451,16 @@ export type Database = {
       create_semester: { Args: { p_courses: Json; p_number: number }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       place_note: { Args: { p_id: string; p_x: number; p_y: number }; Returns: undefined };
+      record_class_attendance: {
+        Args: {
+          p_files?: Json;
+          p_meeting_id: string;
+          p_occurrence_date: string;
+          p_schedule_id: string;
+          p_status: string;
+        };
+        Returns: undefined;
+      };
       reset_my_data: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {

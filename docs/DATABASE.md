@@ -457,9 +457,15 @@ The relationship, if needed, should be explicit and minimal.
 
 ---
 
-### Schedule (class) and Attendance and File (exception, v1.2, planned)
+### Schedule (class) and Attendance and File (exception, v1.2, built)
 
 By the owner's decision, a Schedule event of category `class` with a course can be connected to the attendance and files of one of that course's meetings, through a small table `schedule_checks` (see "Data for v1.2" in section 19 and `V1_2_PLAN.md` section 4.2). The connection is written only by one function when the user saves the presence box. There is still **no column** between Schedule and Deadline, or between Deadline and File.
+
+Built in migration `20261212055700_schedule_checks.sql`:
+
+- `schedule_checks (schedule_id, occurrence_date, meeting_id, created_at)`: primary key `(schedule_id, occurrence_date)`, `on delete cascade` from the event, `meeting_id` `on delete set null`, unique `schedule_checks_meeting_key (meeting_id)` (one day per meeting). RLS through `private.owns_schedule(schedule_id)`.
+- The rule "the meeting belongs to the event's course, the day is a real day of the event, the event is a class with a course" is a trigger (`private.check_schedule_check`) instead of a composite key, because `schedules.course_id` can change or be set to null when a course is deleted. A second trigger (`private.prune_schedule_checks`) removes checks that no longer fit after the event changes. `private.is_occurrence(date, event_date, repeat, repeat_until)` is the shared day rule (the same as `src/lib/schedule/presence.ts`).
+- `record_class_attendance(p_schedule_id, p_occurrence_date, p_meeting_id, p_status, p_files jsonb)`: `security invoker`, one transaction: attendance (insert or change), the meeting date when empty, the check (insert or move to another meeting), and at most 5 file links. It refuses days more than one day after today (UTC) as a second guard; the app allows a day only from its start time on the user's clock.
 
 ---
 

@@ -8,6 +8,7 @@ import { listCourses } from "@/lib/data/courses";
 import { listDeadlines } from "@/lib/data/deadlines";
 import { listFiles } from "@/lib/data/files";
 import { listMeetings } from "@/lib/data/meetings";
+import { listScheduleChecks } from "@/lib/data/schedule-checks";
 import { listSchedules } from "@/lib/data/schedules";
 import { getActiveSemester } from "@/lib/data/semesters";
 import { buildCourseCards } from "@/lib/courses/cards";
@@ -37,6 +38,7 @@ async function DashboardContent() {
     listDeadlines(semester.id),
     getLatestNote(),
   ]);
+  const checks = await listScheduleChecks(semester.id);
 
   return (
     <>
@@ -47,6 +49,8 @@ async function DashboardContent() {
         deadlines={deadlines}
         courses={buildCourseCards(courses, meetings, files)}
         files={files}
+        meetings={meetings}
+        checks={checks}
         quote={
           <Suspense fallback={<QuoteSkeleton />}>
             <QuoteCard />

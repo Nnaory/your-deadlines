@@ -522,6 +522,8 @@ The core features are separate systems.
 
 **Exception for v1.2 (owner's decision, built only in task 3 of `V1_2_PLAN.md`).** A Schedule event of category `class` that has a course can be connected to Attendance and to Files of that course's meeting, **only through the presence box, when the user presses Save**. The save records the attendance, can add file links to the meeting, and checks the occurrence off in the calendar. Nothing is created automatically, adding or editing an event never creates attendance or files, and **Deadlines stay separate** from Schedule, Attendance, and Files. All other rules in this section stay as they are.
 
+Built (v1.2 task 3): a check is removed by "Remove check" (attendance and links stay), deleted with its event, and removed by the database when the event no longer fits it (another course or category removes all checks of the event; a new date or repeat removes the days that are no longer days of the event). Attendance and file links are never removed by these rules.
+
 ## Schedule → Deadlines
 
 No automatic relationship is required.

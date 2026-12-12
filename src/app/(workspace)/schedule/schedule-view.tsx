@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import { CalendarDays, ChevronLeft, FileUp, ChevronRight, MapPin, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ClipboardCheck, FileUp, ChevronRight, MapPin, Pencil, Plus, Repeat, Trash2, X } from "lucide-react";
 import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -11,20 +11,22 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
 import { useServerUpdate } from "@/components/ui/use-server-update";
 import type { Course } from "@/lib/data/courses";
-import { msg } from "@/lib/i18n";
+import type { Meeting } from "@/lib/data/meetings";
 import { useT } from "@/lib/i18n/client";
 import { addDays, addMonths, dayOfMonth, monthGridDays, startOfMonth, weekDays } from "@/lib/schedule/dates";
 import { localNow, subscribeMinute } from "@/lib/schedule/local";
 import { groupByDate, occurrencesInRange, shortTime, type Occurrence, type ScheduleEvent } from "@/lib/schedule/occurrences";
+import { checkState, findCheck, isClassWithCourse, type ScheduleCheck } from "@/lib/schedule/presence";
 import type { FormResult } from "@/lib/validation/form-result";
 import { CATEGORY_LABELS, type ScheduleDraft } from "@/lib/validation/schedule";
-import { createScheduleAction, deleteScheduleAction, updateScheduleAction } from "./actions";
+import { createScheduleAction, deleteScheduleAction } from "./actions";
+import { CheckBadge, EventPopup, type Panel, type PopupTarget } from "./event-popup";
 import { ScheduleForm } from "./schedule-form";
 import { ScheduleImport } from "./schedule-import";
 
 type Mode = "month" | "week";
 type Side = "past" | "upcoming";
-type Editing = { mode: "add"; date: string } | { mode: "edit"; event: ScheduleEvent } | null;
+type Editing = { mode: "add"; date: string } | null;
 
 /** How far the side list looks back and ahead. Weekly events can repeat without an end. */
 const LIST_DAYS = 30;
@@ -38,21 +40,6 @@ const CATEGORY_DOT: Record<ScheduleEvent["category"], string> = {
   study: "bg-info",
   other: "bg-accent-secondary",
 };
-
-function draftFromEvent(event: ScheduleEvent): ScheduleDraft {
-  return {
-    course_id: event.course_id ?? "",
-    title: event.title,
-    category: event.category,
-    date: event.date,
-    start_time: shortTime(event.start_time),
-    end_time: shortTime(event.end_time),
-    location: event.location ?? "",
-    notes: event.notes ?? "",
-    repeat: event.repeat,
-    repeat_until: event.repeat_until ?? "",
-  };
-}
 
 function emptyDraft(date: string, courseId: string): ScheduleDraft {
   return {
@@ -74,10 +61,12 @@ type ScheduleViewProps = {
   semesterNumber: number;
   events: ScheduleEvent[];
   courses: Course[];
+  meetings: Meeting[];
+  checks: ScheduleCheck[];
   initialCourse: string;
 };
 
-export function ScheduleView({ semesterId, semesterNumber, events: allEvents, courses, initialCourse }: ScheduleViewProps) {
+export function ScheduleView({ semesterId, semesterNumber, events: allEvents, courses, meetings, checks, initialCourse }: ScheduleViewProps) {
   const { t, tp, tm, fmt } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
   const [mode, setMode] = useState<Mode>("month");
@@ -88,6 +77,8 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<ScheduleEvent | null>(null);
   const [importing, setImporting] = useState(false);
+  const [popup, setPopup] = useState<PopupTarget | null>(null);
+  const openPopup = (o: Occurrence, panel: Panel | null = null) => setPopup({ event: o.event, date: o.date, panel });
   const status = useStatusMessage();
   const serverUpdate = useServerUpdate(allEvents);
   const events = courseFilter ? allEvents.filter((event) => event.course_id === courseFilter) : allEvents;
@@ -249,20 +240,26 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                 }${isToday ? `, ${t("sch.todaySuffix")}` : ""}`;
                 const limit = mode === "month" ? 2 : 6;
 
+                // The day button covers the whole cell; the event chips are their own buttons on top of it
+                // (a button cannot hold another button). Clicking a chip opens the event detail.
                 return (
-                  <button
+                  <div
                     key={day}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelected(isSelected ? null : day)}
-                    className={`flex flex-col items-center gap-1 border-b border-r border-line p-1 text-left transition-colors hover:bg-surface-muted sm:items-stretch sm:p-1.5 ${
+                    className={`relative flex flex-col items-center gap-1 border-b border-r border-line p-1 transition-colors hover:bg-surface-muted sm:items-stretch sm:p-1.5 ${
                       mode === "month" ? "min-h-14 sm:min-h-24" : "min-h-20 sm:min-h-48"
                     } ${isSelected ? "bg-accent-soft" : ""} ${outside ? (isSelected ? "text-ink-secondary" : "text-ink-muted") : ""}`}
                   >
-                    <span className="sr-only">{label}</span>
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSelected(isSelected ? null : day)}
+                      className="absolute inset-0 rounded-none focus-visible:z-10"
+                    >
+                      <span className="sr-only">{label}</span>
+                    </button>
                     <span
                       aria-hidden="true"
-                      className={`flex size-7 items-center justify-center self-center rounded-full font-mono text-sm sm:self-start ${
+                      className={`pointer-events-none relative flex size-7 items-center justify-center self-center rounded-full font-mono text-sm sm:self-start ${
                         isToday ? "bg-accent text-accent-contrast" : ""
                       }`}
                     >
@@ -270,28 +267,35 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                     </span>
 
                     {/* Small screens: dots only. The list carries the details. */}
-                    <span aria-hidden="true" className="flex gap-0.5 sm:hidden">
+                    <span aria-hidden="true" className="pointer-events-none relative flex gap-0.5 sm:hidden">
                       {dayEvents.slice(0, 3).map((o, i) => (
                         <span key={i} className={`size-1.5 rounded-full ${CATEGORY_DOT[o.event.category]}`} />
                       ))}
                     </span>
 
-                    <span aria-hidden="true" className="hidden min-w-0 flex-col gap-0.5 sm:flex">
-                      {dayEvents.slice(0, limit).map((o) => (
-                        <span
-                          key={o.event.id}
-                          className="flex min-w-0 items-center gap-1 rounded bg-surface-raised px-1 py-0.5 text-xs"
-                        >
-                          <span className={`size-1.5 shrink-0 rounded-full ${CATEGORY_DOT[o.event.category]}`} />
-                          <span className="hidden shrink-0 font-mono text-ink-secondary 2xl:inline">{shortTime(o.event.start_time)}</span>
-                          <span className="truncate">{o.event.title}</span>
-                        </span>
-                      ))}
+                    <span className="relative hidden min-w-0 flex-col gap-0.5 sm:flex">
+                      {dayEvents.slice(0, limit).map((o) => {
+                        const st = checkState(findCheck(checks, o.event.id, o.date), meetings);
+                        return (
+                          <button
+                            key={o.event.id}
+                            type="button"
+                            onClick={() => openPopup(o)}
+                            aria-label={t("ev.openAria", { title: o.event.title, date: fmt.long(o.date) })}
+                            className="flex min-h-6 min-w-0 items-center gap-1 rounded bg-surface-raised px-1 py-0.5 text-left text-xs hover:bg-surface-muted hover:underline"
+                          >
+                            <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${CATEGORY_DOT[o.event.category]}`} />
+                            <span aria-hidden="true" className="hidden shrink-0 font-mono text-ink-secondary 2xl:inline">{shortTime(o.event.start_time)}</span>
+                            <span aria-hidden="true" className="truncate">{o.event.title}</span>
+                            {st && (st === "absent" ? <X aria-hidden="true" className="size-3 shrink-0 text-danger" strokeWidth={3} /> : <Check aria-hidden="true" className="size-3 shrink-0 text-success" strokeWidth={3} />)}
+                          </button>
+                        );
+                      })}
                       {dayEvents.length > limit && (
-                        <span className="px-1 text-xs text-ink-secondary">{t("sch.more", { count: dayEvents.length - limit })}</span>
+                        <span aria-hidden="true" className="pointer-events-none px-1 text-xs text-ink-secondary">{t("sch.more", { count: dayEvents.length - limit })}</span>
                       )}
                     </span>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -401,7 +405,10 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                           occurrence={o}
                           finished={ended(o)}
                           courseCode={o.event.course_id ? courseById.get(o.event.course_id)?.code : undefined}
-                          onEdit={() => setEditing({ mode: "edit", event: o.event })}
+                          state={checkState(findCheck(checks, o.event.id, o.date), meetings)}
+                          onOpen={() => openPopup(o)}
+                          onAttendance={isClassWithCourse(o.event) ? () => openPopup(o, "attendance") : undefined}
+                          onEdit={() => openPopup(o, "edit")}
                           onDelete={() => setDeleting(o.event)}
                         />
                       ))}
@@ -417,8 +424,8 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing?.mode === "edit" ? t("sch.editTitle") : t("sch.addEvent")}
-        description={editing?.mode === "add" ? t("semester.name", { number: semesterNumber }) : undefined}
+        title={t("sch.addEvent")}
+        description={t("semester.name", { number: semesterNumber })}
       >
         {editing?.mode === "add" && (
           <ScheduleForm
@@ -434,22 +441,18 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
             onCancel={() => setEditing(null)}
           />
         )}
-        {editing?.mode === "edit" && (
-          <ScheduleForm
-            courses={courses}
-            initial={draftFromEvent(editing.event)}
-            notice={editing.event.repeat === "weekly" ? msg("sch.weeklyNotice") : undefined}
-            submitLabel={t("common.saveChanges")}
-            pendingLabel={t("common.saving")}
-            onSubmit={(event) => mutate(() => updateScheduleAction({ id: editing.event.id, event }))}
-            onDone={() => {
-              setEditing(null);
-              status.show(t("common.changesSaved"));
-            }}
-            onCancel={() => setEditing(null)}
-          />
-        )}
       </Dialog>
+
+      <EventPopup
+        target={popup}
+        onClose={() => setPopup(null)}
+        onStatus={(text) => status.show(text)}
+        events={allEvents}
+        courses={courses}
+        meetings={meetings}
+        checks={checks}
+        now={{ date: today, time }}
+      />
 
       <ScheduleImport
         open={importing}
@@ -485,29 +488,37 @@ function EventRow({
   occurrence,
   finished,
   courseCode,
+  state,
+  onOpen,
+  onAttendance,
   onEdit,
   onDelete,
 }: {
   occurrence: Occurrence;
   finished: boolean;
   courseCode?: string;
+  state: ReturnType<typeof checkState>;
+  onOpen: () => void;
+  /** Only for classes with a course. */
+  onAttendance?: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { t } = useT();
+  const { t, fmt } = useT();
   const { event } = occurrence;
   return (
     <li className="flex items-center gap-1 px-3 py-2.5">
-      <div className="min-w-0 flex-1">
-        <p className="font-mono text-sm text-ink-secondary">
+      {/* The whole text opens the detail popup. */}
+      <button type="button" onClick={onOpen} className="-my-1 -ml-1.5 min-w-0 flex-1 rounded-lg px-1.5 py-1 text-left hover:bg-surface-muted">
+        <span className="block font-mono text-sm text-ink-secondary">
           {shortTime(event.start_time)}
           <span aria-hidden="true">–</span>
           <span className="sr-only"> {t("sch.to")} </span>
           {shortTime(event.end_time)}
           {finished && <span className="ml-2 font-sans text-xs">{t("sch.finished")}</span>}
-        </p>
-        <p className={`font-medium ${finished ? "text-ink-secondary" : ""}`}>{event.title}</p>
-        <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
+        </span>
+        <span className={`block font-medium ${finished ? "text-ink-secondary" : ""}`}>{event.title}</span>
+        <span className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className={`size-2 rounded-full ${CATEGORY_DOT[event.category]}`} />
             {t(CATEGORY_LABELS[event.category])}
@@ -525,8 +536,27 @@ function EventRow({
               {t("sch.weekly")}
             </span>
           )}
-        </p>
-      </div>
+        </span>
+        {state && (
+          <span className="mt-1 block">
+            <CheckBadge
+              compact
+              state={state}
+              label={state === "present" ? t("pr.stateAttended") : state === "absent" ? t("pr.stateAbsent") : t("pr.stateChecked")}
+            />
+          </span>
+        )}
+      </button>
+      {onAttendance && (
+        <button
+          type="button"
+          onClick={onAttendance}
+          aria-label={t("pr.openAria", { title: event.title, date: fmt.long(occurrence.date) })}
+          className={buttonClasses("ghost", "shrink-0 px-3")}
+        >
+          <ClipboardCheck aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        </button>
+      )}
       <div className="flex shrink-0 flex-col">
         <button type="button" onClick={onEdit} aria-label={t("sch.editAria", { title: event.title })} className={buttonClasses("ghost", "px-3")}>
           <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
