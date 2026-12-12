@@ -44,3 +44,13 @@ export async function deleteOwnAccountRow(): Promise<boolean> {
   const { error } = await supabase.rpc("delete_my_account");
   return !error;
 }
+
+/**
+ * Calls the database function that deletes all data of the signed-in user (semesters and everything
+ * under them, notes, profile) but keeps the account and the language. Remove the photo first.
+ */
+export async function resetOwnData(): Promise<boolean> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reset_my_data");
+  return !error;
+}

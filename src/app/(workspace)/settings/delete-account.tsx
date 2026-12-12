@@ -1,18 +1,85 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Trash2, TriangleAlert } from "lucide-react";
+import { RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
-import type { Msg } from "@/lib/i18n";
+import type { Msg, MessageKey } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
-import { UNEXPECTED_ERROR } from "@/lib/validation/form-result";
-import { deleteAccountAction, type DeleteAccountDraft } from "./actions";
+import { UNEXPECTED_ERROR, type FormResult } from "@/lib/validation/form-result";
+import { deleteAccountAction, resetAccountAction, type DeleteAccountDraft } from "./actions";
 
-/** "Danger zone": deletes the account and everything in it. docs/V1_1_PLAN.md section 3. */
-export function DeleteAccount({ email }: { email: string }) {
+type Kind = "reset" | "delete";
+
+/** The texts and the action of each card. Both ask for the email and the password. */
+const KINDS: Record<
+  Kind,
+  {
+    title: MessageKey;
+    body: MessageKey;
+    open: MessageKey;
+    dialogTitle: MessageKey;
+    dialogBody: MessageKey;
+    items: MessageKey[];
+    noUndo: MessageKey;
+    note?: MessageKey;
+    confirm: MessageKey;
+    busy: MessageKey;
+    action: (draft: DeleteAccountDraft) => Promise<FormResult<keyof DeleteAccountDraft>>;
+  }
+> = {
+  reset: {
+    title: "rst.title",
+    body: "rst.body",
+    open: "rst.open",
+    dialogTitle: "rst.dialogTitle",
+    dialogBody: "rst.dialogBody",
+    items: ["rst.item1", "rst.item2", "rst.item3"],
+    noUndo: "rst.noUndo",
+    confirm: "rst.confirm",
+    busy: "rst.resetting",
+    action: resetAccountAction,
+  },
+  delete: {
+    title: "del.open",
+    body: "del.body",
+    open: "del.open",
+    dialogTitle: "del.dialogTitle",
+    dialogBody: "del.dialogBody",
+    items: ["del.item1", "del.item2", "del.item3"],
+    noUndo: "del.noUndo",
+    note: "del.backupNote",
+    confirm: "del.confirm",
+    busy: "del.deleting",
+    action: deleteAccountAction,
+  },
+};
+
+/**
+ * "Danger zone": reset the account (delete the data, keep the account) and delete the account.
+ * docs/V1_1_PLAN.md section 3 and docs/V1_2_PLAN.md section 3.
+ */
+export function DangerZone({ email }: { email: string }) {
+  const { t } = useT();
+  return (
+    <section aria-labelledby="danger-heading" className="rounded-xl border border-danger bg-surface p-6">
+      <h2 id="danger-heading" className="mb-4 flex items-center gap-2 font-display text-xl font-semibold text-danger">
+        <TriangleAlert aria-hidden="true" className="size-5" />
+        {t("del.title")}
+      </h2>
+      <div className="flex flex-col gap-6">
+        <DangerAction kind="reset" email={email} />
+        <div className="border-t border-line" />
+        <DangerAction kind="delete" email={email} />
+      </div>
+    </section>
+  );
+}
+
+function DangerAction({ kind, email }: { kind: Kind; email: string }) {
   const { t, tm } = useT();
+  const k = KINDS[kind];
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DeleteAccountDraft>({ email: "", password: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof DeleteAccountDraft, Msg>>>({});
@@ -21,6 +88,7 @@ export function DeleteAccount({ email }: { email: string }) {
 
   const ready = draft.email.trim().toLowerCase() === email.toLowerCase() && draft.password.length > 0;
   const busy = pending;
+  const headingId = `danger-${kind}-heading`;
 
   function close() {
     if (busy) return;
@@ -36,7 +104,8 @@ export function DeleteAccount({ email }: { email: string }) {
     setFormError(undefined);
     startTransition(async () => {
       try {
-        const result = await deleteAccountAction(draft);
+        // On success the action redirects to the login page itself.
+        const result = await k.action(draft);
         if (!result.ok) {
           setErrors(result.fieldErrors ?? {});
           setFormError(result.error);
@@ -47,26 +116,27 @@ export function DeleteAccount({ email }: { email: string }) {
     });
   }
 
+  const Icon = kind === "reset" ? RotateCcw : Trash2;
+
   return (
-    <section aria-labelledby="danger-heading" className="rounded-xl border border-danger bg-surface p-6">
-      <h2 id="danger-heading" className="mb-1 flex items-center gap-2 font-display text-xl font-semibold text-danger">
-        <TriangleAlert aria-hidden="true" className="size-5" />
-        {t("del.title")}
-      </h2>
-      <p className="mb-4 text-sm text-ink-secondary">{t("del.body")}</p>
+    <div aria-labelledby={headingId} role="group">
+      <h3 id={headingId} className="mb-1 font-semibold">
+        {t(k.title)}
+      </h3>
+      <p className="mb-4 text-sm text-ink-secondary">{t(k.body)}</p>
       <button type="button" onClick={() => setOpen(true)} className={buttonClasses("secondary", "border-danger text-danger")}>
-        <Trash2 aria-hidden="true" className="size-4" />
-        {t("del.open")}
+        <Icon aria-hidden="true" className="size-4" />
+        {t(k.open)}
       </button>
 
-      <Dialog open={open} onClose={close} title={t("del.dialogTitle")} description={t("del.dialogBody")}>
+      <Dialog open={open} onClose={close} title={t(k.dialogTitle)} description={t(k.dialogBody)}>
         <ul className="mb-3 list-disc space-y-1 pl-5 text-sm">
-          <li>{t("del.item1")}</li>
-          <li>{t("del.item2")}</li>
-          <li>{t("del.item3")}</li>
+          {k.items.map((item) => (
+            <li key={item}>{t(item)}</li>
+          ))}
         </ul>
-        <p className="mb-4 text-sm font-medium">{t("del.noUndo")}</p>
-        <p className="mb-5 text-xs text-ink-muted">{t("del.backupNote")}</p>
+        <p className={`${k.note ? "mb-4" : "mb-5"} text-sm font-medium`}>{t(k.noUndo)}</p>
+        {k.note && <p className="mb-5 text-xs text-ink-muted">{t(k.note)}</p>}
 
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <Field
@@ -97,11 +167,11 @@ export function DeleteAccount({ email }: { email: string }) {
               {t("common.cancel")}
             </button>
             <button type="submit" disabled={!ready || busy} className={buttonClasses("destructive")}>
-              {busy ? t("del.deleting") : t("del.confirm")}
+              {busy ? t(k.busy) : t(k.confirm)}
             </button>
           </div>
         </form>
       </Dialog>
-    </section>
+    </div>
   );
 }

@@ -414,6 +414,7 @@ export type Database = {
       create_semester: { Args: { p_courses: Json; p_number: number }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       place_note: { Args: { p_id: string; p_x: number; p_y: number }; Returns: undefined };
+      reset_my_data: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

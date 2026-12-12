@@ -6,7 +6,7 @@ import { AuthForm } from "../auth-form";
 
 export const metadata: Metadata = { title: "Log in · Your Deadlines" };
 
-export default function LoginPage({ searchParams }: { searchParams: Promise<{ deleted?: string; expired?: string }> }) {
+export default function LoginPage({ searchParams }: { searchParams: Promise<{ deleted?: string; expired?: string; reset?: string }> }) {
   return (
     <Suspense fallback={<AuthForm mode="login" action={signIn} />}>
       <LoginContent searchParams={searchParams} />
@@ -16,11 +16,19 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ de
 
 /**
  * `?deleted=1` is added after an account was deleted, to show a short confirmation.
+ * `?reset=1` is added after an account was reset (data deleted, account kept).
  * `?expired=1` is added when the proxy ended an old session. The data kept in this browser stays.
  */
-async function LoginContent({ searchParams }: { searchParams: Promise<{ deleted?: string; expired?: string }> }) {
-  const { deleted, expired } = await searchParams;
+async function LoginContent({ searchParams }: { searchParams: Promise<{ deleted?: string; expired?: string; reset?: string }> }) {
+  const { deleted, expired, reset } = await searchParams;
   if (expired === "1") return <AuthForm mode="login" action={signIn} notice="auth.expiredNotice" />;
+  if (reset === "1")
+    return (
+      <>
+        <ForgetLocalData />
+        <AuthForm mode="login" action={signIn} notice="rst.resetNotice" />
+      </>
+    );
   if (deleted !== "1") return <AuthForm mode="login" action={signIn} />;
   return (
     <>

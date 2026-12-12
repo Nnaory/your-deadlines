@@ -334,6 +334,71 @@ begin
   execute 'reset role';
   delete from public.notes where user_id = user_a;  -- clean up before the delete_my_account block
 
+  ---------------------------------------------------------------- reset_my_data
+  -- data for both users (as postgres): semesters with a course, a deadline, a note, a profile, settings
+  insert into public.semesters (user_id, number) values (user_a, 9), (user_b, 9);
+  insert into public.courses (semester_id, name, code, sks)
+    select id, 'Reset', 'RST1', 2 from public.semesters where number = 9 and user_id in (user_a, user_b);
+  insert into public.deadlines (semester_id, title, due_date, priority)
+    select id, 'Reset deadline', '2026-12-20', 'low' from public.semesters where number = 9 and user_id in (user_a, user_b);
+  insert into public.profiles (user_id, display_name, bio) values (user_a, 'A', 'bio a'), (user_b, 'B', 'bio b')
+    on conflict (user_id) do update set display_name = excluded.display_name, bio = excluded.bio;
+  insert into public.notes (user_id, note_date, body) values (user_a, '2026-12-02', 'ra'), (user_b, '2026-12-02', 'rb');
+  insert into public.user_settings (user_id, language) values (user_a, 'id'), (user_b, 'en')
+    on conflict (user_id) do update set language = excluded.language;
+  update public.user_settings s set active_semester_id = (select id from public.semesters where user_id = s.user_id and number = 9)
+    where s.user_id in (user_a, user_b);
+
+  -- anon cannot call it
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  execute 'set local role anon';
+  failed := false;
+  begin perform public.reset_my_data(); exception when insufficient_privilege then failed := true; end;
+  if not failed then raise exception 'RLS_CHECK_FAILED: anon can call reset_my_data'; end if; checks := checks + 1;
+  execute 'reset role';
+
+  -- A resets A
+  perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.reset_my_data();
+  execute 'reset role';
+
+  select count(*) into n from public.semesters where user_id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A semesters remain after reset (%)', n; end if; checks := checks + 1;
+  select count(*) into n from public.courses c where not exists (select 1 from public.semesters s where s.id = c.semester_id);
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: orphan courses after reset'; end if; checks := checks + 1;
+  select count(*) into n from public.deadlines d where not exists (select 1 from public.semesters s where s.id = d.semester_id);
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: orphan deadlines after reset'; end if; checks := checks + 1;
+  select count(*) into n from public.notes where user_id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A notes remain after reset'; end if; checks := checks + 1;
+  select count(*) into n from public.profiles where user_id = user_a;
+  if n <> 0 then raise exception 'RLS_CHECK_FAILED: A profile remains after reset'; end if; checks := checks + 1;
+  select count(*) into n from auth.users where id = user_a;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: reset deleted the account'; end if; checks := checks + 1;
+  select count(*) into n from public.user_settings where user_id = user_a and language = 'id' and active_semester_id is null;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: reset did not keep the language or did not clear the active semester'; end if; checks := checks + 1;
+
+  -- B is untouched
+  select count(*) into n from public.semesters where user_id = user_b and number = 9;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: reset touched B semesters'; end if; checks := checks + 1;
+  select count(*) into n from public.deadlines d join public.semesters s on s.id = d.semester_id where s.user_id = user_b and d.title = 'Reset deadline';
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: reset touched B deadlines'; end if; checks := checks + 1;
+  select count(*) into n from public.notes where user_id = user_b and body = 'rb';
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: reset touched B notes'; end if; checks := checks + 1;
+  select count(*) into n from public.profiles where user_id = user_b and display_name = 'B';
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: reset touched B profile'; end if; checks := checks + 1;
+  select count(*) into n from public.user_settings where user_id = user_b and active_semester_id is not null;
+  if n <> 1 then raise exception 'RLS_CHECK_FAILED: reset cleared B active semester'; end if; checks := checks + 1;
+
+  -- A can start again: a new semester with the same number
+  perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.semesters (number) values (9);
+  execute 'reset role';
+  checks := checks + 1;
+  delete from public.semesters where user_id in (user_a, user_b) and number = 9;
+  delete from public.notes where user_id = user_b and body = 'rb';
+
   ---------------------------------------------------------------- delete_my_account
   -- fresh data for both users (as postgres)
   insert into public.semesters (user_id, number) values (user_a, 7), (user_b, 7);
