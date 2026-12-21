@@ -18,7 +18,8 @@ export async function startGoogleFlow(flow: GoogleFlow, nextPath: string | null 
   if (!origin) return msg("auth.errGoogle");
 
   const next = safeNextPath(nextPath);
-  const redirectTo = `${origin}/auth/callback?flow=google&next=${encodeURIComponent(next)}`;
+  // `flow=link` is "Connect Google" from Settings (the user is already signed in); `flow=google` is a sign-in.
+  const redirectTo = `${origin}/auth/callback?flow=${flow === "link" ? "link" : "google"}&next=${encodeURIComponent(next)}`;
   const options = { redirectTo, ...(flow === "reauth" ? { queryParams: { prompt: "select_account" } } : {}) };
 
   const supabase = await createClient();

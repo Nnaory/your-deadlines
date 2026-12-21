@@ -1,7 +1,7 @@
 // Checks for the Google sign-in rules. Run: npx tsx scripts/tests/sign-in-methods.test.mts
 import { safeNextPath } from "../../src/lib/auth/redirect";
 import {
-  RECENT_SIGN_IN_LIMIT_MS, hasGoogleIdentity, hasPasswordIdentity, isRecentSignIn, nameFromGoogleMetadata,
+  RECENT_SIGN_IN_LIMIT_MS, FRESH_LINK_WINDOW_MS, hasGoogleIdentity, hasPasswordIdentity, isRecentSignIn, isRiskyAutoLink, nameFromGoogleMetadata,
 } from "../../src/lib/auth/sign-in-methods";
 
 const results: boolean[] = [];
@@ -38,6 +38,26 @@ check("long names are cut to 60 characters", nameFromGoogleMetadata({ full_name:
 check("a blank name falls through to the next key", nameFromGoogleMetadata({ full_name: "   ", name: "Rina" }) === "Rina");
 check("no name is null", nameFromGoogleMetadata({}) === null && nameFromGoogleMetadata(null) === null && nameFromGoogleMetadata("x") === null);
 check("a non-text name is ignored", nameFromGoogleMetadata({ full_name: 42 }) === null);
+
+// --- the unsafe automatic link (plan 2.3, option b)
+{
+  const NOW2 = Date.parse("2026-12-21T10:00:00Z");
+  const at = (ms: number) => new Date(NOW2 - ms).toISOString();
+  const unverifiedEmail = { provider: "email", created_at: at(30 * 86_400_000), identity_data: { email_verified: false } };
+  const verifiedEmail = { provider: "email", created_at: at(30 * 86_400_000), identity_data: { email_verified: true } };
+  const freshGoogle = { provider: "google", created_at: at(5_000), identity_data: {} };
+  const oldGoogle = { provider: "google", created_at: at(3 * 86_400_000), identity_data: {} };
+  check("risky: google just linked to an unverified password account", isRiskyAutoLink([unverifiedEmail, freshGoogle], NOW2));
+  check("risky: the order of the list does not matter", isRiskyAutoLink([freshGoogle, unverifiedEmail], NOW2));
+  check("risky: email_verified missing counts as unverified", isRiskyAutoLink([{ provider: "email", created_at: at(86_400_000) }, freshGoogle], NOW2));
+  check("safe: a returning Google user (old link)", !isRiskyAutoLink([unverifiedEmail, oldGoogle], NOW2));
+  check("safe: a new Google user (no email identity)", !isRiskyAutoLink([freshGoogle], NOW2));
+  check("safe: a password account without Google", !isRiskyAutoLink([unverifiedEmail], NOW2));
+  check("safe: the email was verified", !isRiskyAutoLink([verifiedEmail, freshGoogle], NOW2));
+  check("safe: link just under the window edge is still fresh (risky)", isRiskyAutoLink([unverifiedEmail, { provider: "google", created_at: at(FRESH_LINK_WINDOW_MS) }], NOW2));
+  check("safe: link just past the window is old", !isRiskyAutoLink([unverifiedEmail, { provider: "google", created_at: at(FRESH_LINK_WINDOW_MS + 1) }], NOW2));
+  check("safe: no identities, null, or an unreadable time", !isRiskyAutoLink([], NOW2) && !isRiskyAutoLink(null, NOW2) && !isRiskyAutoLink([unverifiedEmail, { provider: "google", created_at: "x" }], NOW2));
+}
 
 // --- the open-redirect guard
 check("a normal path is kept", safeNextPath("/settings") === "/settings");

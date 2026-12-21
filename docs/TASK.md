@@ -442,10 +442,10 @@ Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public G
 
 ### 1. Google sign-in (code done, waiting for the owner's OAuth client)
 - [x] 1.1a Spike, step 1 (email account only): with confirmation off, a new password account gets `email_confirmed_at` set at once, but its email identity has `email_verified = false`. Step 2 (a real Google sign-in with the same email) needs the Google provider, so it waits for 1.2. See `V1_3_PLAN.md` section 2.3
-- [ ] 1.1b Spike, step 2, and the owner's choice of option a, b, c, or d **[?]**
+- [x] 1.1b Spike, step 2 (owner, real Google accounts): the same email goes into the same account, a new email creates a new account. Option (b) chosen (plan section 8)
 - [x] 1.2 Owner created the Google OAuth client and entered the client ID and secret in the Supabase dashboard (checked: the provider is on, the authorize address redirects to Google with the scopes `email profile`). `enable_manual_linking = true` pushed with `config push` (the diff showed only that one change). The Google block is deliberately not in `supabase/config.jsonc`: a declared block needs the secret in the file too, and a push with an empty secret could blank it
 - [x] 1.3 "Continue with Google" on `/login` and `/signup` (`continueWithGoogle`, `src/lib/auth/google.ts`); `/auth/callback?flow=google` sends a new user to `/semesters/new`, an old user to the dashboard; the open-redirect guard moved to `src/lib/auth/redirect.ts` and also refuses `/\host`; the error page has a Google text (`?reason=google`)
-- [ ] 1.4 The spike decision implemented (waits for 1.1b)
+- [x] 1.4 Option (b): `/auth/callback` undoes an automatic link to an unverified password account (`isRiskyAutoLink`, `unlinkIdentity`, sign-out, `/login?linkblocked=1`); "Connect Google" uses `flow=link` and is not blocked. 41 script checks. The real round trip must be checked by the owner (below)
 - [x] 1.5 Settings "Sign-in methods" (state in words and icon) and "Connect Google" (`linkIdentity`; works once manual linking is on)
 - [x] 1.6 Name from Google fills an empty profile once (only when the user has no profile row); the photo is not imported
 - [x] 1.7 Delete and reset account for an account without a password: email typed, last sign-in at most 10 minutes old (read from Auth on the server, `getSignInInfo`), else "Sign in again with Google" (account chooser, returns to Settings)

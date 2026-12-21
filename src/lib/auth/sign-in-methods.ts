@@ -6,6 +6,35 @@
 /** An identity as Supabase Auth lists it for a user (only the part used here). */
 export type IdentityLike = { provider: string };
 
+/** A fuller view of an identity, for the check of a fresh link. */
+export type IdentityDetail = IdentityLike & {
+  created_at?: string | null;
+  identity_data?: Record<string, unknown> | null;
+};
+
+/** A Google identity younger than this was made by the sign-in that is finishing now. */
+export const FRESH_LINK_WINDOW_MS = 2 * 60 * 1000;
+
+/**
+ * True when Supabase has just tied a Google sign-in, by itself, to an account that has a password
+ * and whose email nobody verified (docs/V1_3_PLAN.md section 2.3). Email confirmation is off, so anyone can
+ * register an address that is not theirs; if the real owner then signs in with Google, Auth links Google
+ * to the stranger's account and the stranger's password keeps working. The caller must undo the link.
+ * Not risky: a new Google user (no email identity), an old link (the Google identity is not fresh),
+ * and an email that was verified (the future, when confirmation is on).
+ */
+export function isRiskyAutoLink(identities: readonly IdentityDetail[] | null | undefined, now: number): boolean {
+  const list = identities ?? [];
+  const email = list.find((identity) => identity.provider === "email");
+  const google = list.find((identity) => identity.provider === "google");
+  if (!email || !google) return false;
+  if (email.identity_data?.email_verified === true) return false;
+  const created = Date.parse(google.created_at ?? "");
+  if (!Number.isFinite(created)) return false;
+  const age = now - created;
+  return age >= -FUTURE_SKEW_MS && age <= FRESH_LINK_WINDOW_MS;
+}
+
 /** How recent the last sign-in must be before delete or reset account works for a Google-only account (plan A2, 10 minutes). */
 export const RECENT_SIGN_IN_LIMIT_MS = 10 * 60 * 1000;
 /** A last sign-in a little in the future (clock difference between servers) still counts as just now. */

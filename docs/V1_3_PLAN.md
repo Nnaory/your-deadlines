@@ -196,3 +196,18 @@ Why a TWA and not Capacitor: Google blocks OAuth sign-in inside embedded WebView
 - Copying the Google profile photo into Storage.
 - Landing page, admin dashboard, and release messages through the admin dashboard (v1.4).
 - Own confirmation email and custom SMTP, unless the spike result makes option (c) necessary.
+
+---
+
+## 8. Decisions and results recorded during the work (2026-12-21)
+
+- **Spike, step 1 (agent, temporary account, removed):** with `enable_confirmations = false`, Auth sets `email_confirmed_at` at sign-up, but the `email` identity has `email_verified = false`.
+- **Spike, step 2 (owner, real Google accounts):** a Google sign-in with the same email goes into the same account (Auth links by itself); a Google account with a new email creates a new account. Option (a) of section 2.3 does not hold: the attack described there is possible.
+- **Decision: option (b)** (the agent's proposal, accepted by the owner). `/auth/callback` with `flow=google` checks the identities right after the code exchange (`isRiskyAutoLink` in `src/lib/auth/sign-in-methods.ts`): an `email` identity whose `email_verified` is not `true`, and a `google` identity younger than 2 minutes. If so it removes the Google identity again (`unlinkIdentity`), ends the session, and sends the user to `/login?linkblocked=1` with the text "log in with your password, then press Connect Google in Settings" (decision A1). "Connect Google" in Settings uses `flow=link` and is not blocked. Not treated as a risk: a new Google user (no email identity), a Google identity that has been linked for a while, and an email that was verified (the future, if confirmation is turned on).
+  - Cost: if a stranger registered someone's address first, the real owner cannot use Google with that address until the developer removes the squatter account. No data of the real owner is exposed.
+  - Option (c), email verification with an own SMTP, stays the real fix (`FUTURE.md` section 7). The check above can stay as a second guard.
+  - Known gap: if `unlinkIdentity` fails, the session still ends but the link stays. The next Google sign-in would then pass as an old link. The owner is told to watch for this in the live check.
+- **Reset dialog text:** an account without a password sees "Your account and your Google sign-in stay" instead of "email and password stay" (owner: follow the agent's suggestion).
+- **Recent sign-in limit:** stays 10 minutes (owner: follow the agent's suggestion).
+- **Android package id (question 2):** `app.vercel.your_deadlines.twa`, the id that Bubblewrap derives from the host `your-deadlines.vercel.app`, so it matches the host of the app (owner: follow the agent's suggestion). Permanent after the first release.
+- **Domain (question 4):** stays `your-deadlines.vercel.app`. A custom domain is a long-term idea only; the owner will decide much later. The APK, `assetlinks.json`, and the OAuth origins use the current host.

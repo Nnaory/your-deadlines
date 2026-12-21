@@ -94,6 +94,9 @@ function DangerAction({ kind, email, hasPassword }: { kind: Kind; email: string;
   const busy = pending || reauthPending;
   const headingId = `danger-${kind}-heading`;
   const needsRecentSignIn = formError?.key === "del.errRecent";
+  // An account without a password keeps "your Google sign-in" instead of "your password" (only the reset card says what is kept).
+  const dialogBody: MessageKey = !hasPassword && kind === "reset" ? "rst.dialogBodyGoogle" : k.dialogBody;
+  const items: MessageKey[] = k.items.map((item) => (!hasPassword && item === "rst.item3" ? "rst.item3Google" : item));
 
   function close() {
     if (busy) return;
@@ -134,9 +137,9 @@ function DangerAction({ kind, email, hasPassword }: { kind: Kind; email: string;
         {t(k.open)}
       </button>
 
-      <Dialog open={open} onClose={close} title={t(k.dialogTitle)} description={t(k.dialogBody)}>
+      <Dialog open={open} onClose={close} title={t(k.dialogTitle)} description={t(dialogBody)}>
         <ul className="mb-3 list-disc space-y-1 pl-5 text-sm">
-          {k.items.map((item) => (
+          {items.map((item) => (
             <li key={item}>{t(item)}</li>
           ))}
         </ul>
