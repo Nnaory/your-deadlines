@@ -398,8 +398,12 @@ Order: small and self-contained first, then the data feature the others read, th
 7. AI chat off by default with an opt-in switch in Settings
 8. Snapshot in the prompt instead of function calling
 ### Future plans (v1.3 and later, recorded in `docs/FUTURE.md`)
-- v1.3 (each needs a discussion): landing page; Android app (APK) built from the web app; sign-up and sign-in with Google
-- Future v1.x, no version fixed (each needs a discussion): Google Drive API for the file manager (changes the "links only" rule, needs the owner's approval; removed from v1.2), email verification with the own confirmation email (needs custom SMTP), admin dashboard to watch the web app and the database
+- Decision update 2026-12-20 (owner): the landing page moved from v1.3 to v1.4; v1.3 is now sign-in with Google and the Android app (APK); v1.4 is the admin dashboard, the landing page, and sending version messages to the mailbox from the admin dashboard
+- v1.3 (each needs a discussion): sign-up and sign-in with Google; Android app (APK) built from the web app
+- v1.3 plan written 2026-12-20: `docs/V1_3_PLAN.md` (order: Google sign-in with a spike on account linking, PWA, APK through a TWA released on GitHub; owner's answers recorded there; open: spike result, Android package id, recent sign-in limit, custom domain)
+- Not in v1.3: password for Google-only accounts (added to the ideas in `FUTURE.md` section 10), notifications, Play Store
+- v1.4 (each needs a discussion): admin dashboard to watch the web app and the database; landing page; release messages to the mailbox sent from the admin dashboard (replaces `npm run mail:send` as the main way)
+- Future v1.x, no version fixed (each needs a discussion): Google Drive API for the file manager (changes the "links only" rule, needs the owner's approval; removed from v1.2), email verification with the own confirmation email (needs custom SMTP)
 - Ideas left out of v1.2: the character mentions new mail, AI that can write data, a course status for SKS cleared, function calling for the chat
 - More plans from the owner will be added over time
 ## Backlog / v2+ (not in v1)
@@ -431,3 +435,19 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 5. v1.2 decisions: all eight answered by the owner (proposals accepted), see "Decisions for v1.2" in the v1.2 section and `docs/V1_2_PLAN.md` section 10
 
 Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema §16 accepted.
+
+---
+
+## v1.3 (plan in `docs/V1_3_PLAN.md`)
+
+### 1. Google sign-in (code done, waiting for the owner's OAuth client)
+- [x] 1.1a Spike, step 1 (email account only): with confirmation off, a new password account gets `email_confirmed_at` set at once, but its email identity has `email_verified = false`. Step 2 (a real Google sign-in with the same email) needs the Google provider, so it waits for 1.2. See `V1_3_PLAN.md` section 2.3
+- [ ] 1.1b Spike, step 2, and the owner's choice of option a, b, c, or d **[?]**
+- [x] 1.2 Owner created the Google OAuth client and entered the client ID and secret in the Supabase dashboard (checked: the provider is on, the authorize address redirects to Google with the scopes `email profile`). `enable_manual_linking = true` pushed with `config push` (the diff showed only that one change). The Google block is deliberately not in `supabase/config.jsonc`: a declared block needs the secret in the file too, and a push with an empty secret could blank it
+- [x] 1.3 "Continue with Google" on `/login` and `/signup` (`continueWithGoogle`, `src/lib/auth/google.ts`); `/auth/callback?flow=google` sends a new user to `/semesters/new`, an old user to the dashboard; the open-redirect guard moved to `src/lib/auth/redirect.ts` and also refuses `/\host`; the error page has a Google text (`?reason=google`)
+- [ ] 1.4 The spike decision implemented (waits for 1.1b)
+- [x] 1.5 Settings "Sign-in methods" (state in words and icon) and "Connect Google" (`linkIdentity`; works once manual linking is on)
+- [x] 1.6 Name from Google fills an empty profile once (only when the user has no profile row); the photo is not imported
+- [x] 1.7 Delete and reset account for an account without a password: email typed, last sign-in at most 10 minutes old (read from Auth on the server, `getSignInInfo`), else "Sign in again with Google" (account chooser, returns to Settings)
+- [x] 1.8 No migration needed
+- [x] 1.9 Both languages; `scripts/tests/sign-in-methods.test.mts` (31 checks); `typecheck`, `lint`, `i18n:check` pass; browser run on temporary accounts (removed afterwards). Not yet possible: the real Google round trip, `build` (dev server was running)

@@ -1,10 +1,35 @@
 import "server-only";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
+import { hasGoogleIdentity, hasPasswordIdentity } from "@/lib/auth/sign-in-methods";
 import { createClient } from "@/lib/supabase/server";
 
 const BUCKET = "avatars";
 const PAGE = 100;
 const MAX_ROUNDS = 20;
+
+export type SignInInfo = {
+  /** The account has an email identity, so it has a password. */
+  hasPassword: boolean;
+  hasGoogle: boolean;
+  /** ISO time of the last sign-in (not of a token refresh), as Auth reports it. */
+  lastSignInAt: string | null;
+};
+
+/**
+ * How the signed-in user can sign in, read from Auth (the identities live there, not in our tables).
+ * Asks the Auth server instead of trusting the token, so a stale token cannot answer for the user.
+ */
+export async function getSignInInfo(): Promise<SignInInfo | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return null;
+  const identities = data.user.identities ?? [];
+  return {
+    hasPassword: hasPasswordIdentity(identities),
+    hasGoogle: hasGoogleIdentity(identities),
+    lastSignInAt: data.user.last_sign_in_at ?? null,
+  };
+}
 
 /**
  * Checks a password without touching the current session (a separate client that keeps nothing).

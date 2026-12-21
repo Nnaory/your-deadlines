@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { startGoogleFlow } from "@/lib/auth/google";
 import { msg, normalizeLanguage, type Msg } from "@/lib/i18n";
 import { getLanguage, setLanguageCookie } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -102,6 +103,19 @@ export async function signUp(
 
   // A new account has no semester yet: start by creating one (same rule as signing in).
   redirect("/semesters/new");
+}
+
+/**
+ * "Continue with Google" on the log in and sign-up pages, and "Sign in again with Google" before a risky action.
+ * A new user and an old user use the same button; /auth/callback decides where each one lands.
+ */
+export async function continueWithGoogle(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const reauth = formData.get("reauth") === "1";
+  const error = await startGoogleFlow(reauth ? "reauth" : "signin", String(formData.get("next") ?? "/"));
+  return { error };
 }
 
 export async function signOut() {

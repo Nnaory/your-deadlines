@@ -206,8 +206,8 @@
     "enable_signup": true,
     // Allow/disallow anonymous sign-ins to your project.
     "enable_anonymous_sign_ins": false,
-    // Allow/disallow testing manual linking of accounts
-    "enable_manual_linking": false,
+    // Allow/disallow testing manual linking of accounts. On since v1.3: "Connect Google" in Settings uses it (docs/V1_3_PLAN.md task 1.5).
+    "enable_manual_linking": true,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
     "minimum_password_length": 8,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
@@ -391,6 +391,10 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
+      // Google sign-in (docs/V1_3_PLAN.md task 1) is configured in the Supabase dashboard (Authentication > Providers > Google),
+      // where the owner entered the client ID and the secret. It is deliberately NOT declared in this file: a declared block needs
+      // the secret here too, and a `config push` with an empty secret would blank the one in the dashboard.
+      // Scopes stay `openid email profile` (nothing else is asked).
       "apple": {
         "enabled": false,
         "client_id": "",

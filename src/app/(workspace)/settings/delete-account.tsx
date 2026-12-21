@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { RotateCcw, Trash2, TriangleAlert } from "lucide-react";
+import { continueWithGoogle } from "@/app/(auth)/actions";
+import { GoogleMark } from "@/components/brand/google-mark";
 import { buttonClasses } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
@@ -60,7 +62,7 @@ const KINDS: Record<
  * "Danger zone": reset the account (delete the data, keep the account) and delete the account.
  * docs/V1_1_PLAN.md section 3 and docs/V1_2_PLAN.md section 3.
  */
-export function DangerZone({ email }: { email: string }) {
+export function DangerZone({ email, hasPassword }: { email: string; hasPassword: boolean }) {
   const { t } = useT();
   return (
     <section aria-labelledby="danger-heading" className="rounded-xl border border-danger bg-surface p-6">
@@ -69,15 +71,15 @@ export function DangerZone({ email }: { email: string }) {
         {t("del.title")}
       </h2>
       <div className="flex flex-col gap-6">
-        <DangerAction kind="reset" email={email} />
+        <DangerAction kind="reset" email={email} hasPassword={hasPassword} />
         <div className="border-t border-line" />
-        <DangerAction kind="delete" email={email} />
+        <DangerAction kind="delete" email={email} hasPassword={hasPassword} />
       </div>
     </section>
   );
 }
 
-function DangerAction({ kind, email }: { kind: Kind; email: string }) {
+function DangerAction({ kind, email, hasPassword }: { kind: Kind; email: string; hasPassword: boolean }) {
   const { t, tm } = useT();
   const k = KINDS[kind];
   const [open, setOpen] = useState(false);
@@ -85,10 +87,13 @@ function DangerAction({ kind, email }: { kind: Kind; email: string }) {
   const [errors, setErrors] = useState<Partial<Record<keyof DeleteAccountDraft, Msg>>>({});
   const [formError, setFormError] = useState<Msg>();
   const [pending, startTransition] = useTransition();
+  const [, reauthAction, reauthPending] = useActionState(continueWithGoogle, {});
 
-  const ready = draft.email.trim().toLowerCase() === email.toLowerCase() && draft.password.length > 0;
-  const busy = pending;
+  // An account that signs in with Google only has no password: it confirms with the email and a recent sign-in.
+  const ready = draft.email.trim().toLowerCase() === email.toLowerCase() && (!hasPassword || draft.password.length > 0);
+  const busy = pending || reauthPending;
   const headingId = `danger-${kind}-heading`;
+  const needsRecentSignIn = formError?.key === "del.errRecent";
 
   function close() {
     if (busy) return;
@@ -148,15 +153,19 @@ function DangerAction({ kind, email }: { kind: Kind; email: string }) {
             error={tm(errors.email)}
             disabled={busy}
           />
-          <Field
-            label={t("del.passwordLabel")}
-            type="password"
-            autoComplete="current-password"
-            value={draft.password}
-            onChange={(e) => setDraft((d) => ({ ...d, password: e.target.value }))}
-            error={tm(errors.password)}
-            disabled={busy}
-          />
+          {hasPassword ? (
+            <Field
+              label={t("del.passwordLabel")}
+              type="password"
+              autoComplete="current-password"
+              value={draft.password}
+              onChange={(e) => setDraft((d) => ({ ...d, password: e.target.value }))}
+              error={tm(errors.password)}
+              disabled={busy}
+            />
+          ) : (
+            <p className="text-sm text-ink-secondary">{t("del.googleNote")}</p>
+          )}
           {formError && (
             <p role="alert" className="text-sm text-danger">
               {tm(formError)}
@@ -167,10 +176,22 @@ function DangerAction({ kind, email }: { kind: Kind; email: string }) {
               {t("common.cancel")}
             </button>
             <button type="submit" disabled={!ready || busy} className={buttonClasses("destructive")}>
-              {busy ? t(k.busy) : t(k.confirm)}
+              {pending ? t(k.busy) : t(k.confirm)}
             </button>
           </div>
         </form>
+
+        {needsRecentSignIn && (
+          // Outside the form above: forms cannot be nested. Signs in with Google again, then returns to Settings.
+          <form action={reauthAction} className="mt-4 border-t border-line pt-4">
+            <input type="hidden" name="next" value="/settings" />
+            <input type="hidden" name="reauth" value="1" />
+            <button type="submit" disabled={busy} className={buttonClasses("secondary", "w-full")}>
+              <GoogleMark />
+              {reauthPending ? t("auth.googleOpening") : t("del.signInAgain")}
+            </button>
+          </form>
+        )}
       </Dialog>
     </div>
   );

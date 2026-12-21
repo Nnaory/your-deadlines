@@ -8,7 +8,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { AiSwitch } from "@/components/chat/ai-switch";
 import { getChatStatus } from "@/lib/data/chat";
+import { getSignInInfo } from "@/lib/data/account";
 import { DangerZone } from "./delete-account";
+import { SignInMethods } from "./sign-in-methods";
 import { requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 
@@ -23,7 +25,7 @@ export default function SettingsPage() {
 }
 
 async function SettingsContent() {
-  const [user, { t }, chat] = await Promise.all([requireUser(), getT(), getChatStatus()]);
+  const [user, { t }, chat, signIn] = await Promise.all([requireUser(), getT(), getChatStatus(), getSignInInfo()]);
 
   return (
     <>
@@ -63,7 +65,8 @@ async function SettingsContent() {
             <SignOutButton />
           </div>
         </section>
-        {user.email && <DangerZone email={user.email} />}
+        <SignInMethods hasPassword={signIn?.hasPassword ?? true} hasGoogle={signIn?.hasGoogle ?? false} />
+        {user.email && <DangerZone email={user.email} hasPassword={signIn?.hasPassword ?? true} />}
         <section aria-labelledby="about-heading">
           <h2 id="about-heading" className="sr-only">
             {t("about.title")}

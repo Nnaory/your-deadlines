@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Logo } from "@/components/brand/logo";
+import { GoogleMark } from "@/components/brand/google-mark";
 import { Credit } from "@/components/brand/credit";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { buttonClasses } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
-import type { AuthFormState } from "./actions";
+import { continueWithGoogle, type AuthFormState } from "./actions";
 
 type AuthFormProps = {
   mode: "login" | "signup";
@@ -41,6 +42,7 @@ const COPY = {
 export function AuthForm({ mode, action, notice }: AuthFormProps) {
   const { t, tm } = useT();
   const [state, formAction, pending] = useActionState(action, {});
+  const [googleState, googleAction, googlePending] = useActionState(continueWithGoogle, {});
   const copy = COPY[mode];
 
   return (
@@ -107,7 +109,27 @@ export function AuthForm({ mode, action, notice }: AuthFormProps) {
           </button>
         </form>
 
-        <p className="mt-8 text-sm text-ink-secondary">
+        <div className="my-6 flex items-center gap-3 text-xs text-ink-muted" role="separator" aria-label={t("auth.or")}>
+          <span aria-hidden="true" className="h-px flex-1 bg-line" />
+          <span aria-hidden="true">{t("auth.or")}</span>
+          <span aria-hidden="true" className="h-px flex-1 bg-line" />
+        </div>
+
+        <form action={googleAction} className="flex flex-col gap-2">
+          <button type="submit" disabled={googlePending || pending} className={buttonClasses("secondary", "w-full")}>
+            <GoogleMark />
+            {googlePending ? t("auth.googleOpening") : t("auth.google")}
+          </button>
+          <div aria-live="polite" className="min-h-5 text-sm">
+            {googleState.error && (
+              <p role="alert" className="text-danger">
+                {tm(googleState.error)}
+              </p>
+            )}
+          </div>
+        </form>
+
+        <p className="mt-6 text-sm text-ink-secondary">
           {t(copy.switchText)}{" "}
           <Link
             href={copy.switchHref}
