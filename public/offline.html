@@ -1,0 +1,83 @@
+<!doctype html>
+<!--
+  Shown by /sw.js when a page cannot load because there is no connection (docs/V1_3_PLAN.md section 3).
+  Static and self-contained on purpose: it is stored by the service worker, so it can use no app code, no fonts, and no network.
+  Its text cannot come from src/lib/i18n, so the two languages are written here. It picks the language from the app's
+  language cookie (yd-lang), then from the browser, and the theme from the app's saved theme, then from the system.
+  Colors are the tokens of src/app/globals.css.
+-->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1d1a" media="(prefers-color-scheme: dark)">
+  <title>Offline · Your Deadlines</title>
+  <style>
+    :root, [data-theme="light"] {
+      color-scheme: light;
+      --background: #f4f0e8; --surface: #fbf8f2; --border: #dcd3c6;
+      --ink: #29251f; --ink-secondary: #6b6258;
+      --accent: #a6533a; --accent-contrast: #fffdf8; --focus: #a6533a;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --background: #1e1d1a; --surface: #272521; --border: #403a32;
+      --ink: #f3eee5; --ink-secondary: #c2b8aa;
+      --accent: #d37e61; --accent-contrast: #1e1d1a; --focus: #e5b77c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;
+      background: var(--background); color: var(--ink);
+      font-family: Ubuntu, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+    }
+    main { width: 100%; max-width: 28rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 32px; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .brand svg { width: 44px; height: 44px; }
+    .brand span { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 0 0 12px; font-size: 1.875rem; line-height: 1.2; font-weight: 700; }
+    p { margin: 0 0 24px; color: var(--ink-secondary); font-size: .9375rem; }
+    button {
+      min-height: 44px; min-width: 44px; padding: 0 20px; border: 0; border-radius: 8px; cursor: pointer;
+      background: var(--accent); color: var(--accent-contrast); font: inherit; font-size: .875rem; font-weight: 500;
+    }
+    button:hover { opacity: .9; }
+    button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    [lang="id"] [data-en], [lang="en"] [data-id] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14" fill="var(--background)" stroke="var(--border)" stroke-width="1.5"/>
+        <path d="M18.5 16H29.5A16 16 0 0 1 29.5 48H18.5Z" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linejoin="miter"/>
+        <path d="M30 26.5L35.5 32L30 37.5L24.5 32Z" fill="#c99a54"/>
+      </svg>
+      <span>Your Deadlines</span>
+    </div>
+    <h1 data-en>You are offline</h1>
+    <h1 data-id>Kamu sedang offline</h1>
+    <p data-en>Your Deadlines needs an internet connection to load your data. Check your connection, then try again.</p>
+    <p data-id>Your Deadlines butuh koneksi internet untuk memuat datamu. Periksa koneksimu, lalu coba lagi.</p>
+    <button type="button" id="retry"><span data-en>Try again</span><span data-id>Coba lagi</span></button>
+  </main>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var match = document.cookie.match(/(?:^|;\s*)yd-lang=(en|id)/);
+        var lang = match ? match[1] : ((navigator.language || "en").toLowerCase().indexOf("id") === 0 ? "id" : "en");
+        root.setAttribute("lang", lang);
+        var saved = localStorage.getItem("theme");
+        var dark = saved === "dark" || ((saved === null || saved === "system") && matchMedia("(prefers-color-scheme: dark)").matches);
+        root.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (e) {}
+      document.getElementById("retry").addEventListener("click", function () { location.reload(); });
+    })();
+  </script>
+</body>
+</html>

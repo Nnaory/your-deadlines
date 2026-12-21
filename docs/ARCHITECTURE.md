@@ -624,3 +624,19 @@ Details in `V1_1_PLAN.md`.
 - **Calendar import:** pure parser, runs in the browser for the preview. The server action validates each row again with `validateSchedule` and saves all rows in one insert.
 - **Expression card:** the greeting sentence and first face are chosen on the server (`pickGreeting`) so the browser agrees. The urgent rule is `findUrgent`.
 - **Client components that use hooks need `"use client"`.** A component without it fails only when a server page renders it (found with the Settings credit line).
+
+## 18. v1.3 additions (Google sign-in and PWA)
+
+### Sign in with Google
+- Provider: Supabase Auth, set up in the Supabase dashboard (client ID and secret live there, not in the repository and not in `supabase/config.jsonc`: a declared block needs the secret too, and a `config push` with an empty secret could blank it). Scopes: `openid email profile` only. `enable_manual_linking = true` is in the config for "Connect Google".
+- Flow (PKCE): `continueWithGoogle` / `startGoogleFlow` (`src/lib/auth/google.ts`) builds the authorize address and redirects. Supabase returns to `/auth/callback?flow=google&next=...`. The callback exchanges the code, then (only for `flow=google`) fills an empty profile name once, applies the saved language, and sends a new user (no semester, `next` is `/`) to `/semesters/new`. A failure goes to `/auth/error?reason=google`. `next` goes through `safeNextPath` (`src/lib/auth/redirect.ts`).
+- Rules without a clock or a server call are in `src/lib/auth/sign-in-methods.ts` (has a password, recent sign-in, name from metadata) and have script checks in `scripts/tests/sign-in-methods.test.mts`.
+- Delete and reset account: an account with an `email` identity keeps the email and password check. A Google-only account confirms with the email and a sign-in at most 10 minutes old, read from Auth on the server (`getSignInInfo`).
+
+### PWA
+- `src/app/manifest.ts` (name, `standalone`, colors from the light tokens, three icons). Icons are PNG files in `public/icons/`, made once from `src/app/icon.svg` by `scripts/make-pwa-icons.mjs` (not part of the build; needs Edge or Chrome).
+- `public/sw.js` is the service worker. **Rule: it never caches academic data, API responses, or pages of the signed-in workspace.** It stores only `/offline.html` and answers only a failed page load (navigation) with it. Raise `CACHE_VERSION` when the offline page changes.
+- `public/offline.html` is static and self-contained. It cannot use `src/lib/i18n`, so its English and Indonesian text is written in the file; it reads the `yd-lang` cookie and the saved theme.
+- `ServiceWorkerRegister` (`src/components/pwa/`) registers the worker in production only.
+- `src/proxy.ts` leaves `manifest.webmanifest`, `sw.js`, `offline.html`, and the icons out of the matcher, so they are public. `next.config.ts` sends `no-cache` headers for `sw.js` and `offline.html`.
+- The viewport metadata sets `theme-color` for light and dark (it follows the system theme, not the choice in Settings).

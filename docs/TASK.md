@@ -451,3 +451,13 @@ Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public G
 - [x] 1.7 Delete and reset account for an account without a password: email typed, last sign-in at most 10 minutes old (read from Auth on the server, `getSignInInfo`), else "Sign in again with Google" (account chooser, returns to Settings)
 - [x] 1.8 No migration needed
 - [x] 1.9 Both languages; `scripts/tests/sign-in-methods.test.mts` (31 checks); `typecheck`, `lint`, `i18n:check` pass; browser run on temporary accounts (removed afterwards). Not yet possible: the real Google round trip, `build` (dev server was running)
+
+### 2. PWA (code done, phone check waiting for the owner)
+- [x] 2.1 src/app/manifest.ts: name, short name, standalone, start_url and scope /, colors from the light tokens, three icons
+- [x] 2.2 Icons public/icons/ (192 and 512 ny, 512 maskable inside the safe zone), made from src/app/icon.svg by scripts/make-pwa-icons.mjs (by hand, not in the build). No monochrome icon yet (only if the Android build asks for one)
+- [x] 2.3 public/sw.js + public/offline.html (English and Indonesian, saved theme) + ServiceWorkerRegister (production only). The worker caches only the offline page and answers only failed page loads
+- [x] 2.4 src/proxy.ts matcher leaves the manifest, sw.js, offline.html, and the icons public (signed out: all 200, no redirect to /login)
+- [x] 2.5 	heme-color for light and dark in the viewport metadata (follows the system theme, not the Settings choice)
+- [ ] 2.6 Owner: "Install app" in Chrome on the Android phone, and check bottom nav, footer card, notes wall, and chat popup in the standalone window (safe areas, system bars). Lighthouse is not run by the agent (see the report)
+- [x] 2.7 ARCHITECTURE.md section 18 and DESIGN.md section 23. Checks on the production build (
+ext start, port 3001, Edge): manifest and icons public, worker registered and controlling, the only cache holds /offline.html, Chrome reports no installability errors and no manifest errors, a page load with the server stopped shows the offline page in English, Indonesian, and dark (axe 0 violations), no workspace content offline. 	ypecheck, lint, i18n:check, uild pass

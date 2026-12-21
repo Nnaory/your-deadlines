@@ -962,3 +962,11 @@ Rencana lengkap ada di `V1_2_PLAN.md`. Bagian ini hanya aturan tampilan dan gera
 ### 22.6 Reset akun
 
 - Kartu "Reset account" di "Danger zone" Settings, di atas "Delete account", dengan ikon peringatan. Dialog: penjelasan (semua data dihapus, email dan kata sandi tetap, harus masuk lagi), kolom email dan kata sandi, tombol aktif setelah email cocok. Gaya sama seperti 21.4.
+
+## 23. v1.3: masuk dengan Google dan PWA
+
+- **Tombol Google** di halaman masuk dan daftar: di bawah formulir, dipisah garis "or" (atau), gaya `secondary` selebar formulir, tinggi 44 px, logo G berwarna (dekoratif, `aria-hidden`) dan teks "Continue with Google". Galat tampil di bawah tombol (`role="alert"`).
+- **Settings, "Sign-in methods":** kartu setelah "Account". Dua baris (Email and password, Google) dengan keadaan ditulis kata dan ikon (centang atau garis), bukan warna saja. Tombol "Connect Google" hanya bila Google belum terhubung. Akun tanpa kata sandi mendapat satu kalimat penjelasan, tanpa tombol membuat kata sandi.
+- **Dialog hapus dan reset untuk akun tanpa kata sandi:** tidak ada kolom kata sandi, ada satu kalimat penjelasan. Bila masuk terakhir terlalu lama, galat tampil dan di bawah formulir muncul tombol "Sign in again with Google" (formulir terpisah, tidak bersarang).
+- **Halaman offline** (`public/offline.html`): kartu tunggal di tengah dengan logo, judul, satu kalimat, dan tombol "Try again" (44 px). Warna dari token yang sama, mengikuti tema tersimpan atau sistem. Dua bahasa di dalam berkas.
+- **Warna bilah browser** (`theme-color`): terang `#f4f0e8`, gelap `#1e1d1a`, mengikuti tema sistem.
