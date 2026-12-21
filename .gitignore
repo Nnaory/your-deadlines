@@ -53,3 +53,15 @@ supabase/.branches/
 # local data backups
 .backup/
 .prod.log
+
+# Android app (Trusted Web Activity). Only twa/twa-manifest.json and the docs are kept.
+# The signing key must live OUTSIDE the repository; these patterns are a second safety net.
+*.keystore
+*.jks
+*.p12
+*.pfx
+keystore.properties
+twa/*
+!twa/twa-manifest.json
+!twa/README.md
+!twa/build.ps1

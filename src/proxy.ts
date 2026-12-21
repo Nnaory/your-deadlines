@@ -6,8 +6,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Public files that must never be redirected to /login: the manifest, the service worker, the offline page, and the icons (also under /icons).
+  // Public files that must never be redirected to /login: the manifest, the service worker, the offline page, the icons (also under /icons),
+  // and /.well-known (Digital Asset Links for the Android app, public/.well-known/assetlinks.json).
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest|sw\\.js|offline\\.html|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest|sw\\.js|offline\\.html|\\.well-known|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

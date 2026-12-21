@@ -16,7 +16,7 @@ A personal workspace for university students: semesters, courses, weekly schedul
 
 Screenshots use demo data.
 
-## Features (v1.2)
+## Features (v1.3)
 
 - **Semesters and courses.** Every page follows the active semester. Courses have a name, code, and SKS.
 - **Schedule.** Weekly recurring classes and one-off events in a calendar and a list. Import a calendar file (`.ics`) from Google Calendar, Outlook, or a university timetable, with a preview before saving.
@@ -28,8 +28,17 @@ Screenshots use demo data.
 - **Greeting card with a character.** An anime character in the corner of every page with ten expressions. She gets worried when a deadline is less than 3 hours away and angry when it is less than an hour away or just passed.
 - **Mailbox.** Messages from the developer behind an envelope icon in the header.
 - **Helpers.** Pomodoro timer, a notes wall with draggable notes, profile with photo and bio.
-- **Account.** Email sign-in, sign-out after 7 days without use, reset all data (keeps the account), delete the account.
+- **Account.** Sign in with email and password or with Google, sign-out after 7 days without use, reset all data (keeps the account), delete the account.
 - **English and Indonesian**, light and dark theme, keyboard and screen reader support.
+
+## Sign in with Google
+
+"Continue with Google" is on the log in and sign-up pages. Only your name and email are used (scopes `openid email profile`); the Google photo is not copied. A Google account with a new email makes a new account. If the email already has an account with a password, Google sign-in is refused at first (nobody has proved that the address is theirs): log in with the password, then press **Connect Google** in Settings, and from then on both ways work. Settings also lists your sign-in methods. An account that signs in with Google only has no password, so deleting or resetting it asks for your email and a sign-in from the last 10 minutes.
+
+## Install on your phone
+
+- **Chrome (any phone or computer):** open https://your-deadlines.vercel.app and choose **Install app** (the ⋮ menu). It opens in its own window. When there is no connection it shows a short offline page; your data is never stored on the device.
+- **Android app (APK):** the same site in a full-screen Android app. Download `app-release-signed.apk` from the [latest release](https://github.com/Nnaory/your-deadlines/releases/latest), check its SHA-256 against the release notes, and open the file. Android will ask you to allow installs from this source, and Google Play Protect may warn about an app from outside the store: choose "Install anyway". Chrome must be installed. The app shows the live site, so every web update reaches it without a new APK. Build steps: `twa/README.md`.
 
 ## Tech stack
 

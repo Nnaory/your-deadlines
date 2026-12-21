@@ -2,14 +2,14 @@
 
 Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture, database, features, design, roadmap).
 
-- Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[?]` needs owner decision
+- Status: `[ ]` todo Â· `[~]` in progress Â· `[x]` done Â· `[?]` needs owner decision
 - Current version: **v1 (MVP)**. Items under "Backlog / v2+" are intentionally out of scope for v1.
 - Rule from `docs/ROADMAP.md`: one small task at a time, validate, human review, then checkpoint.
-- Rule from `docs/ARCHITECTURE.md` §13: do not choose deferred technologies without the owner. Anything marked `[?]` must be decided first.
+- Rule from `docs/ARCHITECTURE.md` Â§13: do not choose deferred technologies without the owner. Anything marked `[?]` must be decided first.
 
 ---
 
-## Phase 0 / 0.5 — Planning & Specification
+## Phase 0 / 0.5 â€” Planning & Specification
 
 - [x] Product, architecture, database, features, design, roadmap docs written (`docs/`)
 - [x] Create `AGENTS.md` (repo root)
@@ -17,7 +17,7 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 
 ---
 
-## Phase 1 — Project Foundation
+## Phase 1 â€” Project Foundation
 
 ### Task 1: Initialize project
 - [x] Git repository + public GitHub repo (`Nnaory/your-deadlines`) + initial push
@@ -38,9 +38,9 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 ### Task 3: Configure authentication
 - [x] Email + password sign up / login / logout with Supabase Auth (`src/app/(auth)/`, server actions + `useActionState`, no form library)
 - [x] Email confirmation callback (PKCE): `src/app/auth/callback/route.ts`, error page `/auth/error`, open-redirect guard on `next`
-- [x] Route protection in `src/proxy.ts`: unauthenticated → `/login`; signed-in users skip `/login` and `/signup`
+- [x] Route protection in `src/proxy.ts`: unauthenticated â†’ `/login`; signed-in users skip `/login` and `/signup`
 - [x] Server-side check `requireUser()` in `src/lib/auth.ts` (uses `getClaims()`, reads inside `<Suspense>` as Cache Components requires)
-- [x] Authenticated without semester → `/semesters/new` (placeholder until Phase 2)
+- [x] Authenticated without semester â†’ `/semesters/new` (placeholder until Phase 2)
 - [x] Auth config synced with `supabase/config.jsonc` (`config pull` then `config push`): site URL `http://localhost:3000`, redirect `http://localhost:3000/**`, min password 8
 - [x] Verified end to end against the hosted project (15 checks: redirects, login, wrong password, callback, protected pages, API insert under RLS)
 - Decision (reversible): email confirmation stays **on** (hosted default). Changed before v1.1: turned **off** by the owner (see v1.1 section 6). Public sign-up stays **on**; RLS isolates users.
@@ -48,24 +48,24 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 - Decision: public sign-up stays on. Built-in Supabase email only reaches org team members, so in practice only the owner can confirm an account; RLS isolates any future users. Revisit when custom SMTP is added.
 
 ### Task 4: Database foundation
-Decisions recorded in `docs/DATABASE.md` §16. The database was empty when applied, so they are still cheap to change.
-- [x] Decide deferred items: recurrence (`date` + `repeat` none/weekly + `repeat_until`), priority (low/medium/high), schedule categories (class/study/other), file fields (title, url, category, optional meeting), no meeting↔deadline link
+Decisions recorded in `docs/DATABASE.md` Â§16. The database was empty when applied, so they are still cheap to change.
+- [x] Decide deferred items: recurrence (`date` + `repeat` none/weekly + `repeat_until`), priority (low/medium/high), schedule categories (class/study/other), file fields (title, url, category, optional meeting), no meetingâ†”deadline link
 - [x] Migration `20261130073815_init_schema.sql`: `semesters`, `user_settings`, `courses`, `meetings`, `attendance`, `schedules`, `deadlines`, `files`
-- [x] Ownership chain user → semester → course → meeting; unique semester number per user, course code per semester, meeting number per course
+- [x] Ownership chain user â†’ semester â†’ course â†’ meeting; unique semester number per user, course code per semester, meeting number per course
 - [x] RLS on every table, indirect ownership via `private.owns_*` helpers; anon has no access
 - [x] Active semester persisted in `user_settings.active_semester_id` (cross-device); read by `getActiveSemester()` in `src/lib/data/semesters.ts`
 - [x] TypeScript types generated (`src/lib/supabase/database.types.ts`), clients typed with `Database`
 - [x] Seed data: not applicable (no local database). Test data is created and rolled back by the check script.
 - [x] Verify RLS: `npm run db:check` (28 checks pass), Supabase security advisor reports no issues
-- Decision: schema in `docs/DATABASE.md` §16 accepted as is for Phase 2.
+- Decision: schema in `docs/DATABASE.md` Â§16 accepted as is for Phase 2.
 
 ### Task 5: Application shell
-Notes in `docs/DESIGN.md` §18.
+Notes in `docs/DESIGN.md` Â§18.
 - [x] Design tokens in CSS (light + dark), mapped to Tailwind (`bg-surface`, `text-ink`, `border-line`, ...)
 - [x] Contrast tested; four tokens adjusted to meet WCAG AA, `--border-input` added
 - [x] Fonts via `next/font/google`: Newsreader, DM Sans, IBM Plex Mono
 - [x] Theme selector (Light / Dark / System) in Settings, inline head script (no flash), follows OS in System mode, instant switch
-- [x] Desktop shell (≥1024 px): sidebar with semester selector, main nav, Settings and Log out at the bottom, skip link
+- [x] Desktop shell (â‰¥1024 px): sidebar with semester selector, main nav, Settings and Log out at the bottom, skip link
 - [x] Mobile/tablet shell: top bar (page title + semester) and bottom nav (Home, Schedule, Deadlines, More), `/more` page
 - [x] Semester selector switches `user_settings.active_semester_id` via server action; choice persists
 - [x] Patterns: `PageHeader`, `EmptyState`, `Skeleton`/`PageSkeleton`, `buttonClasses()`, workspace `error.tsx` with retry
@@ -83,7 +83,7 @@ Notes in `docs/DESIGN.md` §18.
 
 ---
 
-## Phase 2 — MVP: Core Academic Management
+## Phase 2 â€” MVP: Core Academic Management
 
 ### Semester
 - [x] Create semester with its courses in one step (`/semesters/new`), atomic via `create_semester`; new semester becomes active
@@ -129,7 +129,7 @@ Verified in Edge (43 browser checks: create flow and validation, course CRUD, se
 - [x] Empty states
 
 ### Cross-cutting
-- [x] Data access layer separated from UI (`src/lib/data`, see `docs/ARCHITECTURE.md` §15)
+- [x] Data access layer separated from UI (`src/lib/data`, see `docs/ARCHITECTURE.md` Â§15)
 - [x] Input validation on every form (shared modules in `src/lib/validation`, same limits as the database CHECKs)
 - [x] Delete confirmations, save feedback (`ConfirmDialog`, `StatusMessage`; all features)
 - [x] Accessibility pass: axe-core on all 9 workspace pages, on the open dialogs (schedule, attendance, deadlines, files), and on course detail, in light and dark, desktop and mobile: 0 violations. Fixed: finished events lost contrast through `opacity`, calendar day buttons had a name that did not match their visible text, short links and the month/week toggle. Status is never color-only (icon or text). Escape closes dialogs
@@ -201,7 +201,7 @@ One item at a time, then owner review. Recommended order: language layer first, 
 - [x] P2: logo in the sidebar, mobile top bar, login, sign-up, and new-semester pages (one component using the theme colors, same drawing as `src/icons/` light and dark files), favicon `src/app/icon.svg` (follows the system color scheme), and `src/app/apple-icon.png`. The two source files in `src/icons/` are untouched
 - [x] P3: background with faint ruled lines every 32 px (`--bg-line` token, light and dark). Cards keep solid surfaces, so no text sits on a line. Accessibility checks unchanged
 - [x] P4: own loading animation (`components/ui/loader.tsx`): a planet with a dashed ring orbiting at a slant, back half behind the planet and front half in front, dashes moving fast, slow, fast, slow. Replaces the empty card placeholders. Shown after a 150 ms delay, still with reduced motion
-- [x] P5: small credit "Your Deadlines · Made by Nnaory · 2026" at the bottom of Settings and on the login and sign-up pages, with a link to the GitHub profile
+- [x] P5: small credit "Your Deadlines Â· Made by Nnaory Â· 2026" at the bottom of Settings and on the login and sign-up pages, with a link to the GitHub profile
 
 ### Final features (not started)
 - [x] F1: import the schedule from a calendar file (.ics): "Import" on the Schedule page, preview with a checkbox, course, and category per row, duplicates marked and unchecked, skipped events listed with the reason, all-or-nothing save validated again on the server. Parser: own, in `src/lib/schedule/ics.ts` (44 checks in `scripts/tests/ics.test.mts`, run with `npx tsx`)
@@ -377,7 +377,7 @@ Order: small and self-contained first, then the data feature the others read, th
 - [x] A.3 Data style (`font-mono`) now on: deadline dates and times and priority text (deadline list, dashboard, suggestion panel), the semester label (page header eyebrow, semester selector, semester list). Schedule times, course codes, counts, and the Pomodoro digits already used it
 - [x] A.4 `DESIGN.md` section 4 note; `typecheck`, `lint`, `i18n:check`, `build` pass; browser run (Edge headless, temporary account removed afterwards): 245 checks on 10 pages x 390/1280 px x light/dark (body and headings Ubuntu, data JetBrains Mono, quote Newsreader, no horizontal scroll, axe 0 violations, no console errors, old fonts not loaded). Only Ubuntu 400/500/700 and JetBrains Mono were downloaded
 - Decisions as built: Newsreader is loaded as before (normal style; the italic of the quote is the browser's, same look as before)
-- [x] A.5 Date format revision (owner's request after review): English dates use the English order, weekday, month, day, year ("Monday, December 14, 2026", "Dec 14 – Dec 20, 2026", header clock "Sat, Dec 12, 2026 · 11:33"); locale `en-GB` replaced by `en-US` in `src/lib/i18n/index.ts` and `src/lib/schedule/dates.ts`. Indonesian keeps its own order ("Senin, 14 Desember 2026"). Weeks still start on Monday (own code). In the schedule event list the group heading no longer repeats the date: "Monday · December 14, 2026" (Today, Tomorrow, or Yesterday when it applies); new `fmt.relativeWeekday`. Checked in the browser on localhost with a temporary account (removed afterwards): list headings, month and week labels, header clock, deadline rows in English and Indonesian, axe 0 violations, no console errors; the 4 script suites still pass
+- [x] A.5 Date format revision (owner's request after review): English dates use the English order, weekday, month, day, year ("Monday, December 14, 2026", "Dec 14 â€“ Dec 20, 2026", header clock "Sat, Dec 12, 2026 Â· 11:33"); locale `en-GB` replaced by `en-US` in `src/lib/i18n/index.ts` and `src/lib/schedule/dates.ts`. Indonesian keeps its own order ("Senin, 14 Desember 2026"). Weeks still start on Monday (own code). In the schedule event list the group heading no longer repeats the date: "Monday Â· December 14, 2026" (Today, Tomorrow, or Yesterday when it applies); new `fmt.relativeWeekday`. Checked in the browser on localhost with a temporary account (removed afterwards): list headings, month and week labels, header clock, deadline rows in English and Indonesian, axe 0 violations, no console errors; the 4 script suites still pass
 
 #### B. Automatic sign-out of old sessions
 - [x] B.1 Result: Supabase `sessions.timebox` and `sessions.inactivity_timeout` are Pro plan features (official docs, "User sessions"); this project is on the free tier, so the in-app way is used. `supabase/config.jsonc` is unchanged
@@ -434,13 +434,13 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 4. v1.0 final decisions: listed above
 5. v1.2 decisions: all eight answered by the owner (proposals accepted), see "Decisions for v1.2" in the v1.2 section and `docs/V1_2_PLAN.md` section 10
 
-Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema §16 accepted.
+Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema Â§16 accepted.
 
 ---
 
 ## v1.3 (plan in `docs/V1_3_PLAN.md`)
 
-### 1. Google sign-in (code done, waiting for the owner's OAuth client)
+### 1. Google sign-in (done; the live round trip is checked by the owner)
 - [x] 1.1a Spike, step 1 (email account only): with confirmation off, a new password account gets `email_confirmed_at` set at once, but its email identity has `email_verified = false`. Step 2 (a real Google sign-in with the same email) needs the Google provider, so it waits for 1.2. See `V1_3_PLAN.md` section 2.3
 - [x] 1.1b Spike, step 2 (owner, real Google accounts): the same email goes into the same account, a new email creates a new account. Option (b) chosen (plan section 8)
 - [x] 1.2 Owner created the Google OAuth client and entered the client ID and secret in the Supabase dashboard (checked: the provider is on, the authorize address redirects to Google with the scopes `email profile`). `enable_manual_linking = true` pushed with `config push` (the diff showed only that one change). The Google block is deliberately not in `supabase/config.jsonc`: a declared block needs the secret in the file too, and a push with an empty secret could blank it
@@ -452,12 +452,21 @@ Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public G
 - [x] 1.8 No migration needed
 - [x] 1.9 Both languages; `scripts/tests/sign-in-methods.test.mts` (31 checks); `typecheck`, `lint`, `i18n:check` pass; browser run on temporary accounts (removed afterwards). Not yet possible: the real Google round trip, `build` (dev server was running)
 
-### 2. PWA (code done, phone check waiting for the owner)
-- [x] 2.1 src/app/manifest.ts: name, short name, standalone, start_url and scope /, colors from the light tokens, three icons
-- [x] 2.2 Icons public/icons/ (192 and 512 ny, 512 maskable inside the safe zone), made from src/app/icon.svg by scripts/make-pwa-icons.mjs (by hand, not in the build). No monochrome icon yet (only if the Android build asks for one)
-- [x] 2.3 public/sw.js + public/offline.html (English and Indonesian, saved theme) + ServiceWorkerRegister (production only). The worker caches only the offline page and answers only failed page loads
-- [x] 2.4 src/proxy.ts matcher leaves the manifest, sw.js, offline.html, and the icons public (signed out: all 200, no redirect to /login)
-- [x] 2.5 	heme-color for light and dark in the viewport metadata (follows the system theme, not the Settings choice)
-- [ ] 2.6 Owner: "Install app" in Chrome on the Android phone, and check bottom nav, footer card, notes wall, and chat popup in the standalone window (safe areas, system bars). Lighthouse is not run by the agent (see the report)
-- [x] 2.7 ARCHITECTURE.md section 18 and DESIGN.md section 23. Checks on the production build (
-ext start, port 3001, Edge): manifest and icons public, worker registered and controlling, the only cache holds /offline.html, Chrome reports no installability errors and no manifest errors, a page load with the server stopped shows the offline page in English, Indonesian, and dark (axe 0 violations), no workspace content offline. 	ypecheck, lint, i18n:check, uild pass
+### 2. PWA (done, tested on the owner's phone)
+- [x] 2.1 `src/app/manifest.ts`: name, short name, `standalone`, `start_url` and scope `/`, colors from the light tokens, three icons
+- [x] 2.2 Icons in `public/icons/` (192 and 512 `any`, 512 `maskable` inside the safe zone), made from `src/app/icon.svg` by `scripts/make-pwa-icons.mjs` (by hand, not in the build). No monochrome icon yet (only if the Android build asks for one)
+- [x] 2.3 `public/sw.js` + `public/offline.html` (English and Indonesian, saved theme) + `ServiceWorkerRegister` (production only). The worker caches only the offline page and answers only failed page loads
+- [x] 2.4 `src/proxy.ts` matcher leaves the manifest, `sw.js`, `offline.html`, and the icons public (signed out: all 200, no redirect to `/login`)
+- [x] 2.5 `theme-color` for light and dark in the viewport metadata (follows the system theme, not the Settings choice)
+- [x] 2.6 Owner installed the PWA on the Android phone and tested it: install works, every function works, no functional problem. Note from the owner: in some conditions the mobile layout still follows the browser mode (desktop site or normal mode), so the layout is not always consistent on the phone. Not fixed yet; to be looked at in a later step. The layouts switch by viewport width, so "Desktop site" in Chrome gives a desktop-width viewport. Lighthouse was not run by the agent
+- [x] 2.7 `ARCHITECTURE.md` section 18 and `DESIGN.md` section 23. Checks on the production build (`next start`, port 3001, Edge): manifest and icons public, worker registered and controlling, the only cache holds `/offline.html`, Chrome reports no installability errors and no manifest errors, a page load with the server stopped shows the offline page in English, Indonesian, and dark (axe 0 violations), no workspace content offline. Live site checked after the push (all files 200, service worker active, no installability errors)
+
+### 3. Android app, APK (prepared; the owner builds the APK with the keystore password)
+- [x] 3.1 Tools installed on the owner's machine in `C:\Users\Asus\.bubblewrap` (not in the repository): JDK 17.0.21 (Microsoft OpenJDK), Android command-line tools 11076708, SDK platform 36, build-tools 36.1.0, platform-tools, Gradle 8.11.1 (in `~\.gradle`); Bubblewrap CLI through `npx` (no dependency added). Bubblewrap's own downloader stalled at 0 bytes, so JDK, SDK, and Gradle were downloaded by hand. The Android SDK licenses were accepted on the owner's go-ahead ("silahkan pasang")
+- [x] 3.2 `twa/twa-manifest.json` (package id `app.vercel.your_deadlines.twa`, host `your-deadlines.vercel.app`, theme colors from the tokens, `minSdkVersion` 24, version 1.3.0 / code 1, no notifications), `twa/README.md` (setup, key, build, install), and `twa/build.ps1` (one script that sets up JDK and PATH, runs `update --skipVersionUpgrade` and `build`, then prints the signer's SHA-256 and the APK's SHA-256)
+- [x] 3.3 Owner created the signing key (alias `your-deadlines`, RSA 2048, SHA256withRSA, valid 10000 days) at `D:\StorageUtama\Coding\assets\keys\your-deadlines.keystore`, outside the repository. An identical copy (same file hash) is still at `D:\StorageUtama\keys\`. `twa-manifest.json` points to the new location. The password stays with the owner and is never given to the agent. `.gitignore` also blocks `*.keystore`, `*.jks`, `*.p12`, `*.pfx`, and the generated Android project
+- [x] 3.4 `public/.well-known/assetlinks.json` has the package id and the SHA-256 fingerprint given by the owner (`52:2C:4C:E1:...:ED:E7`). Public, 200, JSON, no redirect (`src/proxy.ts` leaves `/.well-known` out of the matcher)
+- [ ] 3.5 The owner runs `twa\build.ps1` in their own terminal (types the passwords), installs the APK on the phone, and checks: full screen (no address bar), start from the icon, splash color, email sign-in, Google sign-in, sign-out, the back button, external links, deep links such as `/files/[courseId]`, dark and light theme
+- [x] 3.6 Update behavior written in `twa/README.md`: the app loads the live site; a new APK is only for icon, name, color, or package changes
+- [ ] 3.7 Release `v1.3.0` with the APK and its SHA-256 (after the owner's go-ahead). README has "Install on your phone" with the release link
+- [x] 3.8 Rebuild steps documented. Check done with a throwaway key (deleted): `bubblewrap update --skipVersionUpgrade` and `build` on the real manifest make a signed APK (1.1 MB) that `apksigner` verifies (v2 and v3), package `app.vercel.your_deadlines.twa`, minSdk 24, targetSdk 36, label "Your Deadlines". Nothing secret is in the repository (`git grep` for passwords and keystore files: none)
