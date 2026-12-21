@@ -135,13 +135,20 @@ Owner's decision before the v1.1 release: email verification is turned off for n
 
 ## 8. Plans for v1.3
 
-Added by the owner with the v1.2 plan. All of them need a discussion before any design or code.
+Added by the owner with the v1.2 plan. **Decision update (2026-12-20, owner):** v1.3 now has two items, Google sign-in and the Android app. The landing page moved to v1.4 (section 8b). Both items need a discussion before any design or code; the discussion is open.
 
-- **Landing page.** A public page that presents the app before sign-in. Open points: purpose and content (features, screenshots, the character), whether it replaces the current entry page, languages (English and Indonesian), and whether it is part of this repository.
 - **Android app (APK).** Build the web app as an Android application. Open points: the approach (a web wrapper such as a Trusted Web Activity or Capacitor, or a PWA first), how sign-in and the session behave inside it, notifications, how it is published (Play Store or a direct APK), the app icon and name, and what changes for the character and the notes wall on a small touch screen.
 - **Sign-up and sign-in with Google.** Registration with a Google account. Open points: the Supabase Google provider and the OAuth consent screen, how it connects to existing email accounts (linking by the same email), what delete account and reset account do with it, and the password check that delete account asks for (a Google-only account has no password).
 
-## 9. Admin dashboard (future, v1.x, needs a discussion)
+## 8b. Plans for v1.4
+
+**Decision update (2026-12-20, owner):** v1.4 holds three items: the admin dashboard (section 9), the landing page, and sending version messages to the mailbox through the admin dashboard. Each needs a discussion before any design or code.
+
+- **Landing page** (moved here from v1.3). A public page that presents the app before sign-in. Open points: purpose and content (features, screenshots, the character), whether it replaces the current entry page, languages (English and Indonesian), and whether it is part of this repository.
+- **Admin dashboard** (section 9, moved here from "no version fixed").
+- **Release messages through the admin dashboard.** Today the developer sends mailbox messages with `npm run mail:send` (`V1_2_PLAN.md` section 6, TASK.md v1.2 task 5.2). In v1.4 the owner writes and sends them (for example "What's new in v1.x") from the admin dashboard. This replaces the rule "no admin screen at first" for the mailbox. Open points: who may send (owner only, checked in the database), sending to everyone or to one account, preview and a dry run, English and Indonesian text, a record of what was sent, and keeping the script as a fallback.
+
+## 9. Admin dashboard (planned for v1.4, needs a discussion)
 
 A dashboard for the owner to watch the web app and the database. Not designed. First points for the discussion:
 
@@ -158,6 +165,7 @@ Small ideas that came up while planning v1.2 and were not scheduled:
 - The AI can write data (for example "add a deadline"), with a confirmation step.
 - A course status (in progress, passed) so statistics can show SKS cleared and remaining.
 - Function calling for the AI chat if the data grows beyond a compact snapshot.
+- A password for Google-only accounts: an optional "Create a password" in Settings, so such an account can also sign in with email and password (for example in the APK or on another device). The owner judged a Google outage rare, so it is not part of v1.3 (decision 2026-12-20).
 
 ## 11. Other future plans
 
@@ -170,5 +178,6 @@ To be added by the owner over time, in later updates. (Empty on purpose.)
 - v1.0: everything in `V1_PLAN.md`, released.
 - v1.1: `V1_1_PLAN.md`, released (Pomodoro, delete account, greeting card, character, notes wall).
 - v1.2: `V1_2_PLAN.md`, released as `v1.2.0` on 2026-12-12: character update (1:1 images, angry), reset account, schedule-attendance-files connection, semester statistics, mailbox (as an icon with a popup), AI chat with Nao (Gemini), the Ubuntu and JetBrains Mono fonts, sign-out after 7 days away, new README.
-- v1.3: landing page, Android app, sign-in with Google (section 8). Each needs a discussion first.
-- Future v1.x, no version fixed: Google Drive API (section 5), email verification with the own confirmation email (section 7), admin dashboard (section 9).
+- v1.3: sign-in with Google and the Android app (section 8). Each needs a discussion first.
+- v1.4: admin dashboard (section 9), landing page, and release messages sent to the mailbox from the admin dashboard (section 8b). Each needs a discussion first.
+- Future v1.x, no version fixed: Google Drive API (section 5), email verification with the own confirmation email (section 7).
