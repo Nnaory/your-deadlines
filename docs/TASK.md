@@ -2,14 +2,14 @@
 
 Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture, database, features, design, roadmap).
 
-- Status: `[ ]` todo Â· `[~]` in progress Â· `[x]` done Â· `[?]` needs owner decision
+- Status: `[ ]` todo Ã‚Â· `[~]` in progress Ã‚Â· `[x]` done Ã‚Â· `[?]` needs owner decision
 - Current version: **v1 (MVP)**. Items under "Backlog / v2+" are intentionally out of scope for v1.
 - Rule from `docs/ROADMAP.md`: one small task at a time, validate, human review, then checkpoint.
-- Rule from `docs/ARCHITECTURE.md` Â§13: do not choose deferred technologies without the owner. Anything marked `[?]` must be decided first.
+- Rule from `docs/ARCHITECTURE.md` Ã‚Â§13: do not choose deferred technologies without the owner. Anything marked `[?]` must be decided first.
 
 ---
 
-## Phase 0 / 0.5 â€” Planning & Specification
+## Phase 0 / 0.5 Ã¢â‚¬â€ Planning & Specification
 
 - [x] Product, architecture, database, features, design, roadmap docs written (`docs/`)
 - [x] Create `AGENTS.md` (repo root)
@@ -17,7 +17,7 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 
 ---
 
-## Phase 1 â€” Project Foundation
+## Phase 1 Ã¢â‚¬â€ Project Foundation
 
 ### Task 1: Initialize project
 - [x] Git repository + public GitHub repo (`Nnaory/your-deadlines`) + initial push
@@ -38,9 +38,9 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 ### Task 3: Configure authentication
 - [x] Email + password sign up / login / logout with Supabase Auth (`src/app/(auth)/`, server actions + `useActionState`, no form library)
 - [x] Email confirmation callback (PKCE): `src/app/auth/callback/route.ts`, error page `/auth/error`, open-redirect guard on `next`
-- [x] Route protection in `src/proxy.ts`: unauthenticated â†’ `/login`; signed-in users skip `/login` and `/signup`
+- [x] Route protection in `src/proxy.ts`: unauthenticated Ã¢â€ â€™ `/login`; signed-in users skip `/login` and `/signup`
 - [x] Server-side check `requireUser()` in `src/lib/auth.ts` (uses `getClaims()`, reads inside `<Suspense>` as Cache Components requires)
-- [x] Authenticated without semester â†’ `/semesters/new` (placeholder until Phase 2)
+- [x] Authenticated without semester Ã¢â€ â€™ `/semesters/new` (placeholder until Phase 2)
 - [x] Auth config synced with `supabase/config.jsonc` (`config pull` then `config push`): site URL `http://localhost:3000`, redirect `http://localhost:3000/**`, min password 8
 - [x] Verified end to end against the hosted project (15 checks: redirects, login, wrong password, callback, protected pages, API insert under RLS)
 - Decision (reversible): email confirmation stays **on** (hosted default). Changed before v1.1: turned **off** by the owner (see v1.1 section 6). Public sign-up stays **on**; RLS isolates users.
@@ -48,24 +48,24 @@ Task tracker for **Your Deadlines**. Derived from `docs/` (product, architecture
 - Decision: public sign-up stays on. Built-in Supabase email only reaches org team members, so in practice only the owner can confirm an account; RLS isolates any future users. Revisit when custom SMTP is added.
 
 ### Task 4: Database foundation
-Decisions recorded in `docs/DATABASE.md` Â§16. The database was empty when applied, so they are still cheap to change.
-- [x] Decide deferred items: recurrence (`date` + `repeat` none/weekly + `repeat_until`), priority (low/medium/high), schedule categories (class/study/other), file fields (title, url, category, optional meeting), no meetingâ†”deadline link
+Decisions recorded in `docs/DATABASE.md` Ã‚Â§16. The database was empty when applied, so they are still cheap to change.
+- [x] Decide deferred items: recurrence (`date` + `repeat` none/weekly + `repeat_until`), priority (low/medium/high), schedule categories (class/study/other), file fields (title, url, category, optional meeting), no meetingÃ¢â€ â€deadline link
 - [x] Migration `20261130073815_init_schema.sql`: `semesters`, `user_settings`, `courses`, `meetings`, `attendance`, `schedules`, `deadlines`, `files`
-- [x] Ownership chain user â†’ semester â†’ course â†’ meeting; unique semester number per user, course code per semester, meeting number per course
+- [x] Ownership chain user Ã¢â€ â€™ semester Ã¢â€ â€™ course Ã¢â€ â€™ meeting; unique semester number per user, course code per semester, meeting number per course
 - [x] RLS on every table, indirect ownership via `private.owns_*` helpers; anon has no access
 - [x] Active semester persisted in `user_settings.active_semester_id` (cross-device); read by `getActiveSemester()` in `src/lib/data/semesters.ts`
 - [x] TypeScript types generated (`src/lib/supabase/database.types.ts`), clients typed with `Database`
 - [x] Seed data: not applicable (no local database). Test data is created and rolled back by the check script.
 - [x] Verify RLS: `npm run db:check` (28 checks pass), Supabase security advisor reports no issues
-- Decision: schema in `docs/DATABASE.md` Â§16 accepted as is for Phase 2.
+- Decision: schema in `docs/DATABASE.md` Ã‚Â§16 accepted as is for Phase 2.
 
 ### Task 5: Application shell
-Notes in `docs/DESIGN.md` Â§18.
+Notes in `docs/DESIGN.md` Ã‚Â§18.
 - [x] Design tokens in CSS (light + dark), mapped to Tailwind (`bg-surface`, `text-ink`, `border-line`, ...)
 - [x] Contrast tested; four tokens adjusted to meet WCAG AA, `--border-input` added
 - [x] Fonts via `next/font/google`: Newsreader, DM Sans, IBM Plex Mono
 - [x] Theme selector (Light / Dark / System) in Settings, inline head script (no flash), follows OS in System mode, instant switch
-- [x] Desktop shell (â‰¥1024 px): sidebar with semester selector, main nav, Settings and Log out at the bottom, skip link
+- [x] Desktop shell (Ã¢â€°Â¥1024 px): sidebar with semester selector, main nav, Settings and Log out at the bottom, skip link
 - [x] Mobile/tablet shell: top bar (page title + semester) and bottom nav (Home, Schedule, Deadlines, More), `/more` page
 - [x] Semester selector switches `user_settings.active_semester_id` via server action; choice persists
 - [x] Patterns: `PageHeader`, `EmptyState`, `Skeleton`/`PageSkeleton`, `buttonClasses()`, workspace `error.tsx` with retry
@@ -83,7 +83,7 @@ Notes in `docs/DESIGN.md` Â§18.
 
 ---
 
-## Phase 2 â€” MVP: Core Academic Management
+## Phase 2 Ã¢â‚¬â€ MVP: Core Academic Management
 
 ### Semester
 - [x] Create semester with its courses in one step (`/semesters/new`), atomic via `create_semester`; new semester becomes active
@@ -129,7 +129,7 @@ Verified in Edge (43 browser checks: create flow and validation, course CRUD, se
 - [x] Empty states
 
 ### Cross-cutting
-- [x] Data access layer separated from UI (`src/lib/data`, see `docs/ARCHITECTURE.md` Â§15)
+- [x] Data access layer separated from UI (`src/lib/data`, see `docs/ARCHITECTURE.md` Ã‚Â§15)
 - [x] Input validation on every form (shared modules in `src/lib/validation`, same limits as the database CHECKs)
 - [x] Delete confirmations, save feedback (`ConfirmDialog`, `StatusMessage`; all features)
 - [x] Accessibility pass: axe-core on all 9 workspace pages, on the open dialogs (schedule, attendance, deadlines, files), and on course detail, in light and dark, desktop and mobile: 0 violations. Fixed: finished events lost contrast through `opacity`, calendar day buttons had a name that did not match their visible text, short links and the month/week toggle. Status is never color-only (icon or text). Escape closes dialogs
@@ -201,7 +201,7 @@ One item at a time, then owner review. Recommended order: language layer first, 
 - [x] P2: logo in the sidebar, mobile top bar, login, sign-up, and new-semester pages (one component using the theme colors, same drawing as `src/icons/` light and dark files), favicon `src/app/icon.svg` (follows the system color scheme), and `src/app/apple-icon.png`. The two source files in `src/icons/` are untouched
 - [x] P3: background with faint ruled lines every 32 px (`--bg-line` token, light and dark). Cards keep solid surfaces, so no text sits on a line. Accessibility checks unchanged
 - [x] P4: own loading animation (`components/ui/loader.tsx`): a planet with a dashed ring orbiting at a slant, back half behind the planet and front half in front, dashes moving fast, slow, fast, slow. Replaces the empty card placeholders. Shown after a 150 ms delay, still with reduced motion
-- [x] P5: small credit "Your Deadlines Â· Made by Nnaory Â· 2026" at the bottom of Settings and on the login and sign-up pages, with a link to the GitHub profile
+- [x] P5: small credit "Your Deadlines Ã‚Â· Made by Nnaory Ã‚Â· 2026" at the bottom of Settings and on the login and sign-up pages, with a link to the GitHub profile
 
 ### Final features (not started)
 - [x] F1: import the schedule from a calendar file (.ics): "Import" on the Schedule page, preview with a checkbox, course, and category per row, duplicates marked and unchecked, skipped events listed with the reason, all-or-nothing save validated again on the server. Parser: own, in `src/lib/schedule/ics.ts` (44 checks in `scripts/tests/ics.test.mts`, run with `npx tsx`)
@@ -377,7 +377,7 @@ Order: small and self-contained first, then the data feature the others read, th
 - [x] A.3 Data style (`font-mono`) now on: deadline dates and times and priority text (deadline list, dashboard, suggestion panel), the semester label (page header eyebrow, semester selector, semester list). Schedule times, course codes, counts, and the Pomodoro digits already used it
 - [x] A.4 `DESIGN.md` section 4 note; `typecheck`, `lint`, `i18n:check`, `build` pass; browser run (Edge headless, temporary account removed afterwards): 245 checks on 10 pages x 390/1280 px x light/dark (body and headings Ubuntu, data JetBrains Mono, quote Newsreader, no horizontal scroll, axe 0 violations, no console errors, old fonts not loaded). Only Ubuntu 400/500/700 and JetBrains Mono were downloaded
 - Decisions as built: Newsreader is loaded as before (normal style; the italic of the quote is the browser's, same look as before)
-- [x] A.5 Date format revision (owner's request after review): English dates use the English order, weekday, month, day, year ("Monday, December 14, 2026", "Dec 14 â€“ Dec 20, 2026", header clock "Sat, Dec 12, 2026 Â· 11:33"); locale `en-GB` replaced by `en-US` in `src/lib/i18n/index.ts` and `src/lib/schedule/dates.ts`. Indonesian keeps its own order ("Senin, 14 Desember 2026"). Weeks still start on Monday (own code). In the schedule event list the group heading no longer repeats the date: "Monday Â· December 14, 2026" (Today, Tomorrow, or Yesterday when it applies); new `fmt.relativeWeekday`. Checked in the browser on localhost with a temporary account (removed afterwards): list headings, month and week labels, header clock, deadline rows in English and Indonesian, axe 0 violations, no console errors; the 4 script suites still pass
+- [x] A.5 Date format revision (owner's request after review): English dates use the English order, weekday, month, day, year ("Monday, December 14, 2026", "Dec 14 Ã¢â‚¬â€œ Dec 20, 2026", header clock "Sat, Dec 12, 2026 Ã‚Â· 11:33"); locale `en-GB` replaced by `en-US` in `src/lib/i18n/index.ts` and `src/lib/schedule/dates.ts`. Indonesian keeps its own order ("Senin, 14 Desember 2026"). Weeks still start on Monday (own code). In the schedule event list the group heading no longer repeats the date: "Monday Ã‚Â· December 14, 2026" (Today, Tomorrow, or Yesterday when it applies); new `fmt.relativeWeekday`. Checked in the browser on localhost with a temporary account (removed afterwards): list headings, month and week labels, header clock, deadline rows in English and Indonesian, axe 0 violations, no console errors; the 4 script suites still pass
 
 #### B. Automatic sign-out of old sessions
 - [x] B.1 Result: Supabase `sessions.timebox` and `sessions.inactivity_timeout` are Pro plan features (official docs, "User sessions"); this project is on the free tier, so the in-app way is used. `supabase/config.jsonc` is unchanged
@@ -435,7 +435,7 @@ Keep v1 decisions upgrade-friendly: no speculative tables or abstractions, but a
 4. v1.0 final decisions: listed above
 5. v1.2 decisions: all eight answered by the owner (proposals accepted), see "Decisions for v1.2" in the v1.2 section and `docs/V1_2_PLAN.md` section 10
 
-Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema Â§16 accepted.
+Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public GitHub repo; deployment after the app is complete; Lucide icons; own Tailwind components; public sign-up on; schema Ã‚Â§16 accepted.
 
 ---
 
@@ -471,3 +471,4 @@ Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public G
 - [x] 3.6 Update behavior written in `twa/README.md`: the app loads the live site; a new APK is only for icon, name, color, or package changes
 - [x] 3.7 Release `v1.3.0` on GitHub (owner's go-ahead 2026-12-22) with `your-deadlines-1.3.0.apk` (the owner's build after the crash fix: versionName 1.3.0, code 1, signer SHA-256 `522c4ce1...36ede7` checked with `apksigner`) and its SHA-256 in the notes. README "Install on your phone" points to the latest release
 - [x] 3.8 Rebuild steps documented. Check done with a throwaway key (deleted): `bubblewrap update --skipVersionUpgrade` and `build` on the real manifest make a signed APK (1.1 MB) that `apksigner` verifies (v2 and v3), package `app.vercel.your_deadlines.twa`, minSdk 24, targetSdk 36, label "Your Deadlines". Nothing secret is in the repository (`git grep` for passwords and keystore files: none)
+- [x] 4.5 "What's new in v1.3" sent on 2026-12-22 with `npm run mail:send -- supabase/mail/v1.3.json` to the 2 existing users (English and Indonesian). Tag `v1.3.0` pushed and the GitHub Release published with `your-deadlines-1.3.0.apk` (re-downloaded: same SHA-256 as the owner's build). v1.3 is released
