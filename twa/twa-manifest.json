@@ -20,7 +20,7 @@
     "path": "D:/StorageUtama/Coding/assets/keys/your-deadlines.keystore",
     "alias": "your-deadlines"
   },
-  "appVersionName": "1.3.0",
+  "appVersion": "1.3.0",
   "appVersionCode": 1,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
@@ -30,7 +30,7 @@
   "alphaDependencies": {
     "enabled": false
   },
-  "enableSiteSettingsShortcut": false,
+  "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://your-deadlines.vercel.app/",
