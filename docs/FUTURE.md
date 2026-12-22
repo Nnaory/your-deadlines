@@ -157,6 +157,38 @@ Added by the owner with the v1.2 plan. **Decision update (2026-12-20, owner):** 
   - Order of work and size: tokens and theme first, then the shell (sidebar, header, bottom navigation), then the pages one by one, each checked in both themes, both languages, and for accessibility (AA contrast, 44 px targets, status never by color alone, no `opacity` for states). New PWA icons and a new APK only if the logo or the colors change (`twa/README.md`).
   - Its "Potential improvements" (section 13.5: forgot password, quick add, search inside a folder, compact density, turning Nao off) are not part of the redesign until the owner decides.
 
+## 8c. Discussion list for the start of v1.4 (written by the agent, 2026-12-22)
+
+The owner asked to note the points to discuss and to discuss them only when the v1.4 session starts. Nothing here is decided. Items marked "check" are the agent's assumptions that must be verified against the code or with the owner first.
+
+**A. Order and size of v1.4**
+1. v1.4 now has four items: the UI redesign, the landing page, the admin dashboard, and release messages from the admin dashboard. All in v1.4, or split (for example the redesign alone in v1.4, the rest in v1.5)? The redesign touches almost every file, so mixing it with other work makes review harder.
+2. Redesign in one release, or in steps behind the current look (tokens and theme, then the shell, then pages)? Can a half-done redesign be live, or does it stay on a branch until it is complete?
+
+**B. The redesign (`DESIGN_NEW.md`)**
+3. What happens to the old `DESIGN.md` (its Q-01): replace it, keep it as a record, or merge the "as built" notes into `DESIGN_NEW.md`. Then update the document order in `AGENTS.md` and the references to `DESIGN.md` section 19 in `FEATURES.md`.
+4. Its assumptions (section 13.2) against the code. Known differences so far: the sign-up route is `/signup`, not `/register` (A-01); semesters allow 1–20 and SKS 0–24 in `src/lib/validation/academic.ts`, not 1–14 and 1–8 (A-05). Check the rest: schedule categories (A-02), bottom navigation items (A-04), deadline defaults (A-06), Pomodoro lengths (A-12), the urgency thresholds (A-15, today 3 hours and 1 hour), and the others.
+5. Colors of Nao's images (Q-02) and of the logo, favicon, PWA icons, and Android icon (Q-03). A new logo color means new icons (`scripts/make-pwa-icons.mjs`), a new APK (raise `appVersionCode`, `twa/README.md`), and new `theme-color` values in the manifest and the viewport.
+6. The owner's note from the v1.3 phone test: the mobile layout sometimes follows the browser mode (desktop site or normal). The layouts switch by viewport width, and "Desktop site" in Chrome gives a desktop-width viewport. Decide whether this is accepted or handled, as part of the responsive rules (section 4 of `DESIGN_NEW.md`).
+7. `theme-color` follows the system theme, not the choice in Settings (its K-07, "accepted limit"). Keep it, or let it follow Settings.
+8. Text changes from its glossary (section 11.2): which existing English and Indonesian texts change. Every change goes through `en.ts` and `id.ts` and `npm run i18n:check`.
+9. Its other open questions: forgot password (Q-04; needs email sending, so it is tied to email verification in section 7), how meetings are made (Q-05), the progress formula (Q-06), editing one occurrence of a series (Q-07), links that are not Google Drive (Q-08, today any http or https link is allowed), edit or delete a semester (Q-09), character limits (Q-10, already in `src/lib/validation/`).
+10. How each page is checked: both themes, both languages, 390 px and desktop widths, axe, AA contrast measured again for the blue tokens, 44 px targets, status never by color alone. New README screenshots at the end.
+
+**C. Landing page**
+11. Where it lives: today `/` is the dashboard, and the PWA and the Android app start at `/`. A landing page at `/` changes the start page of both (manifest `start_url`, `twa-manifest.json` `startUrl`, and a new APK), unless the landing page shows only to signed-out visitors.
+12. Content, languages, and whether it follows the new design.
+
+**D. Admin dashboard and release messages**
+13. How the owner is recognised (an admin flag set by hand in the database, checked by RLS), what is shown (counts only, no academic data or notes, section 9), and where it lives (a protected area in this app or a separate app).
+14. Sending messages: to everyone or to one account, preview and dry run, English and Indonesian, a record of what was sent, and `npm run mail:send` kept as a fallback.
+
+**E. Left over from v1.3**
+15. Email verification with an own SMTP (section 7) is the real fix for the account-linking risk (`V1_3_PLAN.md` section 8). Until then, a stranger who registers someone else's email blocks Google sign-in for the real owner of that address, and only the developer can remove that account.
+16. If `unlinkIdentity` fails in `/auth/callback`, the session ends but the Google link stays, and the next Google sign-in would pass as an old link. Decide whether to add a retry or a database-side check.
+17. "Create a password" for Google-only accounts (section 10) is still an idea.
+18. Small technical items seen in the dev server log: the `/settings` page reports "Could not validate that a segment in your UI has instant navigation" (Next.js Cache Components), and the character images get "Largest Contentful Paint" hints (`loading="eager"`). Neither breaks anything; worth fixing during the redesign.
+
 ## 9. Admin dashboard (planned for v1.4, needs a discussion)
 
 A dashboard for the owner to watch the web app and the database. Not designed. First points for the discussion:

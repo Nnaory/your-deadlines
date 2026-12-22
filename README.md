@@ -38,7 +38,7 @@ Screenshots use demo data.
 ## Install on your phone
 
 - **Chrome (any phone or computer):** open https://your-deadlines.vercel.app and choose **Install app** (the ⋮ menu). It opens in its own window. When there is no connection it shows a short offline page; your data is never stored on the device.
-- **Android app (APK):** the same site in a full-screen Android app. Download `app-release-signed.apk` from the [latest release](https://github.com/Nnaory/your-deadlines/releases/latest), check its SHA-256 against the release notes, and open the file. Android will ask you to allow installs from this source, and Google Play Protect may warn about an app from outside the store: choose "Install anyway". Chrome must be installed. The app shows the live site, so every web update reaches it without a new APK. Build steps: `twa/README.md`.
+- **Android app (APK):** the same site in a full-screen Android app. Download `your-deadlines-1.3.0.apk` from the [latest release](https://github.com/Nnaory/your-deadlines/releases/latest), check its SHA-256 against the release notes, and open the file. Android will ask you to allow installs from this source, and Google Play Protect may warn about an app from outside the store: choose "Install anyway". Chrome must be installed. The app shows the live site, so every web update reaches it without a new APK. Build steps: `twa/README.md`.
 
 ## Tech stack
 
