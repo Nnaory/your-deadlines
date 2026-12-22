@@ -13,6 +13,7 @@ Specs live in `docs/`. Read the ones that apply before changing code:
 | `docs/ARCHITECTURE.md` | Stack, layers, conventions (sections 15 and 16) |
 | `docs/DATABASE.md` | Schema, RLS, decisions (section 16), planned data (section 17) |
 | `docs/DESIGN.md` | Visual and interaction rules, page refinements (section 19) |
+| `docs/DESIGN_NEW.md` | The owner's new design specification for the large UI redesign planned for v1.4 ("Buku semester", blue themes). Not built yet: `DESIGN.md` stays the rule for current work until the redesign plan is agreed (`FUTURE.md` section 8b) |
 | `docs/ROADMAP.md` | Phases and the agent execution rules (section 13) |
 | `docs/V1_PLAN.md` | The plan for everything between Phase 2.5 and the v1.0 release (polish, language, calendar import, expression card) |
 | `docs/V1_1_PLAN.md` | The plan for v1.1 (Pomodoro, delete account, greeting footer card with character, notes wall) and its task order |

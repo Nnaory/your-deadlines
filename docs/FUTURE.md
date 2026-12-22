@@ -144,9 +144,18 @@ Added by the owner with the v1.2 plan. **Decision update (2026-12-20, owner):** 
 
 **Decision update (2026-12-20, owner):** v1.4 holds three items: the admin dashboard (section 9), the landing page, and sending version messages to the mailbox through the admin dashboard. Each needs a discussion before any design or code.
 
+**Decision update (2026-12-22, owner):** v1.4 also gets a large UI redesign, specified by the owner in `docs/DESIGN_NEW.md` (last item below).
+
 - **Landing page** (moved here from v1.3). A public page that presents the app before sign-in. Open points: purpose and content (features, screenshots, the character), whether it replaces the current entry page, languages (English and Indonesian), and whether it is part of this repository.
 - **Admin dashboard** (section 9, moved here from "no version fixed").
 - **Release messages through the admin dashboard.** Today the developer sends mailbox messages with `npm run mail:send` (`V1_2_PLAN.md` section 6, TASK.md v1.2 task 5.2). In v1.4 the owner writes and sends them (for example "What's new in v1.x") from the admin dashboard. This replaces the rule "no admin screen at first" for the mailbox. Open points: who may send (owner only, checked in the database), sending to everyone or to one account, preview and a dry run, English and Indonesian text, a record of what was sent, and keeping the script as a fallback.
+- **Large UI redesign (added by the owner on 2026-12-22).** The owner wrote the new design specification in `docs/DESIGN_NEW.md` ("Buku semester": a calm, flat, document-like workspace with thin-bordered panels, a blue-black dark theme and a blue-white light theme, sidebar 248 px / rail 64 px / bottom navigation, the semester switcher above the navigation, the "meeting strip" as the signature element, Settings as a page with rows, and a page-by-page, component, state, motion, copy, and accessibility spec). It replaces the current warm look (`DESIGN.md`) across the whole app, so it touches almost every page and component. Not built; it needs a discussion and a plan (like `V1_3_PLAN.md`) before any code. Points to settle first:
+  - `DESIGN_NEW.md` was written without the old `DESIGN.md`, `DATABASE.md`, `TASK.md`, the version plans, the code, the logo, and the character images (its own note at the top). Its **[Asumsi]** items (section 13.2) and open questions (13.3) must be checked against the code and the owner. Examples: it assumes `/register` while the app uses `/signup` (A-01); semester limit 1–14 while the database allows 1–20 (A-05); what happens to the old `DESIGN.md` (Q-01); whether the colors of Nao's images and the logo and PWA icons fit the blue theme (Q-02, Q-03).
+  - Its conflict K-02 ("Google sign-in and PWA written as if they exist") is settled by v1.3: both are built and released.
+  - Which document wins after the redesign (the order in `AGENTS.md` names `DESIGN.md`), and how references to `DESIGN.md` section 19 in `FEATURES.md` move (the mapping table at the top of `DESIGN_NEW.md`).
+  - The owner's note from the v1.3 phone test: the mobile layout sometimes follows the browser mode (desktop site or normal), so the layout is not always consistent on the phone (`TASK.md` v1.3 task 2.6). The redesign's responsive rules (section 4 of `DESIGN_NEW.md`) are the place to settle this.
+  - Order of work and size: tokens and theme first, then the shell (sidebar, header, bottom navigation), then the pages one by one, each checked in both themes, both languages, and for accessibility (AA contrast, 44 px targets, status never by color alone, no `opacity` for states). New PWA icons and a new APK only if the logo or the colors change (`twa/README.md`).
+  - Its "Potential improvements" (section 13.5: forgot password, quick add, search inside a folder, compact density, turning Nao off) are not part of the redesign until the owner decides.
 
 ## 9. Admin dashboard (planned for v1.4, needs a discussion)
 
@@ -180,4 +189,5 @@ To be added by the owner over time, in later updates. (Empty on purpose.)
 - v1.2: `V1_2_PLAN.md`, released as `v1.2.0` on 2026-12-12: character update (1:1 images, angry), reset account, schedule-attendance-files connection, semester statistics, mailbox (as an icon with a popup), AI chat with Nao (Gemini), the Ubuntu and JetBrains Mono fonts, sign-out after 7 days away, new README.
 - v1.3: sign-in with Google and the Android app (section 8). Each needs a discussion first.
 - v1.4: admin dashboard (section 9), landing page, and release messages sent to the mailbox from the admin dashboard (section 8b). Each needs a discussion first.
+- v1.4, added 2026-12-22: large UI redesign following `docs/DESIGN_NEW.md` (section 8b). Needs a discussion and a plan first.
 - Future v1.x, no version fixed: Google Drive API (section 5), email verification with the own confirmation email (section 7).
