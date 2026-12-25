@@ -15,7 +15,7 @@ type ConfirmDialogProps = {
   onConfirm: () => Promise<string | void>;
 };
 
-/** Confirmation before destructive actions. docs/DESIGN.md §9.2 */
+/** Confirmation before destructive actions. docs/DESIGN.md section 7.7 (the first focus is on Cancel) */
 export function ConfirmDialog({ open, onClose, title, description, confirmLabel, onConfirm }: ConfirmDialogProps) {
   const { t } = useT();
   const [pending, startTransition] = useTransition();

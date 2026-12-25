@@ -655,7 +655,7 @@ Report the conflict and request clarification.
 
 # 16. Planned Refinements & Future Features
 
-Requested by the owner after trying the Phase 2 build with demo data. They refine the MVP screens and add new ones. Status is tracked in `TASK.md` (Phase 2.5). Layout details are in `DESIGN.md` section 19. Feature boundaries from section 12 still apply: nothing here creates an automatic link between Schedule, Deadlines, and Files.
+Requested by the owner after trying the Phase 2 build with demo data. They refine the MVP screens and add new ones. Status is tracked in `TASK.md` (Phase 2.5). Layout details were in the old design rules, section 19 (now `docs/archive/DESIGN_v1.md`); since v1.4 they are in `DESIGN.md` sections 6.5 to 6.14. Feature boundaries from section 12 still apply: nothing here creates an automatic link between Schedule, Deadlines, and Files.
 
 ## 16.1 Dashboard
 
@@ -683,7 +683,7 @@ The dashboard should not look empty. It keeps Today's Schedule and Upcoming Dead
 
 ## 16.3 Deadlines and work suggestion
 
-- The grouped list (Overdue, Today, Upcoming, Completed) takes about two thirds of the screen. A **work suggestion** panel takes the remaining third (see `DESIGN.md` 19.3 for its position).
+- The grouped list (Overdue, Today, Upcoming, Completed) takes about two thirds of the screen. A **work suggestion** panel takes the remaining third (see `DESIGN.md` section 6.7 for its position; before v1.4: `docs/archive/DESIGN_v1.md` section 19.3).
 - The suggestion takes **priority** and **time left** into account.
 - Proposed scoring (to be tuned when implemented): `score = priority weight x urgency weight`.
   - Priority weight: high 3, medium 2, low 1.

@@ -1,5 +1,5 @@
 /**
- * Class names for the sidebar in its three forms (docs/DESIGN_NEW.md sections 4.2 and 5.2):
+ * Class names for the sidebar in its three forms (docs/DESIGN.md sections 4.2 and 5.2):
  * the full sidebar (1200 px and wider, or opened as an overlay), and the 64 px rail (768 to 1199 px).
  * The `<aside>` in frames.tsx carries `group/side` and `data-expanded`; each nav item carries `group/item`.
  * Each class is written out in full: Tailwind finds class names by reading the source, so they cannot be built from parts.

@@ -1,7 +1,7 @@
 import type { AttendanceStatus } from "@/lib/validation/meeting";
 
 /**
- * The meeting strip, the signature element of the design (docs/DESIGN_NEW.md section 7.4, "MeetingStrip").
+ * The meeting strip, the signature element of the design (docs/DESIGN.md section 7.4, "MeetingStrip").
  * One small box per numbered meeting: filled green for present, red with a line for absent, a dashed outline when
  * nothing is recorded. The mini form has no numbers and is decorative: the same facts are always written next to it.
  */

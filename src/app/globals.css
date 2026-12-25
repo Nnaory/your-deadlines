@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 /*
- * Design tokens, v1.4 redesign (docs/DESIGN_NEW.md section 3.1, decision D-12).
+ * Design tokens, v1.4 redesign (docs/DESIGN.md section 3.1, decision D-12).
  * Light: white with neutral grays. Dark: near-black neutral. Blue is the only accent.
  * Components use the Tailwind names mapped in @theme below
  * (bg-surface, text-ink, border-line, bg-primary, ...), never raw hex values.
- * Contrast values are measured and listed in DESIGN_NEW.md section 3.1.
+ * Contrast values are measured and listed in DESIGN.md section 3.1.
  *
  * Names kept from v1.3 so existing components keep working: --accent is the blue used for
  * text, icons, and links (in the dark theme a lighter blue); --primary is the filled
@@ -104,7 +104,7 @@
   --focus-ring: #7daaff;
   --overlay: rgb(0 0 0 / 0.65);
 }
-/* Layout, control sizes, and motion (DESIGN_NEW.md sections 3.3, 3.4, 3.7, 10). Same in both themes. */
+/* Layout, control sizes, and motion (DESIGN.md sections 3.3, 3.4, 3.7, 10). Same in both themes. */
 :root {
   --size-sidebar: 15.5rem; /* 248 px */
   --size-rail: 4rem; /* 64 px */
@@ -312,7 +312,7 @@
 dialog.dialog-in[open] { animation: dialog-in var(--duration-base) var(--ease-out); }
 dialog.dialog-in[open]::backdrop { animation: scrim-in var(--duration-base) var(--ease-out); }
 
-/* Popovers: fade and move 4 px in 120 ms (DESIGN_NEW.md section 10). */
+/* Popovers: fade and move 4 px in 120 ms (DESIGN.md section 10). */
 @keyframes popover-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .popover-in { animation: popover-in var(--duration-fast) var(--ease-out); }
 

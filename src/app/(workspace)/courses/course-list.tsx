@@ -160,7 +160,7 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
         </ul>
       ) : (
         <div className="rounded-md border border-line bg-surface">
-          {/* Wide screens: a table. Phones: two-line rows (docs/DESIGN_NEW.md section 7.5). */}
+          {/* Wide screens: a table. Phones: two-line rows (docs/DESIGN.md section 7.5). */}
           <table className="hidden w-full text-left md:table">
             <thead className="bg-surface-muted text-label text-ink-secondary">
               <tr className="border-b border-line">

@@ -6,7 +6,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Inside the workspace shell: a wrong address, or an id that belongs to another semester (docs/DESIGN_NEW.md section 6.17).
+ * Inside the workspace shell: a wrong address, or an id that belongs to another semester (docs/DESIGN.md section 6.17).
  * A client component so it needs no data and reads the language from the root layout.
  */
 export default function WorkspaceNotFound() {

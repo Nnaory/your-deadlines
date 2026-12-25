@@ -10,7 +10,7 @@ import { BOTTOM_NAV, MORE_ITEM, MORE_NAV, isActive } from "./nav";
 import { SignOutButton } from "./sign-out-button";
 
 /**
- * Bottom navigation on phones (below 768 px). docs/DESIGN_NEW.md section 5.4.
+ * Bottom navigation on phones (below 768 px). docs/DESIGN.md section 5.4.
  * Four items; "More" opens a sheet with the other pages and Log out.
  */
 export function BottomNav() {

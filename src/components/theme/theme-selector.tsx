@@ -19,7 +19,7 @@ const LABELS: Record<ThemePreference, { key: MessageKey; icon: typeof Sun }> = {
 
 const subscribe = () => () => {};
 
-/** Light / Dark / System. docs/DESIGN.md §6.3 */
+/** Light / Dark / System. docs/DESIGN.md section 6.15 */
 export function ThemeSelector({ compact = false }: { compact?: boolean }) {
   const { t } = useT();
   // Stored preference is only known in the browser; render nothing selected on the server.

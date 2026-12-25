@@ -30,7 +30,7 @@ async function SettingsContent() {
   return (
     <>
       <PageHeader title={t("nav.settings")} />
-      {/* Rows of label, explanation, and control (pattern R2). docs/DESIGN_NEW.md section 6.15 */}
+      {/* Rows of label, explanation, and control (pattern R2). docs/DESIGN.md section 6.15 */}
       <div className="flex max-w-narrow flex-col gap-8">
         <section aria-labelledby="appearance-heading">
           <h2 id="appearance-heading" className="mb-2 font-display text-h3">

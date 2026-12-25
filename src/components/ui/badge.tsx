@@ -14,7 +14,7 @@ const TONES: Record<BadgeTone, string> = {
 };
 
 /**
- * A small label: 20 px high, 4 px radius, soft background with the tone's text color. docs/DESIGN_NEW.md section 7.6.
+ * A small label: 20 px high, 4 px radius, soft background with the tone's text color. docs/DESIGN.md section 7.6.
  * A badge that carries a status also gets an icon, so the status is never shown by color alone.
  */
 export function Badge({ tone = "neutral", icon: Icon, children, className = "" }: { tone?: BadgeTone; icon?: LucideIcon; children: ReactNode; className?: string }) {

@@ -17,7 +17,7 @@ type DialogProps = {
 /**
  * Modal built on the native <dialog> element: focus trap, Escape to close,
  * and inert background come from the browser.
- * Centered on larger screens, bottom sheet below 640 px. docs/DESIGN.md §5.3
+ * Centered on larger screens, bottom sheet below 640 px. docs/DESIGN.md section 7.7
  */
 export function Dialog({ open, onClose, title, description, wide = false, children }: DialogProps) {
   const { t } = useT();

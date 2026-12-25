@@ -20,7 +20,7 @@ type SemesterSelectProps = {
 const CHILD_PAGES = [/^\/courses\/[^/]+/, /^\/files\/[^/]+/];
 
 /**
- * The semester switcher above the navigation. docs/DESIGN_NEW.md section 5.3.
+ * The semester switcher above the navigation. docs/DESIGN.md section 5.3.
  * A button that opens a popover: the active semester with its course count and SKS, all semesters with a
  * check on the active one, then "New semester" and "Manage semesters" (rename and delete live on /semesters).
  * In the 64 px rail the button shows only the number and the popover opens to the right.

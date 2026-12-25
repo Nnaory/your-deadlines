@@ -12,14 +12,14 @@ Specs live in `docs/`. Read the ones that apply before changing code:
 | `docs/FEATURES.md` | Behavior of each feature, feature boundaries, planned refinements (section 16) |
 | `docs/ARCHITECTURE.md` | Stack, layers, conventions (sections 15 and 16) |
 | `docs/DATABASE.md` | Schema, RLS, decisions (section 16), planned data (section 17) |
-| `docs/DESIGN.md` | Visual and interaction rules, page refinements (section 19) |
-| `docs/DESIGN_NEW.md` | The owner's new design specification for the large UI redesign planned for v1.4 ("Buku semester", blue themes). Not built yet: `DESIGN.md` stays the rule for current work until the redesign plan is agreed (`FUTURE.md` section 8b) |
+| `docs/DESIGN.md` | Visual and interaction rules since v1.4 ("Buku semester": neutral light and dark themes with a blue accent, sidebar, rail, and bottom navigation, page by page). It is design only: routes, limits, data, and logic follow the code and `ARCHITECTURE.md` (its header note and decisions D-12 to D-15). Written in Indonesian by the owner |
+| `docs/archive/DESIGN_v1.md` | The design rules of v1.0 to v1.3 (the warm look), kept as a record. Its "as built" notes and section 19 (page refinements) explain why pages work the way they do |
 | `docs/ROADMAP.md` | Phases and the agent execution rules (section 13) |
 | `docs/V1_PLAN.md` | The plan for everything between Phase 2.5 and the v1.0 release (polish, language, calendar import, expression card) |
 | `docs/V1_1_PLAN.md` | The plan for v1.1 (Pomodoro, delete account, greeting footer card with character, notes wall) and its task order |
 | `docs/V1_2_PLAN.md` | The plan for v1.2 (character update, reset account, schedule-attendance-files, statistics, mailbox, AI chat with Gemini, README) and its task order |
 | `docs/V1_3_PLAN.md` | The plan for v1.3 (sign-in with Google, PWA, Android APK) and its task order |
-| `docs/V1_4_PLAN.md` | The plan for v1.4 (the UI redesign only) and its task order. Work on the branch `redesign`; `DESIGN_NEW.md` is design only, technical content follows the code |
+| `docs/V1_4_PLAN.md` | The plan for v1.4 (the UI redesign only) and its task order. Built on the branch `redesign`; `DESIGN.md` (then `DESIGN_NEW.md`) is design only, technical content follows the code |
 | `docs/CHARACTER_ASSETS.md` | File names and image rules for the anime character (the owner draws the images) |
 | `docs/FUTURE.md` | Ideas for v1.3 and later (landing page, Android app, Google sign-in, Drive API, own confirmation email, admin dashboard). Do not build them without the owner's go-ahead |
 | `docs/TASK.md` | Current task list and open decisions. Update it as you finish work |

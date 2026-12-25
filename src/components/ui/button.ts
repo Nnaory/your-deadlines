@@ -1,5 +1,5 @@
 /**
- * Button styles shared by <button> and <Link>. docs/DESIGN_NEW.md section 7.1.
+ * Button styles shared by <button> and <Link>. docs/DESIGN.md section 7.1.
  * A class helper instead of a component, so links and form buttons can use
  * the same look without wrapping each other.
  *

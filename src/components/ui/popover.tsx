@@ -24,7 +24,7 @@ const PLACE: Record<Placement, string> = {
   right: "top-0 left-full ml-2",
   rightUp: "bottom-0 left-full ml-2",
 };
-// In the rail the sidebar is 64 px wide, so panels open to the right of it (DESIGN_NEW.md section 5.2).
+// In the rail the sidebar is 64 px wide, so panels open to the right of it (DESIGN.md section 5.2).
 const RAIL_PLACE: Record<Placement, string> = {
   below: "max-desk:group-data-[expanded=false]/side:top-full max-desk:group-data-[expanded=false]/side:left-0",
   above: "max-desk:group-data-[expanded=false]/side:bottom-full max-desk:group-data-[expanded=false]/side:left-0",
@@ -35,7 +35,7 @@ const RAIL_PLACE: Record<Placement, string> = {
 };
 
 /**
- * A small panel attached to a button: the semester switcher and the profile menu. docs/DESIGN_NEW.md section 7.8.
+ * A small panel attached to a button: the semester switcher and the profile menu. docs/DESIGN.md section 7.8.
  * Escape or a click outside closes it and returns focus to the button. It is not modal, so Tab can leave it,
  * and leaving it closes it. Surface, 1 px border, 8 px radius, `shadow-pop`.
  */

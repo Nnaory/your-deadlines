@@ -634,9 +634,17 @@ Details in `V1_1_PLAN.md`.
 - Delete and reset account: an account with an `email` identity keeps the email and password check. A Google-only account confirms with the email and a sign-in at most 10 minutes old, read from Auth on the server (`getSignInInfo`).
 
 ### PWA
-- `src/app/manifest.ts` (name, `standalone`, colors from the light tokens, three icons). Icons are PNG files in `public/icons/`, made once from `src/app/icon.svg` by `scripts/make-pwa-icons.mjs` (not part of the build; needs Edge or Chrome).
+- `src/app/manifest.ts` (name, `standalone`, colors from the light tokens, three icons). Icons are PNG files in `public/icons/`, made from the logo `src/icons/logo-icon.svg` by `scripts/make-pwa-icons.mjs` (not part of the build; needs Edge or Chrome).
 - `public/sw.js` is the service worker. **Rule: it never caches academic data, API responses, or pages of the signed-in workspace.** It stores only `/offline.html` and answers only a failed page load (navigation) with it. Raise `CACHE_VERSION` when the offline page changes.
 - `public/offline.html` is static and self-contained. It cannot use `src/lib/i18n`, so its English and Indonesian text is written in the file; it reads the `yd-lang` cookie and the saved theme.
 - `ServiceWorkerRegister` (`src/components/pwa/`) registers the worker in production only.
 - `src/proxy.ts` leaves `manifest.webmanifest`, `sw.js`, `offline.html`, and the icons out of the matcher, so they are public. `next.config.ts` sends `no-cache` headers for `sw.js` and `offline.html`.
 - The viewport metadata sets `theme-color` for light and dark (it follows the system theme, not the choice in Settings).
+
+## v1.4 interface (2026-12-25)
+
+- Design rules: `docs/DESIGN.md` (the old rules are in `docs/archive/DESIGN_v1.md`). The redesign changed the look only: no route, data, or logic changed.
+- Tokens: `src/app/globals.css` holds both themes (white light, near-black neutral dark, one blue accent). `--accent` is the blue for text, icons, and links; `--primary` fills buttons. The type scale (`text-h1`, `text-body`, `text-stat`, ...), the radii (`rounded-xs` to `rounded-lg`), two shadows (`shadow-pop`, `shadow-modal`), and the breakpoint `desk` (1200 px) are Tailwind theme values there.
+- Shell: sidebar 248 px from 1200 px, a 64 px rail from 768 px that opens as an overlay, a bottom navigation below 768 px with a "More" sheet (the `/more` page is gone). Rail variants live in `src/components/shell/rail.ts` and must be written out in full (Tailwind reads class names from the source).
+- Shared UI added: `Popover` (semester switcher, profile menu), `Segmented`, `Badge`, `MeetingStripMini`, `NextClass`; `PageHeader` has a `back` breadcrumb; a workspace `not-found.tsx`.
+- Logo: `src/icons/logo-icon.svg` (a WebP picture inside an SVG). The component image is `src/components/brand/logo-mark.webp`; favicon, Apple icon, and PWA icons are made from it. `public/offline.html` carries its own copy, and `CACHE_VERSION` in `public/sw.js` is `offline-v2`.

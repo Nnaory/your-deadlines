@@ -52,7 +52,7 @@ const ANCHOR = "fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))]
 export function GreetingCard({ name, phraseIndex, deadlines, doneCount }: GreetingCardProps) {
   const { t } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
-  // Phones start with the card minimized (DESIGN_NEW.md section 6.19); a choice the user made wins.
+  // Phones start with the card minimized (DESIGN.md section 6.19); a choice the user made wins.
   const [minimized, setMinimized] = useLocalFlag("yd-card-min", narrowScreen);
 
   // The clock and the saved choice exist only in the browser. Nothing is drawn before that.

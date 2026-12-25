@@ -44,7 +44,7 @@ type DashboardProps = {
   quote: ReactNode;
 };
 
-/** A bordered panel with its title and an optional action on the right. docs/DESIGN_NEW.md section 7.4 */
+/** A bordered panel with its title and an optional action on the right. docs/DESIGN.md section 7.4 */
 function Panel({ id, title, action, children, className = "" }: { id: string; title: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section aria-labelledby={id} className={`flex flex-col rounded-md border border-line bg-surface ${className}`}>

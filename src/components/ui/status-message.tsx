@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 
 /**
- * Short, non-blocking success feedback. docs/DESIGN.md §9.2 / §12.
+ * Short, non-blocking success feedback. docs/DESIGN.md section 8.3.
  * Announced by screen readers; hides itself after a few seconds.
  */
 export function useStatusMessage(timeoutMs = 3000) {

@@ -8,7 +8,7 @@ type PageHeaderProps = {
   eyebrow?: string;
   description?: string;
   actions?: ReactNode;
-  /** For pages under a list (course detail, course folder): a breadcrumb "List / This page", on phones a back link. docs/DESIGN_NEW.md section 5.6 */
+  /** For pages under a list (course detail, course folder): a breadcrumb "List / This page", on phones a back link. docs/DESIGN.md section 5.6 */
   back?: { href: string; label: string; navLabel: string };
 };
 

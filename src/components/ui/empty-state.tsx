@@ -11,7 +11,7 @@ type EmptyStateProps = {
   as?: "h1" | "h2" | "h3";
 };
 
-/** docs/DESIGN_NEW.md section 7.11: icon, title, one sentence, one relevant action. */
+/** docs/DESIGN.md section 7.11: icon, title, one sentence, one relevant action. */
 export function EmptyState({ title, description, action, icon: Icon, as: Heading = "h2" }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-start gap-3 rounded-md border border-dashed border-line-strong bg-surface px-6 py-10">

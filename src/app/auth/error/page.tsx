@@ -13,7 +13,7 @@ export default function AuthErrorPage({ searchParams }: { searchParams: Promise<
   );
 }
 
-/** docs/DESIGN_NEW.md section 6.3: icon, title, explanation, one way back. */
+/** docs/DESIGN.md section 6.3: icon, title, explanation, one way back. */
 async function AuthErrorContent({ searchParams }: { searchParams: Promise<{ reason?: string }> }) {
   const [{ t }, { reason }] = await Promise.all([getT(), searchParams]);
   // `?reason=google` is added by /auth/callback when a Google sign-in did not finish (cancelled, refused, or already linked elsewhere).

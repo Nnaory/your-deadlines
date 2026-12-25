@@ -23,7 +23,7 @@ const shortcut = buttonClasses("secondary", "justify-start");
 
 /**
  * Short summary of one course with shortcuts to the pages that know more about it.
- * Shared by the course cards and the dashboard tiles. docs/FEATURES.md 16.1, 16.4; docs/DESIGN_NEW.md section 7.4 (CourseQuickPanel):
+ * Shared by the course cards and the dashboard tiles. docs/FEATURES.md 16.1, 16.4; docs/DESIGN.md section 7.4 (CourseQuickPanel):
  * code, name, SKS, four rows of numbers, the meeting strip, four shortcuts.
  */
 export function CourseQuickPanel({ course, events, onClose, onEdit, onDelete }: CourseQuickPanelProps) {

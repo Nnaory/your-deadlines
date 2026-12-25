@@ -21,7 +21,7 @@ import { FileForm } from "./file-form";
 type Editing = { mode: "add" } | { mode: "edit"; file: FileLink } | null;
 type Filter = "all" | FileCategory;
 
-/** Link kinds as badges (docs/DESIGN_NEW.md section 3.1 domain mapping): material blue, summary violet, task info. */
+/** Link kinds as badges (docs/DESIGN.md section 3.1 domain mapping): material blue, summary violet, task info. */
 const CATEGORY_TONE: Record<FileCategory, BadgeTone> = { material: "accent", summary: "violet", task: "info" };
 
 type FileListProps = {

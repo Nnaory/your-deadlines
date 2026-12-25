@@ -18,7 +18,7 @@ export function SkipLink() {
 }
 
 /**
- * The sidebar, in the three forms of docs/DESIGN_NEW.md section 4.2:
+ * The sidebar, in the three forms of docs/DESIGN.md section 4.2:
  * full (1200 px and wider), a 64 px rail (768 to 1199 px), and the rail opened as an overlay with a button.
  * One element, so the server-rendered content inside is not duplicated; `data-expanded` and
  * the `group/side` variants in rail.ts decide what is drawn. Below 768 px the bottom navigation is used instead.

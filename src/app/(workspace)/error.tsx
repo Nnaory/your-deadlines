@@ -4,7 +4,7 @@ import { TriangleAlert } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 
-/** docs/DESIGN_NEW.md section 6.17: icon, title, one sentence, "Try again". No stack trace. */
+/** docs/DESIGN.md section 6.17: icon, title, one sentence, "Try again". No stack trace. */
 export default function WorkspaceError({ retry }: { error: unknown; retry: () => void }) {
   const { t } = useT();
   return (

@@ -15,7 +15,7 @@ type SegmentedProps<T extends string> = {
 };
 
 /**
- * A row of buttons where one is chosen (List / Cards, Month / Week, ...). docs/DESIGN_NEW.md section 7.3.
+ * A row of buttons where one is chosen (List / Cards, Month / Week, ...). docs/DESIGN.md section 7.3.
  * The container is muted; the chosen option is a raised surface with a border and medium weight, so it is not shown by color alone.
  * Buttons are 44 px high (touch target).
  */

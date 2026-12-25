@@ -79,7 +79,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 
 ### Phase 4: finish and release
 - [x] 4.1 Final audit of all pages (contrast, focus, targets, states without `opacity`); fix the two dev-log warnings (`/settings` instant navigation, `loading="eager"` on character images)
-- [ ] 4.2 Update `FEATURES.md`, `ARCHITECTURE.md`, `README` and its screenshots; archive the old `DESIGN.md` and rename `DESIGN_NEW.md` to `DESIGN.md`; update `AGENTS.md`
+- [x] 4.2 Update `FEATURES.md`, `ARCHITECTURE.md`, `README` and its screenshots; archive the old `DESIGN.md` and rename `DESIGN_NEW.md` to `DESIGN.md`; update `AGENTS.md`
 - [ ] 4.3 Merge `redesign` into `main`; build the new APK (raise `appVersionCode`, `twa/README.md`), check it on the phone
 - [ ] 4.4 Tag `v1.4.0`, GitHub Release with the APK, send "What's new in v1.4" with `npm run mail:send`
 

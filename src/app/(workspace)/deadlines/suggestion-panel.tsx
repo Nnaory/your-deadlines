@@ -16,7 +16,7 @@ const URGENCY_TONE: Record<Urgency, BadgeTone> = {
 };
 
 /**
- * Work suggestion: what to do next, ranked by priority and time left. docs/FEATURES.md 16.3, docs/DESIGN_NEW.md section 6.7:
+ * Work suggestion: what to do next, ranked by priority and time left. docs/FEATURES.md 16.3, docs/DESIGN.md section 6.7:
  * a numbered list of three, each with its reason. The score itself is never shown.
  */
 export function SuggestionPanel({ suggestions }: { suggestions: Suggestion<Deadline>[] }) {

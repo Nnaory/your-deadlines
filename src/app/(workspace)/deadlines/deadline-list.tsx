@@ -31,7 +31,7 @@ const GROUPS: { key: DeadlineGroupKey; title: MessageKey }[] = [
   { key: "completed", title: "dl.group.completed" },
 ];
 
-/** Priority as a badge: color, a bar icon (3, 2, 1 bars), and the word. docs/DESIGN_NEW.md section 3.1 (domain mapping) */
+/** Priority as a badge: color, a bar icon (3, 2, 1 bars), and the word. docs/DESIGN.md section 3.1 (domain mapping) */
 const PRIORITY_BADGE: Record<Deadline["priority"], { tone: BadgeTone; icon: typeof SignalHigh }> = {
   high: { tone: "danger", icon: SignalHigh },
   medium: { tone: "warning", icon: SignalMedium },
@@ -136,7 +136,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
         <div className="flex flex-col gap-6">
           {GROUPS.map(({ key, title }) => {
             const items = groups[key];
-            // Empty groups are hidden (docs/DESIGN_NEW.md section 6.7).
+            // Empty groups are hidden (docs/DESIGN.md section 6.7).
             if (items.length === 0) return null;
             return (
               <section key={key} aria-labelledby={`group-${key}`}>

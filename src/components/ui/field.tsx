@@ -12,7 +12,7 @@ type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   hideLabel?: boolean;
 };
 
-/** Label, input, hint, and error wired together. docs/DESIGN.md §8.3 */
+/** Label, input, hint, and error wired together. The error has an icon, so it is not shown by color alone. docs/DESIGN.md section 7.2 */
 export function Field({ label, error, hint, hideLabel, className = "", ...input }: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;

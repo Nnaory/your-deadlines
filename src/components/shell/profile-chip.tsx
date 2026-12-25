@@ -12,7 +12,7 @@ import { RAIL_CENTER, RAIL_LABEL } from "./rail";
 
 /**
  * The profile chip at the bottom of the sidebar: photo and name. It opens a menu with Profile, Settings,
- * and Log out (docs/DESIGN_NEW.md sections 5.3 and 7.9). In the rail only the photo is drawn and the menu opens to the right.
+ * and Log out (docs/DESIGN.md sections 5.3 and 7.9). In the rail only the photo is drawn and the menu opens to the right.
  */
 export function ProfileChip({ url, name, email }: { url: string | null; name: string | null; email: string | null }) {
   const { t } = useT();

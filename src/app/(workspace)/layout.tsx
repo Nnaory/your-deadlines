@@ -21,7 +21,7 @@ import { getT } from "@/lib/i18n/server";
 import { getActiveSemester } from "@/lib/data/semesters";
 
 /**
- * Workspace shell. docs/DESIGN.md §5–6.
+ * Workspace shell. docs/DESIGN.md section 5.
  * 1200 px and wider: sidebar. 768 to 1199 px: 64 px rail (opens as an overlay). Below 768 px: top bar + bottom navigation.
  * Static chrome renders immediately; anything that reads the session sits
  * behind <Suspense>, as Cache Components requires.
@@ -61,7 +61,7 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
       </SidebarFrame>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Page header bar (tablet and desktop): the real date and time, then the mailbox. docs/DESIGN_NEW.md section 5.5 */}
+        {/* Page header bar (tablet and desktop): the real date and time, then the mailbox. docs/DESIGN.md section 5.5 */}
         <header className="sticky top-0 z-10 hidden h-(--size-header) items-center justify-end gap-2 border-b border-line bg-background px-4 sm:px-6 md:flex lg:px-8">
           <div className="min-w-60 text-right">
             <HeaderClock />

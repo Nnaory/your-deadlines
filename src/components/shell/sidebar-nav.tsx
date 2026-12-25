@@ -13,7 +13,7 @@ const GROUPS = {
 };
 
 /**
- * Sidebar and rail links. docs/DESIGN_NEW.md section 5.2.
+ * Sidebar and rail links. docs/DESIGN.md section 5.2.
  * Takes a group key instead of items: icons are functions and cannot be passed from a Server Component.
  * Items are 44 px high (touch target, AGENTS.md), not the 36 px of the specification.
  */

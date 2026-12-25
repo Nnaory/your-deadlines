@@ -16,7 +16,7 @@ A personal workspace for university students: semesters, courses, weekly schedul
 
 Screenshots use demo data.
 
-## Features (v1.3)
+## Features (v1.4)
 
 - **Semesters and courses.** Every page follows the active semester. Courses have a name, code, and SKS.
 - **Schedule.** Weekly recurring classes and one-off events in a calendar and a list. Import a calendar file (`.ics`) from Google Calendar, Outlook, or a university timetable, with a preview before saving.
@@ -29,7 +29,7 @@ Screenshots use demo data.
 - **Mailbox.** Messages from the developer behind an envelope icon in the header.
 - **Helpers.** Pomodoro timer, a notes wall with draggable notes, profile with photo and bio.
 - **Account.** Sign in with email and password or with Google, sign-out after 7 days without use, reset all data (keeps the account), delete the account.
-- **English and Indonesian**, light and dark theme, keyboard and screen reader support.
+- **English and Indonesian**, a calm light theme and a near-black dark theme with one blue accent (redesigned in v1.4), keyboard and screen reader support.
 
 ## Sign in with Google
 

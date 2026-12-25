@@ -28,7 +28,7 @@ const ATTENDANCE: NavItem = { href: "/attendance", labelKey: "nav.attendance", i
 const COURSES: NavItem = { href: "/courses", labelKey: "nav.courses", icon: BookOpen };
 const STATISTICS: NavItem = { href: "/statistics", labelKey: "nav.statistics", icon: BarChart3 };
 
-/** Sidebar and rail order. docs/DESIGN_NEW.md section 5.1 */
+/** Sidebar and rail order. docs/DESIGN.md section 5.1 */
 export const MAIN_NAV: NavItem[] = [DASHBOARD, SCHEDULE, DEADLINES, FILES, ATTENDANCE, COURSES, STATISTICS];
 
 export const SEMESTERS_NAV: NavItem = {
@@ -49,7 +49,7 @@ export const SETTINGS_NAV: NavItem = {
   icon: Settings,
 };
 
-/** Items in the "More" sheet on phones. docs/DESIGN_NEW.md section 5.4 */
+/** Items in the "More" sheet on phones. docs/DESIGN.md section 5.4 */
 export const MORE_NAV: NavItem[] = [COURSES, FILES, ATTENDANCE, STATISTICS, PROFILE_NAV, SEMESTERS_NAV, SETTINGS_NAV];
 
 /** The fourth bottom item. It opens the sheet; it is not a page, so it has no address. */

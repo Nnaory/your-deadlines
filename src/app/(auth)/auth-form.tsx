@@ -42,7 +42,7 @@ const COPY = {
 } as const;
 
 /**
- * Log in and sign up. docs/DESIGN_NEW.md sections 6.1 and 6.2: logo, title, one line about the app, an optional notice,
+ * Log in and sign up. docs/DESIGN.md sections 6.1 and 6.2: logo, title, one line about the app, an optional notice,
  * then a 400 px card with Google first, a divider, and the email form. On phones the card has no border.
  */
 export function AuthForm({ mode, action, notice }: AuthFormProps) {

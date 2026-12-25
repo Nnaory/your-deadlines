@@ -3,7 +3,7 @@ import { getRandomQuote } from "@/lib/quotes";
 
 /**
  * A random English quote with its author. Server rendered, new on every page load.
- * No frame, centered, at most 640 px wide (docs/DESIGN_NEW.md section 6.5).
+ * No frame, centered, at most 640 px wide (docs/DESIGN.md section 6.5).
  */
 export async function QuoteCard() {
   const quote = await getRandomQuote();
