@@ -88,7 +88,7 @@ export function DeadlineForm({ initial, submitLabel, pendingLabel, onSubmit, onD
       </Select>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={notesId} className="text-sm font-medium">
+        <label htmlFor={notesId} className="text-label">
           {t("sch.fNotes")}
         </label>
         <textarea
@@ -100,11 +100,11 @@ export function DeadlineForm({ initial, submitLabel, pendingLabel, onSubmit, onD
           aria-invalid={errors.notes ? true : undefined}
           className={`${inputClasses} py-2 ${errors.notes ? "border-danger" : "border-line-input"}`}
         />
-        {errors.notes && <p className="text-xs text-danger">{tm(errors.notes)}</p>}
+        {errors.notes && <p className="text-small text-danger">{tm(errors.notes)}</p>}
       </div>
 
       {formError && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-body text-danger">
           {tm(formError)}
         </p>
       )}

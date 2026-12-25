@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Check, Clock, Pencil, Plus, Trash2 } from "lucide-react";
+import { CircleAlert, Check, Clock, ListChecks, NotebookText, Pencil, Plus, SignalHigh, SignalLow, SignalMedium, Trash2 } from "lucide-react";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -23,12 +24,19 @@ import { SuggestionPanel } from "./suggestion-panel";
 
 type Editing = { mode: "add" } | { mode: "edit"; deadline: Deadline } | null;
 
-const GROUPS: { key: DeadlineGroupKey; title: MessageKey; empty: MessageKey }[] = [
-  { key: "overdue", title: "dl.group.overdue", empty: "dl.empty.overdue" },
-  { key: "today", title: "dl.group.today", empty: "dl.empty.today" },
-  { key: "upcoming", title: "dl.group.upcoming", empty: "dl.empty.upcoming" },
-  { key: "completed", title: "dl.group.completed", empty: "dl.empty.completed" },
+const GROUPS: { key: DeadlineGroupKey; title: MessageKey }[] = [
+  { key: "overdue", title: "dl.group.overdue" },
+  { key: "today", title: "dl.group.today" },
+  { key: "upcoming", title: "dl.group.upcoming" },
+  { key: "completed", title: "dl.group.completed" },
 ];
+
+/** Priority as a badge: color, a bar icon (3, 2, 1 bars), and the word. docs/DESIGN_NEW.md section 3.1 (domain mapping) */
+const PRIORITY_BADGE: Record<Deadline["priority"], { tone: BadgeTone; icon: typeof SignalHigh }> = {
+  high: { tone: "danger", icon: SignalHigh },
+  medium: { tone: "warning", icon: SignalMedium },
+  low: { tone: "neutral", icon: SignalLow },
+};
 
 
 
@@ -96,7 +104,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
       <div className={deadlines.length > 0 ? "grid gap-6 lg:grid-cols-3 lg:items-start" : ""}>
       <div className="order-2 min-w-0 lg:order-1 lg:col-span-2">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-secondary">
+        <p className="text-body text-ink-secondary">
           {t("dl.openCount", { count: openCount })}
           {groups.overdue.length > 0 && (
             <>
@@ -112,35 +120,35 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
 
       <StatusMessage message={status.message} />
       {toggleError && (
-        <p role="alert" className="mb-3 text-sm text-danger">
+        <p role="alert" className="mb-3 rounded-md bg-danger-soft px-3 py-2.5 text-body text-danger">
           {tm(toggleError)}
         </p>
       )}
 
       {deadlines.length === 0 ? (
         <EmptyState
+          icon={ListChecks}
           title={t("dl.emptyTitle")}
           description={t("dl.emptyBody", { number: semesterNumber })}
           action={addButton}
         />
       ) : (
         <div className="flex flex-col gap-6">
-          {GROUPS.map(({ key, title, empty }) => {
+          {GROUPS.map(({ key, title }) => {
             const items = groups[key];
+            // Empty groups are hidden (docs/DESIGN_NEW.md section 6.7).
+            if (items.length === 0) return null;
             return (
               <section key={key} aria-labelledby={`group-${key}`}>
-                <h2 id={`group-${key}`} className="mb-2 flex items-baseline gap-2 font-display text-xl font-semibold">
-                  <span className={key === "overdue" && items.length > 0 ? "text-danger" : ""}>{t(title)}</span>
-                  <span className="font-mono text-sm font-normal text-ink-secondary">{items.length}</span>
+                <h2 id={`group-${key}`} className="mb-2 flex items-center gap-2 font-display text-h3">
+                  {key === "overdue" && <CircleAlert aria-hidden="true" className="size-4 text-danger" />}
+                  <span className={key === "overdue" ? "text-danger" : ""}>{t(title)}</span>
+                  <Badge tone={key === "overdue" ? "danger" : "neutral"} className="font-mono">{items.length}</Badge>
                 </h2>
-                {items.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-4 text-sm text-ink-secondary">
-                    {t(empty)}
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+                {(
+                  <ul className="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface">
                     {items.map((deadline) => (
-                      <li key={deadline.id} className="flex items-center gap-1 px-2 py-1 sm:px-3">
+                      <li key={deadline.id} className="flex min-h-14 items-center gap-1 px-1 py-1 sm:px-2">
                         <button
                           type="button"
                           role="checkbox"
@@ -148,31 +156,34 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
                           aria-label={t(deadline.is_done ? "dl.markUndone" : "dl.markDone", { title: deadline.title })}
                           disabled={toggling === deadline.id}
                           onClick={() => toggle(deadline)}
-                          className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-muted disabled:cursor-wait disabled:text-ink-disabled"
+                          className="group/check flex size-11 shrink-0 items-center justify-center rounded-sm hover:bg-hover disabled:cursor-wait"
                         >
                           <span
-                            className={`flex size-5 items-center justify-center rounded border-2 ${
-                              deadline.is_done ? "border-success bg-success text-accent-contrast" : "border-line-input"
+                            className={`flex size-5 items-center justify-center rounded-xs border ${
+                              deadline.is_done ? "border-primary bg-primary text-on-primary" : "border-line-input bg-surface group-hover/check:border-accent"
                             }`}
                           >
                             {deadline.is_done && <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />}
                           </span>
                         </button>
                         <div className="min-w-0 flex-1 py-2">
-                          <p className={`truncate font-medium ${deadline.is_done ? "text-ink-secondary line-through" : ""}`}>
-                            {deadline.title}
+                          <p className={`flex items-center gap-1.5 font-medium ${deadline.is_done ? "text-ink-secondary line-through" : ""}`}>
+                            <span className="truncate">{deadline.title}</span>
+                            {deadline.notes && (
+                              <NotebookText aria-label={t("dl.hasNotes")} role="img" className="size-3.5 shrink-0 text-ink-muted" strokeWidth={1.75} />
+                            )}
                           </p>
-                          <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
-                            <span className="inline-flex items-center gap-1">
-                              <Clock aria-hidden="true" className="size-3.5" />
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-ink-secondary">
+                            <span className={`inline-flex items-center gap-1 ${key === "overdue" ? "font-medium text-danger" : ""}`}>
+                              {key === "overdue" ? <CircleAlert aria-hidden="true" className="size-3.5" /> : <Clock aria-hidden="true" className="size-3.5" />}
                               <span className="font-mono">{fmt.long(deadline.due_date)}</span>
-                              {deadline.due_time && (
-                                <span className="font-mono"> {deadline.due_time.slice(0, 5)}</span>
-                              )}
+                              {deadline.due_time && <span className="font-mono"> {deadline.due_time.slice(0, 5)}</span>}
                             </span>
-                            <span className={`font-mono ${deadline.priority === "high" && !deadline.is_done ? "font-medium text-danger" : ""}`}>
-                              {t("dl.priorityText", { priority: t(PRIORITY_LABELS[deadline.priority]) })}
-                            </span>
+                            {!deadline.is_done && (
+                              <Badge tone={PRIORITY_BADGE[deadline.priority].tone} icon={PRIORITY_BADGE[deadline.priority].icon}>
+                                {t("dl.priorityText", { priority: t(PRIORITY_LABELS[deadline.priority]) })}
+                              </Badge>
+                            )}
                           </p>
                         </div>
                         <button
