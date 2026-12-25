@@ -58,7 +58,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 ### Phase 1: foundation
 - [x] 1.1 Color tokens for both themes (neutral dark, white light, blue accent), AA contrast measured and written down; `globals.css`; theme default and no flash on load
 - [x] 1.2 Typography, spacing, shape (thin-border panels, no shadows except pop and modal), motion
-- [ ] 1.3 New logo: needs `src/icons/logo-icon.svg` from the owner. Update `logo.tsx`, `src/app/icon.svg`, `scripts/make-pwa-icons.mjs` (colors) and the PNG icons, `theme-color`; delete the two old logo files
+- [x] 1.3 New logo (done 2026-12-23; the owner's file is a raster picture, so it was cropped and converted, see TASK.md): needs `src/icons/logo-icon.svg` from the owner. Update `logo.tsx`, `src/app/icon.svg`, `scripts/make-pwa-icons.mjs` (colors) and the PNG icons, `theme-color`; delete the two old logo files
 - [ ] 1.4 Shared components: button, field, checkbox, toggle, segmented, tabs, badge, table, panel, dialog, drawer, popover, toast, skeleton, empty state
 
 ### Phase 2: shell
