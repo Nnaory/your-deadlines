@@ -6,6 +6,7 @@ import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Select } from "@/components/ui/select";
+import { Segmented } from "@/components/ui/segmented";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusMessage, useStatusMessage } from "@/components/ui/status-message";
@@ -35,10 +36,17 @@ const SIDES: { value: Side; key: "sch.past" | "sch.upcoming" }[] = [
   { value: "upcoming", key: "sch.upcoming" },
 ];
 
+/** Calendar chips: soft fill per category (the category is also in the detail and the list, never color alone). */
+const CATEGORY_CHIP: Record<ScheduleEvent["category"], string> = {
+  class: "bg-accent-soft text-accent-soft-text",
+  study: "bg-violet-soft text-violet",
+  other: "bg-info-soft text-info",
+};
+
 const CATEGORY_DOT: Record<ScheduleEvent["category"], string> = {
-  class: "bg-accent",
-  study: "bg-info",
-  other: "bg-accent-secondary",
+  class: "bg-primary",
+  study: "bg-violet",
+  other: "bg-info",
 };
 
 function emptyDraft(date: string, courseId: string): ScheduleDraft {
@@ -178,21 +186,15 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
               </button>
             </div>
 
-            <div role="group" aria-label={t("sch.calendarView")} className="flex rounded-lg border border-line bg-surface p-0.5">
-              {(["month", "week"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={mode === option}
-                  onClick={() => changeMode(option)}
-                  className={`min-h-11 rounded-md px-4 text-sm font-medium capitalize transition-colors ${
-                    mode === option ? "bg-accent text-accent-contrast" : "text-ink-secondary hover:text-ink"
-                  }`}
-                >
-                  {t(option === "month" ? "sch.month" : "sch.week")}
-                </button>
-              ))}
-            </div>
+            <Segmented
+              label={t("sch.calendarView")}
+              value={mode}
+              onChange={changeMode}
+              options={[
+                { value: "month", label: t("sch.month") },
+                { value: "week", label: t("sch.week") },
+              ]}
+            />
 
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => setImporting(true)} className={buttonClasses("secondary")}>
@@ -204,7 +206,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
           </div>
 
           <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-            <h2 aria-live="polite" className="font-display text-2xl font-semibold">
+            <h2 aria-live="polite" className="font-display text-h2">
               {periodLabel}
             </h2>
             {courses.length > 0 && (
@@ -221,8 +223,8 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
             )}
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-line bg-surface">
-            <div className="grid grid-cols-7 border-b border-line bg-surface-muted text-center text-xs font-semibold text-ink-secondary">
+          <div className="overflow-hidden rounded-md border border-line bg-surface">
+            <div className="grid grid-cols-7 border-b border-line bg-surface-muted text-center text-label text-ink-secondary">
               {fmt.weekdays().map((label) => (
                 <div key={label} className="py-2">
                   {label}
@@ -245,9 +247,9 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                 return (
                   <div
                     key={day}
-                    className={`relative flex flex-col items-center gap-1 border-b border-r border-line p-1 transition-colors hover:bg-surface-muted sm:items-stretch sm:p-1.5 ${
+                    className={`relative flex flex-col items-center gap-1 border-b border-r border-line p-1 transition-colors hover:bg-hover sm:items-stretch sm:p-1.5 ${
                       mode === "month" ? "min-h-14 sm:min-h-24" : "min-h-20 sm:min-h-48"
-                    } ${isSelected ? "bg-accent-soft" : ""} ${outside ? (isSelected ? "text-ink-secondary" : "text-ink-muted") : ""}`}
+                    } ${isSelected ? "bg-selected" : ""} ${outside ? (isSelected ? "text-ink-secondary" : "text-ink-muted") : ""}`}
                   >
                     <button
                       type="button"
@@ -260,7 +262,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                     <span
                       aria-hidden="true"
                       className={`pointer-events-none relative flex size-7 items-center justify-center self-center rounded-full font-mono text-sm sm:self-start ${
-                        isToday ? "bg-accent text-accent-contrast" : ""
+                        isToday ? "bg-primary text-on-primary" : ""
                       }`}
                     >
                       {dayOfMonth(day)}
@@ -282,7 +284,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                             type="button"
                             onClick={() => openPopup(o)}
                             aria-label={t("ev.openAria", { title: o.event.title, date: fmt.long(o.date) })}
-                            className="flex min-h-6 min-w-0 items-center gap-1 rounded bg-surface-raised px-1 py-0.5 text-left text-xs hover:bg-surface-muted hover:underline"
+                            className={`flex min-h-6 min-w-0 items-center gap-1 rounded-xs px-1 py-0.5 text-left text-caption hover:underline ${CATEGORY_CHIP[o.event.category]}`}
                           >
                             <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${CATEGORY_DOT[o.event.category]}`} />
                             <span aria-hidden="true" className="hidden shrink-0 font-mono text-ink-secondary 2xl:inline">{shortTime(o.event.start_time)}</span>
@@ -307,7 +309,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
         {/* Event list, about one third. Only this panel scrolls on large screens. */}
         <section
           aria-labelledby="schedule-list-title"
-          className="flex min-w-0 flex-col rounded-xl border border-line bg-surface lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)]"
+          className="flex min-w-0 flex-col rounded-md border border-line bg-surface lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)]"
           onTouchStart={(e) => {
             touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
           }}
@@ -323,7 +325,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
           }}
         >
           <div className="border-b border-line p-4">
-            <h2 id="schedule-list-title" className="mb-3 font-display text-xl font-semibold">
+            <h2 id="schedule-list-title" className="mb-3 font-display text-h3">
               {selected ? fmt.long(selected) : t("sch.events")}
             </h2>
             {selected ? (
@@ -334,7 +336,7 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
               <div
                 role="tablist"
                 aria-label={t("sch.whichAria")}
-                className="grid grid-cols-2 rounded-lg border border-line bg-surface-muted p-0.5"
+                className="grid grid-cols-2 rounded-sm border border-line bg-surface-muted p-0.5"
                 onKeyDown={(e) => {
                   if (e.key === "ArrowLeft") chooseSide("past", true);
                   if (e.key === "ArrowRight") chooseSide("upcoming", true);
@@ -353,8 +355,8 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                     aria-controls="schedule-list-panel"
                     tabIndex={side === value ? 0 : -1}
                     onClick={() => chooseSide(value)}
-                    className={`min-h-11 rounded-md text-sm font-medium transition-colors ${
-                      side === value ? "bg-accent text-accent-contrast" : "text-ink-secondary hover:text-ink"
+                    className={`min-h-11 rounded-xs text-sm font-medium transition-colors ${
+                      side === value ? "border border-line-strong bg-surface text-ink" : "border border-transparent text-ink-secondary hover:text-ink"
                     }`}
                   >
                     {t(key)}
@@ -393,12 +395,12 @@ export function ScheduleView({ semesterId, semesterNumber, events: allEvents, co
                 {listGroups.map(([date, items]) => (
                   <div key={date}>
                     {!selected && (
-                      <h3 className="mb-1.5 text-sm font-semibold text-ink-secondary">
+                      <h3 className="mb-1.5 text-label text-ink-secondary">
                         {fmt.relativeWeekday(date, today)}
                         <span className="font-mono font-normal"> · {fmt.dayMonthYear(date)}</span>
                       </h3>
                     )}
-                    <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface-raised">
+                    <ul className="divide-y divide-line overflow-hidden rounded-sm border border-line bg-surface">
                       {items.map((o) => (
                         <EventRow
                           key={`${o.event.id}-${o.date}`}
@@ -507,9 +509,9 @@ function EventRow({
   const { t, fmt } = useT();
   const { event } = occurrence;
   return (
-    <li className="flex items-center gap-1 px-3 py-2.5">
+    <li className="flex min-h-14 items-center gap-1 px-3 py-2">
       {/* The whole text opens the detail popup. */}
-      <button type="button" onClick={onOpen} className="-my-1 -ml-1.5 min-w-0 flex-1 rounded-lg px-1.5 py-1 text-left hover:bg-surface-muted">
+      <button type="button" onClick={onOpen} className="-my-1 -ml-1.5 min-w-0 flex-1 rounded-sm px-1.5 py-1 text-left hover:bg-hover">
         <span className="block font-mono text-sm text-ink-secondary">
           {shortTime(event.start_time)}
           <span aria-hidden="true">–</span>

@@ -148,7 +148,7 @@ export function DeadlineList({ semesterId, semesterNumber, deadlines }: Deadline
                           aria-label={t(deadline.is_done ? "dl.markUndone" : "dl.markDone", { title: deadline.title })}
                           disabled={toggling === deadline.id}
                           onClick={() => toggle(deadline)}
-                          className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-muted disabled:opacity-60"
+                          className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-muted disabled:cursor-wait disabled:text-ink-disabled"
                         >
                           <span
                             className={`flex size-5 items-center justify-center rounded border-2 ${

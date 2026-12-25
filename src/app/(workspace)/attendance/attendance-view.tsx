@@ -25,10 +25,10 @@ import { AddMeetingsForm, EditMeetingForm } from "./meeting-forms";
 type TileState = "present" | "absent" | "unrecorded" | "upcoming";
 
 const TILE_CLASSES: Record<TileState, string> = {
-  present: "border border-success bg-success text-accent-contrast",
-  absent: "border-2 border-danger bg-surface text-danger",
-  unrecorded: "border border-line-strong bg-surface-muted text-ink-secondary",
-  upcoming: "border border-dashed border-line-strong bg-transparent text-ink-muted",
+  present: "border border-success bg-success-soft text-success",
+  absent: "border border-danger bg-danger-soft text-danger",
+  unrecorded: "border border-dashed border-line-input bg-surface text-ink-secondary",
+  upcoming: "border border-dashed border-line bg-transparent text-ink-muted",
 };
 
 const STATE_LABELS: Record<TileState, MessageKey> = {
@@ -152,14 +152,14 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
             <section
               key={course.id}
               aria-labelledby={`course-${course.id}`}
-              className="rounded-xl border border-line bg-surface p-4 sm:p-5"
+              className="scroll-mt-20 rounded-md border border-line bg-surface p-4 target:border-primary sm:p-5"
             >
               <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 id={`course-${course.id}`} className="font-display text-xl font-semibold">
+                  <h2 id={`course-${course.id}`} className="font-display text-h3">
                     {course.name}
                   </h2>
-                  <p className="font-mono text-sm text-ink-secondary">{course.code}</p>
+                  <p className="font-mono text-data text-ink-secondary">{course.code}</p>
                 </div>
                 {list.length > 0 && addButton}
               </div>
@@ -181,7 +181,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                       </>
                     )}
                   </p>
-                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2">
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2">
                     {list.map((meeting) => {
                       const state = tileState(meeting, today);
                       return (
@@ -193,9 +193,9 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                               meeting.date ? `, ${fmt.long(meeting.date)}` : ""
                             }`}
                             title={`${t("cd.meetingN", { number: meeting.number })} · ${t(STATE_LABELS[state])}`}
-                            className={`flex h-12 w-full min-w-12 flex-col items-center justify-center gap-0.5 rounded-lg transition-opacity hover:opacity-80 ${TILE_CLASSES[state]}`}
+                            className={`flex h-11 w-full min-w-11 flex-col items-center justify-center gap-0.5 rounded-xs transition-colors hover:border-accent ${TILE_CLASSES[state]}`}
                           >
-                            <span className="font-mono text-sm leading-none font-medium">{meeting.number}</span>
+                            <span className="font-mono text-caption leading-none font-medium">{String(meeting.number).padStart(2, "0")}</span>
                             <StateIcon state={state} className="size-3.5" />
                           </button>
                         </li>
@@ -233,12 +233,12 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                     aria-pressed={open.attendance === option}
                     disabled={recording}
                     onClick={() => record(open, option)}
-                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors disabled:opacity-60 ${
+                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border px-4 text-sm font-medium transition-colors disabled:cursor-wait ${
                       open.attendance === option
                         ? option === "present"
-                          ? "border-success bg-success text-accent-contrast"
-                          : "border-danger border-2 bg-surface text-danger"
-                        : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-muted"
+                          ? "border-success bg-success-soft text-success"
+                          : "border-danger bg-danger-soft text-danger"
+                        : "border-line bg-surface text-ink hover:border-line-strong hover:bg-hover"
                     }`}
                   >
                     <StateIcon state={option} className="size-4" />
@@ -358,7 +358,7 @@ function Legend() {
     <ul aria-label={t("at.legend")} className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-secondary">
       {states.map((state) => (
         <li key={state} className="flex items-center gap-2">
-          <span aria-hidden="true" className={`flex size-6 items-center justify-center rounded-md ${TILE_CLASSES[state]}`}>
+          <span aria-hidden="true" className={`flex size-6 items-center justify-center rounded-xs ${TILE_CLASSES[state]}`}>
             <StateIcon state={state} className="size-3" />
           </span>
           {t(STATE_LABELS[state])}
@@ -382,14 +382,14 @@ function MeetingFiles({ files, onNavigate }: { files: FileLink[]; onNavigate: ()
           {t("at.noLinksPost")}
         </p>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-sm border border-line">
           {FILE_CATEGORIES.flatMap((category) => files.filter((file) => file.category === category)).map((file) => (
             <li key={file.id}>
               <a
                 href={file.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 items-center gap-3 px-3 py-2 hover:bg-surface-muted"
+                className="flex min-h-11 items-center gap-3 px-3 py-2 hover:bg-hover"
               >
                 <ExternalLink aria-hidden="true" className="size-4 shrink-0 text-ink-secondary" />
                 <span className="min-w-0 flex-1">

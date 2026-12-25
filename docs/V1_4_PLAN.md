@@ -69,7 +69,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 - [x] 3.1 Login, sign-up, auth error, new semester (including the no-semester state)
 - [x] 3.2 Dashboard (greeting card with Nao, Pomodoro card, lists)
 - [x] 3.3 Courses and course detail
-- [ ] 3.4 Schedule (calendar, list, detail popup with the attendance box, `.ics` import) and the meeting strip; Attendance page
+- [x] 3.4 Schedule (calendar, list, detail popup with the attendance box, `.ics` import) and the meeting strip; Attendance page
 - [ ] 3.5 Deadlines and the work-order suggestion panel
 - [ ] 3.6 Files (folders) and the course folder with category tabs
 - [ ] 3.7 Statistics

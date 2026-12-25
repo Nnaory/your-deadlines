@@ -92,7 +92,7 @@ export function EventPopup(props: EventPopupProps) {
       onClick={(e) => {
         if (e.target === e.currentTarget) props.onClose();
       }}
-      className="m-auto max-h-[92dvh] w-full max-w-md overflow-hidden rounded-xl border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-(--overlay) max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none lg:mt-[8vh] lg:mb-auto lg:max-h-[84dvh] lg:w-[26rem] lg:max-w-[calc(100vw-2rem)] lg:transition-[width] lg:duration-300 lg:ease-out lg:has-[[data-panel]]:w-[56rem]"
+      className="m-auto max-h-[92dvh] w-full max-w-md overflow-hidden rounded-md border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-(--overlay) max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none lg:mt-[8vh] lg:mb-auto lg:max-h-[84dvh] lg:w-[26rem] lg:max-w-[calc(100vw-2rem)] lg:transition-[width] lg:duration-300 lg:ease-out lg:has-[[data-panel]]:w-[56rem]"
     >
       {props.target && <PopupBody key={`${props.target.event.id}-${props.target.date}`} {...props} target={props.target} dialogRef={ref} />}
     </dialog>
@@ -160,14 +160,14 @@ function PopupBody({
       {/* Detail. On small screens it is hidden while a panel is open. */}
       <section aria-labelledby={titleId} className={`max-h-[92dvh] overflow-y-auto p-6 lg:max-h-[84dvh] lg:w-[26rem] lg:shrink-0 ${panel ? "max-lg:hidden lg:border-r lg:border-line" : ""}`}>
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id={titleId} ref={detailHeading} tabIndex={-1} className="font-display text-2xl leading-tight font-semibold outline-none">
+          <h2 id={titleId} ref={detailHeading} tabIndex={-1} className="font-display text-h2 outline-none">
             {event.title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-muted hover:text-ink"
+            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-secondary hover:bg-hover hover:text-ink"
           >
             <X aria-hidden="true" className="size-5" />
           </button>
@@ -252,7 +252,7 @@ function PopupBody({
                 <ArrowLeft aria-hidden="true" className="size-4" />
                 {t("ev.back")}
               </button>
-              <h2 id={`${titleId}-panel`} ref={panelHeading} tabIndex={-1} className="font-display text-2xl leading-tight font-semibold outline-none">
+              <h2 id={`${titleId}-panel`} ref={panelHeading} tabIndex={-1} className="font-display text-h2 outline-none">
                 {panel === "edit" ? t("sch.editTitle") : check ? t("pr.editTitle") : t("pr.title")}
               </h2>
               {panel === "attendance" && (
@@ -273,7 +273,7 @@ function PopupBody({
               type="button"
               onClick={() => setPanel(null)}
               aria-label={t("ev.closePanel")}
-              className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-muted hover:text-ink max-lg:hidden"
+              className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-secondary hover:bg-hover hover:text-ink max-lg:hidden"
             >
               <X aria-hidden="true" className="size-5" />
             </button>
@@ -306,8 +306,8 @@ export function CheckBadge({ state, label, compact = false }: { state: ReturnTyp
   const Icon = state === "absent" ? X : Check;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border font-semibold ${compact ? "px-2 py-0 text-xs" : "px-2.5 py-0.5 text-xs"} ${
-        state === "absent" ? "border-danger text-danger" : "border-success text-success"
+      className={`inline-flex h-5 items-center gap-1 rounded-xs px-1.5 text-caption font-medium ${compact ? "" : ""} ${
+        state === "absent" ? "bg-danger-soft text-danger" : "bg-success-soft text-success"
       }`}
     >
       <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
@@ -460,14 +460,14 @@ function PresencePanel({
     <form onSubmit={save} noValidate className="flex flex-col gap-5">
       {/* A day that already passed can still be recorded (the student may have been busy); a checked day can be changed. */}
       {check ? (
-        <p className="rounded-lg border border-line bg-surface px-3 py-2 text-sm">
+        <p className="rounded-sm border border-line bg-surface px-3 py-2 text-sm">
           {t("pr.editing")}{" "}
           <Link href={`/files/${event.course_id}`} className="font-medium text-accent underline">
             {t("pr.openFiles")}
           </Link>
         </p>
       ) : (
-        date < now.date && <p className="rounded-lg border border-line bg-surface px-3 py-2 text-sm">{t("pr.late", { date: fmt.long(date) })}</p>
+        date < now.date && <p className="rounded-sm border border-line bg-surface px-3 py-2 text-sm">{t("pr.late", { date: fmt.long(date) })}</p>
       )}
       <fieldset aria-describedby={errors.status ? `${statusName}-error` : undefined}>
         <legend className="mb-2 text-sm font-medium">{t("pr.status")}</legend>
@@ -478,11 +478,11 @@ function PresencePanel({
             return (
               <label
                 key={value}
-                className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-3 font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring) ${
+                className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-sm border-2 px-3 font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring) ${
                   chosen
                     ? value === "present"
-                      ? "border-success bg-success text-accent-contrast"
-                      : "border-danger bg-danger text-accent-contrast"
+                      ? "border-success bg-success-soft text-success"
+                      : "border-danger bg-danger-soft text-danger"
                     : "border-line-input hover:border-ink-secondary"
                 }`}
               >
@@ -531,7 +531,7 @@ function PresencePanel({
         <legend className="mb-1 text-sm font-medium">{t("pr.files")}</legend>
         <p className="-mt-1 text-xs text-ink-muted">{t("pr.filesHelp")}</p>
         {rows.map((row, i) => (
-          <fieldset key={i} className="rounded-lg border border-line p-3">
+          <fieldset key={i} className="rounded-sm border border-line p-3">
             <legend className="px-1 text-xs font-semibold text-ink-secondary">{t("pr.linkN", { n: i + 1 })}</legend>
             <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
               <Select label={t("pr.linkCategory")} value={row.category} onChange={(e) => setRow(i, { category: e.target.value })} error={tm(errors[`file${i}.category`])} disabled={pending}>

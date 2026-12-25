@@ -56,7 +56,7 @@ export function ScheduleForm({ initial, courses, notice, submitLabel, pendingLab
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      {notice && <p className="rounded-lg bg-highlight px-3 py-2 text-sm">{tm(notice)}</p>}
+      {notice && <p className="rounded-sm bg-highlight px-3 py-2 text-sm">{tm(notice)}</p>}
 
       <Field
         label={t("sch.fTitle")}

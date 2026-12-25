@@ -167,7 +167,7 @@ export function ScheduleImport({ open, onClose, semesterId, courses, existing, o
               </div>
             </div>
 
-            <ul className="max-h-[48vh] divide-y divide-line overflow-y-auto rounded-lg border border-line">
+            <ul className="max-h-[48vh] divide-y divide-line overflow-y-auto rounded-sm border border-line">
               {parsed.rows.map((row) => {
                 const { event } = row;
                 return (
@@ -234,7 +234,7 @@ export function ScheduleImport({ open, onClose, semesterId, courses, existing, o
         )}
 
         {parsed && parsed.skipped.length > 0 && (
-          <details className="rounded-lg border border-line px-3 py-2 text-sm">
+          <details className="rounded-sm border border-line px-3 py-2 text-sm">
             <summary className="min-h-11 cursor-pointer py-2 font-medium">{t("imp.skippedTitle", { count: parsed.skipped.length })}</summary>
             <ul className="mb-2 flex flex-col gap-1 text-ink-secondary">
               {parsed.skipped.map((s, i) => (
