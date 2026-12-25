@@ -53,10 +53,10 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 - [x] 0.2 Adjust `DESIGN_NEW.md` to the current architecture: header note, routes, limits, bottom navigation, Nao card, presence links, deadline time, semester switcher, theme decision D-12, logo, assumption table with "Status v1.4"
 - [x] 0.3 Write this plan, update `TASK.md` and `FUTURE.md`, add this plan to `AGENTS.md`
 - [x] 0.4 Branch `redesign` created from `main`; the v1.4 documents are committed on it (2026-12-23)
-- [~] 0.5 List the texts (section 6; waits for the owner's approval) that change (`DESIGN_NEW.md` section 11.2 against `en.ts` and `id.ts`) and get the owner's approval once. Also check A-08, A-10, A-13, A-14, A-17 against the code
+- [x] 0.5 Texts listed and approved by the owner (section 6): only "Sign up / Daftar" and "Sudah lewat / Akan datang" change wording, applied in tasks 3.1 and 3.4 that change (`DESIGN_NEW.md` section 11.2 against `en.ts` and `id.ts`) and get the owner's approval once. Also check A-08, A-10, A-13, A-14, A-17 against the code
 
 ### Phase 1: foundation
-- [ ] 1.1 Color tokens for both themes (neutral dark, white light, blue accent), AA contrast measured and written down; `globals.css`; theme default and no flash on load
+- [x] 1.1 Color tokens for both themes (neutral dark, white light, blue accent), AA contrast measured and written down; `globals.css`; theme default and no flash on load
 - [ ] 1.2 Typography, spacing, shape (thin-border panels, no shadows except pop and modal), motion
 - [ ] 1.3 New logo: needs `src/icons/logo-icon.svg` from the owner. Update `logo.tsx`, `src/app/icon.svg`, `scripts/make-pwa-icons.mjs` (colors) and the PNG icons, `theme-color`; delete the two old logo files
 - [ ] 1.4 Shared components: button, field, checkbox, toggle, segmented, tabs, badge, table, panel, dialog, drawer, popover, toast, skeleton, empty state

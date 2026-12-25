@@ -96,42 +96,50 @@ Tabel di bawah adalah **tabel token warna resmi**. Komponen hanya boleh memakai 
 
 ### Latar, permukaan, border
 
-| Token                 | Terang (biru-putih) | Gelap (biru-hitam) | Pemakaian                           |
-| --------------------- | ------------------- | ------------------ | ----------------------------------- |
-| `color-bg-canvas`     | `#FFFFFF`           | `#080D18`          | Latar halaman                       |
-| `color-bg-sidebar`    | `#F2F6FD`           | `#0B1222`          | Sidebar, bottom nav                 |
-| `color-bg-surface`    | `#FFFFFF`           | `#0F172A`          | Panel, kartu, dialog, popover       |
-| `color-bg-subtle`     | `#F7F9FE`           | `#121C32`          | Header tabel, blok info, bubble Nao |
-| `color-bg-hover`      | `#EDF2FC`           | `#17223C`          | Hover baris dan item                |
-| `color-bg-selected`   | `#E3ECFD`           | `#1B2C52`          | Item aktif atau terpilih            |
-| `color-border`        | `#DBE3F2`           | `#1F2C49`          | Border panel, divider               |
-| `color-border-strong` | `#7785A6`           | `#5A6D97`          | Border input, checkbox, toggle mati |
-| `color-grid-line`     | `#EAF0FB`           | `#111A2F`          | Garis halus latar                   |
-| `color-overlay`       | `#0E1A33` 45%       | `#000000` 65%      | Scrim dialog dan drawer             |
+Nilai v1.4 (netral, D-12). Di kode: `src/app/globals.css`. Nama Tailwind di kolom kanan.
+
+| Token                 | Terang (putih)  | Gelap (hitam netral) | Pemakaian                           | Kelas Tailwind          |
+| --------------------- | --------------- | -------------------- | ----------------------------------- | ----------------------- |
+| `color-bg-canvas`     | `#FFFFFF`       | `#0A0A0B`            | Latar halaman                       | `bg-background`         |
+| `color-bg-sidebar`    | `#F6F6F7`       | `#0E0E10`            | Sidebar, bottom nav                 | `bg-sidebar`            |
+| `color-bg-surface`    | `#FFFFFF`       | `#111113`            | Panel, kartu                        | `bg-surface`            |
+| (popover, dialog)     | `#FFFFFF`       | `#18181B`            | Popover, dialog, drawer             | `bg-surface-raised`     |
+| `color-bg-subtle`     | `#F6F6F8`       | `#151518`            | Header tabel, blok info, bubble Nao | `bg-surface-muted`      |
+| `color-bg-hover`      | `#EEEEF0`       | `#1D1D21`            | Hover baris dan item                | `bg-hover`              |
+| `color-bg-selected`   | `#E4ECFD`       | `#14264A`            | Item aktif atau terpilih            | `bg-selected`           |
+| `color-border`        | `#E4E4E8`       | `#26262B`            | Border panel, divider               | `border-line`           |
+| (border tegas)        | `#CBCBD1`       | `#3A3A41`            | Pemisah yang lebih jelas            | `border-line-strong`    |
+| `color-border-strong` | `#868690`       | `#71717B`            | Border input, checkbox, toggle mati | `border-line-input`     |
+| `color-grid-line`     | `#F0F0F3`       | `#141416`            | Garis halus latar                   | `--grid-line` (body)    |
+| `color-overlay`       | `#0A0A0E` 45%   | `#000000` 65%        | Scrim dialog dan drawer             | `--overlay`             |
 
 ### Teks
 
-| Token                  | Terang    | Gelap     | Pemakaian               |
-| ---------------------- | --------- | --------- | ----------------------- |
-| `color-text-primary`   | `#0E1A33` | `#E8EEFB` | Judul, isi              |
-| `color-text-secondary` | `#46557A` | `#A9B7D6` | Deskripsi, label        |
-| `color-text-tertiary`  | `#5A6787` | `#8C9CBF` | Caption, placeholder    |
-| `color-text-disabled`  | `#9AA5BD` | `#55638A` | Hanya elemen nonaktif   |
-| `color-text-link`      | `#1D5BD8` | `#7DAAFF` | Tautan, ikon aksi aktif |
+| Token                  | Terang    | Gelap     | Pemakaian               | Kelas Tailwind      |
+| ---------------------- | --------- | --------- | ----------------------- | ------------------- |
+| `color-text-primary`   | `#0F0F12` | `#EDEDEF` | Judul, isi              | `text-ink`          |
+| `color-text-secondary` | `#4B4B55` | `#B0B0B9` | Deskripsi, label        | `text-ink-secondary`|
+| `color-text-tertiary`  | `#5C5C66` | `#9A9AA4` | Caption, placeholder    | `text-ink-muted`    |
+| `color-text-disabled`  | `#A0A0AA` | `#5C5C65` | Hanya elemen nonaktif   | `text-ink-disabled` |
+| `color-text-link`      | `#1D5BD8` | `#7DAAFF` | Tautan, ikon aksi aktif | `text-link`, `text-accent` |
 
 ### Primary, secondary, accent
 
-| Token                      | Terang    | Gelap     | Pemakaian                           |
-| -------------------------- | --------- | --------- | ----------------------------------- |
-| `color-primary`            | `#1D5BD8` | `#2D6AE3` | Tombol utama, toggle aktif          |
-| `color-primary-hover`      | `#174BB5` | `#255BCB` | Hover tombol utama                  |
-| `color-primary-active`     | `#123C93` | `#1F4DB0` | Pressed                             |
-| `color-on-primary`         | `#FFFFFF` | `#FFFFFF` | Teks di atas primary dan solid      |
-| `color-primary-soft`       | `#E8F0FE` | `#152A55` | Secondary: tombol lunak, chip kelas |
-| `color-primary-soft-text`  | `#17489F` | `#B3CCFF` | Teks di atas primary-soft           |
-| `color-accent-violet`      | `#5B3FC4` | `#B6A3FF` | Aksen: belajar, ringkasan           |
-| `color-accent-violet-soft` | `#EFEBFD` | `#221C46` | Latar aksen violet                  |
-| `color-focus`              | `#1D5BD8` | `#7DAAFF` | Ring fokus                          |
+Biru adalah satu-satunya aksen. `--accent` (teks, ikon, tautan) dan `--primary` (isi tombol) dipisah supaya tombol di tema gelap tetap biru tua dengan teks putih, sedangkan teks biru tetap terang. Komponen lama yang memakai `bg-accent text-accent-contrast` tetap terbaca (tombol biru muda dengan teks gelap di tema gelap) sampai dipindah ke `bg-primary text-on-primary` di task 1.4.
+
+| Token                      | Terang    | Gelap     | Pemakaian                           | Kelas Tailwind                     |
+| -------------------------- | --------- | --------- | ----------------------------------- | ---------------------------------- |
+| `color-primary`            | `#1D5BD8` | `#2D6AE3` | Tombol utama, toggle aktif          | `bg-primary`                       |
+| `color-primary-hover`      | `#174BB5` | `#255BCB` | Hover tombol utama                  | `bg-primary-hover`                 |
+| `color-primary-active`     | `#123C93` | `#1F4DB0` | Pressed                             | `bg-primary-active`                |
+| `color-on-primary`         | `#FFFFFF` | `#FFFFFF` | Teks di atas primary dan solid      | `text-on-primary`                  |
+| (accent, kode lama)        | `#1D5BD8` | `#7DAAFF` | Teks dan ikon biru; isi lama        | `text-accent`, `bg-accent`         |
+| (teks di atas accent)      | `#FFFFFF` | `#0A0A0B` | Teks di atas `bg-accent`            | `text-accent-contrast`             |
+| `color-primary-soft`       | `#E8F0FE` | `#14244A` | Secondary: tombol lunak, chip kelas | `bg-accent-soft`                   |
+| `color-primary-soft-text`  | `#17489F` | `#B3CCFF` | Teks di atas primary-soft           | `text-accent-soft-text`            |
+| `color-accent-violet`      | `#5B3FC4` | `#B6A3FF` | Aksen: belajar, ringkasan           | `text-violet`, `text-accent-secondary` |
+| `color-accent-violet-soft` | `#EFEBFD` | `#221C46` | Latar aksen violet                  | `bg-violet-soft`                   |
+| `color-focus`              | `#1D5BD8` | `#7DAAFF` | Ring fokus                          | `--focus-ring`                     |
 
 ### Semantik
 
@@ -142,6 +150,8 @@ Tabel di bawah adalah **tabel token warna resmi**. Komponen hanya boleh memakai 
 | `color-danger` / `-soft`  | `#B4232F` / `#FDE8EA` | `#FF8A93` / `#3A1620` | Terlambat, tidak hadir, error        |
 | `color-danger-solid`      | `#B4232F`             | `#C22F3C`             | Tombol destruktif, kartu Urgent      |
 | `color-info` / `-soft`    | `#0B6585` / `#E2F4FA` | `#5FC9E8` / `#0C2B38` | Informasi, kategori lain, tugas      |
+
+Kelas Tailwind: `text-success` / `bg-success-soft`, dan seterusnya, `bg-danger-solid`.
 
 ### Warna kondisi interaksi
 
@@ -158,7 +168,7 @@ Tabel di bawah adalah **tabel token warna resmi**. Komponen hanya boleh memakai 
 
 | Domain                                   | Nilai                               | Warna                        | Penanda tambahan                      |
 | ---------------------------------------- | ----------------------------------- | ---------------------------- | ------------------------------------- |
-| Kategori jadwal **[Asumsi: 3 kategori]** | Kelas / Belajar / Lainnya           | primary-soft / violet / info | Ikon topi wisuda / buku / titik       |
+| Kategori jadwal                          | Kelas / Belajar / Lainnya           | primary-soft / violet / info | Ikon topi wisuda / buku / titik       |
 | Prioritas                                | Tinggi / Sedang / Rendah            | danger / warning / netral    | Ikon batang 3 / 2 / 1 + teks          |
 | Jenis file                               | Materi / Ringkasan / Tugas          | primary-soft / violet / info | Ikon buku / daftar / papan klip       |
 | Kehadiran                                | Hadir / Tidak hadir / Belum dicatat | success / danger / netral    | Centang / silang / border putus-putus |
@@ -167,27 +177,36 @@ Mata kuliah **tidak** diberi warna sendiri: model data tidak memilikinya.
 
 ### Kontras terukur (WCAG 2.x)
 
-| Pasangan                  | Terang | Gelap | Syarat |
-| ------------------------- | ------ | ----- | ------ |
-| text-primary di canvas    | 17,29  | 16,70 | 4,5    |
-| text-secondary di canvas  | 7,39   | 9,65  | 4,5    |
-| text-tertiary di canvas   | 5,64   | 7,05  | 4,5    |
-| text-tertiary di selected | 4,75   | 4,99  | 4,5    |
-| putih di primary          | 5,93   | 4,90  | 4,5    |
-| link di canvas            | 5,93   | 8,39  | 4,5    |
-| putih di danger-solid     | 6,52   | 5,58  | 4,5    |
-| success di success-soft   | 5,70   | 7,84  | 4,5    |
-| warning di warning-soft   | 5,98   | 8,33  | 4,5    |
-| danger di danger-soft     | 5,56   | 7,08  | 4,5    |
-| border-strong di surface  | 3,69   | 3,46  | 3,0    |
+Diukur dengan skrip (rumus luminans relatif WCAG) pada nilai di atas, 2026-12-23. Semua pasangan yang diperiksa lolos.
 
+| Pasangan                    | Terang | Gelap | Syarat |
+| --------------------------- | ------ | ----- | ------ |
+| text-primary di canvas      | 19,14  | 16,93 | 4,5    |
+| text-secondary di canvas    | 8,62   | 9,19  | 4,5    |
+| text-tertiary di canvas     | 6,61   | 7,10  | 4,5    |
+| text-tertiary di hover      | 5,70   | 6,03  | 4,5    |
+| text-tertiary di selected   | 5,57   | 5,36  | 4,5    |
+| link di canvas              | 5,93   | 8,54  | 4,5    |
+| link di selected            | 5,00   | 6,45  | 4,5    |
+| on-primary di primary       | 5,93   | 4,90  | 4,5    |
+| accent-contrast di accent   | 5,93   | 8,54  | 4,5    |
+| primary-soft-text di soft   | 7,44   | 9,41  | 4,5    |
+| putih di danger-solid       | 6,52   | 5,58  | 4,5    |
+| success di success-soft     | 5,70   | 7,84  | 4,5    |
+| warning di warning-soft     | 5,98   | 8,33  | 4,5    |
+| danger di danger-soft       | 5,56   | 7,08  | 4,5    |
+| info di info-soft           | 5,77   | 7,76  | 4,5    |
+| violet di violet-soft       | 6,09   | 7,31  | 4,5    |
+| border input di surface     | 3,60   | 3,91  | 3,0    |
+
+Selain tabel ini skrip juga memeriksa teks sekunder, tertiary, link, dan teks semantik di atas canvas, surface, popover, sidebar, hover, dan selected, serta border input di atas semua permukaan.
 `color-border` sengaja lembut karena hanya dekoratif; batas yang wajib terlihat (input, checkbox) memakai `color-border-strong`.
 
 ### Mode terang dan gelap
 
 - Pilihan di Pengaturan: **Sistem** (default), **Terang**, **Gelap** **[Asumsi: pilihan "Sistem" ada]**.
 - Tema diterapkan sebelum halaman tergambar agar tidak berkedip.
-- **D-12 (pemilik, v1.4):** tema gelap didominasi hitam netral (bukan biru-hitam bernuansa biru); biru dipakai sebagai aksen (primary, fokus, item terpilih, tautan). Tema terang tetap putih dengan abu netral dan aksen biru yang sama. Nilai HEX bg, surface, subtle, hover, selected, border, dan grid pada tabel di atas **diganti** pada task 1.1 dengan nilai netral, dan kontras AA diukur ulang sebelum dipakai. Abu bernuansa biru pada tabel hanyalah usulan awal.
+- **D-12 (pemilik, v1.4):** tema gelap didominasi hitam netral (bukan biru-hitam bernuansa biru); biru dipakai sebagai aksen (primary, fokus, item terpilih, tautan). Tema terang tetap putih dengan abu netral dan aksen biru yang sama. Nilai pada tabel di atas sudah netral (diterapkan di task 1.1) dan kontras AA sudah diukur ulang.
 - Gelap bukan inversi: elevasi dinyatakan dengan permukaan yang lebih terang, dan warna semantik dibuat lebih pastel.
 
 ## 3.2 Typography

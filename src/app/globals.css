@@ -1,68 +1,109 @@
 @import "tailwindcss";
 
 /*
- * Design tokens from docs/DESIGN.md §3 and §14.
+ * Design tokens, v1.4 redesign (docs/DESIGN_NEW.md section 3.1, decision D-12).
+ * Light: white with neutral grays. Dark: near-black neutral. Blue is the only accent.
  * Components use the Tailwind names mapped in @theme below
- * (bg-surface, text-ink, border-line, bg-accent, ...), never raw hex values.
+ * (bg-surface, text-ink, border-line, bg-primary, ...), never raw hex values.
+ * Contrast values are measured and listed in DESIGN_NEW.md section 3.1.
+ *
+ * Names kept from v1.3 so existing components keep working: --accent is the blue used for
+ * text, icons, and links (in the dark theme a lighter blue); --primary is the filled
+ * button color. --accent-secondary is now the violet of "study" items.
  */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --background: #f4f0e8;
-  --bg-line: #e8e1d3; /* faint ruled lines on the page background */
-  --surface: #fbf8f2;
-  --surface-raised: #fffdf8;
-  --surface-muted: #eae3d8;
-  --text-primary: #29251f;
-  --text-secondary: #6b6258;
-  --text-muted: #756c62; /* DESIGN.md #897F73, darkened for 4.5:1 */
-  --border: #dcd3c6;
-  --border-strong: #bfb3a3;
-  --border-input: #92887c; /* form field edges, 3:1 non-text contrast */
-  --accent: #a6533a;
-  --accent-contrast: #fffdf8;
-  --accent-soft: #f0ddd4;
-  --accent-secondary: #c99a54;
-  --highlight: #f1e2c8;
+  --background: #ffffff; /* canvas */
+  --grid-line: #f0f0f3; /* faint 32 px squares on the canvas */
+  --sidebar: #f6f6f7;
+  --surface: #ffffff; /* panels, cards */
+  --surface-raised: #ffffff; /* dialogs, popovers (separated by shadow) */
+  --surface-muted: #f6f6f8; /* table header, info blocks */
+  --hover: #eeeef0;
+  --selected: #e4ecfd;
+  --text-primary: #0f0f12;
+  --text-secondary: #4b4b55;
+  --text-muted: #5c5c66; /* 4.5:1 also on hover and selected */
+  --text-disabled: #a0a0aa; /* disabled elements only */
+  --border: #e4e4e8;
+  --border-strong: #cbcbd1;
+  --border-input: #868690; /* form field edges, checkbox, 3:1 non-text contrast */
 
-  --success: #477653;
-  --warning: #95631e;
-  --danger: #a4433d;
-  --info: #526f83;
+  --primary: #1d5bd8;
+  --primary-hover: #174bb5;
+  --primary-active: #123c93;
+  --on-primary: #ffffff;
+  --accent: #1d5bd8; /* blue text, icons, links */
+  --link: #1d5bd8;
+  --accent-contrast: #ffffff; /* text on a --accent fill */
+  --accent-soft: #e8f0fe;
+  --accent-soft-text: #17489f;
+  --accent-secondary: #5b3fc4; /* violet */
+  --violet: #5b3fc4;
+  --violet-soft: #efebfd;
+  --highlight: #fdf1dc;
 
-  --focus-ring: #a6533a;
-  --overlay: rgb(41 37 31 / 0.4);
+  --success: #146c43;
+  --success-soft: #e4f5ec;
+  --warning: #855000;
+  --warning-soft: #fdf1dc;
+  --danger: #b4232f;
+  --danger-soft: #fde8ea;
+  --danger-solid: #b4232f;
+  --info: #0b6585;
+  --info-soft: #e2f4fa;
+
+  --focus-ring: #1d5bd8;
+  --overlay: rgb(10 10 14 / 0.45);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: #1e1d1a;
-  --bg-line: #262420;
-  --surface: #272521;
-  --surface-raised: #302d27;
-  --surface-muted: #343027;
-  --text-primary: #f3eee5;
-  --text-secondary: #c2b8aa;
-  --text-muted: #9d9384; /* DESIGN.md #968B7B, lightened for 4.5:1 */
-  --border: #403a32;
-  --border-strong: #62584a;
-  --border-input: #7d7569;
-  --accent: #d37e61; /* DESIGN.md #D27A5C, lightened for 4.5:1 on raised */
-  --accent-contrast: #1e1d1a;
-  --accent-soft: #493027;
-  --accent-secondary: #e5b77c;
-  --highlight: #4a3d2b;
+  --background: #0a0a0b;
+  --grid-line: #141416;
+  --sidebar: #0e0e10;
+  --surface: #111113;
+  --surface-raised: #18181b;
+  --surface-muted: #151518;
+  --hover: #1d1d21;
+  --selected: #14264a;
+  --text-primary: #ededef;
+  --text-secondary: #b0b0b9;
+  --text-muted: #9a9aa4;
+  --text-disabled: #5c5c65;
+  --border: #26262b;
+  --border-strong: #3a3a41;
+  --border-input: #71717b;
 
-  --success: #83b18b;
-  --warning: #e2b568;
-  --danger: #e08a80;
-  --info: #91b3c8;
+  --primary: #2d6ae3;
+  --primary-hover: #255bcb;
+  --primary-active: #1f4db0;
+  --on-primary: #ffffff;
+  --accent: #7daaff;
+  --link: #7daaff;
+  --accent-contrast: #0a0a0b;
+  --accent-soft: #14244a;
+  --accent-soft-text: #b3ccff;
+  --accent-secondary: #b6a3ff;
+  --violet: #b6a3ff;
+  --violet-soft: #221c46;
+  --highlight: #33260f;
 
-  --focus-ring: #e5b77c;
-  --overlay: rgb(0 0 0 / 0.55);
+  --success: #5fd39a;
+  --success-soft: #0f2e25;
+  --warning: #f2b95b;
+  --warning-soft: #33260f;
+  --danger: #ff8a93;
+  --danger-soft: #3a1620;
+  --danger-solid: #c22f3c;
+  --info: #5fc9e8;
+  --info-soft: #0c2b38;
+
+  --focus-ring: #7daaff;
+  --overlay: rgb(0 0 0 / 0.65);
 }
-
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -83,6 +124,23 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-info: var(--info);
+  --color-sidebar: var(--sidebar);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-ink-disabled: var(--text-disabled);
+  --color-link: var(--link);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-on-primary: var(--on-primary);
+  --color-accent-soft-text: var(--accent-soft-text);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-solid: var(--danger-solid);
+  --color-info-soft: var(--info-soft);
 
   --font-sans: var(--font-ubuntu), ui-sans-serif, system-ui, sans-serif;
   /* Headings use Ubuntu too. The serif is kept only for the quote card (font-quote). */
@@ -96,14 +154,11 @@
 @layer base {
   body {
     background-color: var(--background);
-    /* Notebook rules: a fine line every 32 px. Cards have solid surfaces, so text never sits on a line. */
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 31px,
-      var(--bg-line) 31px,
-      var(--bg-line) 32px
-    );
+    /* Faint 32 px squares on the canvas only. Panels have solid surfaces, so text never sits on a line. */
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
     color: var(--text-primary);
     font-family: var(--font-sans);
     line-height: 1.55;

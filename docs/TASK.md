@@ -485,8 +485,11 @@ UI redesign only, following `docs/DESIGN_NEW.md` for the look. No change to feat
 - [x] 0.1 Audit of the `DESIGN_NEW.md` assumptions against the code; owner decided the differences (2026-12-23)
 - [x] 0.2 `DESIGN_NEW.md` adjusted to the current architecture (header note, routes, limits, four-item bottom navigation, Nao card, presence links, deadline time, semester switcher, theme decision D-12, assumption table)
 - [x] 0.3 `V1_4_PLAN.md` written; `TASK.md`, `FUTURE.md`, `AGENTS.md` updated
-- [ ] 0.4 Create the branch `redesign` (waits for the owner's go-ahead)
-- [ ] 0.5 List the changed texts for the owner's approval; check A-08, A-10, A-13, A-14, A-17
+- [x] 0.4 Branch `redesign` created
+- [x] 0.5 Changed texts approved (only "Sign up / Daftar" and "Sudah lewat / Akan datang"); assumptions A-08, A-10, A-13, A-14, A-17 checked
 
 ### 1 to 4
 See `docs/V1_4_PLAN.md` section 4: foundation (tokens, type, logo, components), shell, ten page tasks, and the release (audit, docs, merge, APK, tag, mailbox message).
+
+### 1. Foundation
+- [x] 1.1 Color tokens for both themes (white light, near-black neutral dark, blue accent) in globals.css; contrast measured and written in DESIGN_NEW.md section 3.1; body background is now 32 px faint squares; viewport 	heme-color updated. 	ypecheck, lint, and uild pass
