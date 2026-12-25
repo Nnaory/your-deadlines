@@ -315,6 +315,15 @@ Token warna: **tabel §3.1** (satu sumber, tidak disalin agar tidak berbeda). To
 | Motion     | `duration-fast 120ms`, `duration-base 180ms`, `duration-slow 260ms`, `ease-out cubic-bezier(.2,0,0,1)`, `ease-in cubic-bezier(.4,0,1,1)`                                   |
 | Z-index    | `z-content 0`, `z-sticky 10`, `z-nav 20`, `z-mascot 30`, `z-popover 40`, `z-dialog 50`, `z-toast 60`                                                                       |
 
+**Pemetaan ke kode (task 1.2, `src/app/globals.css`).**
+
+- Tipografi: kelas Tailwind `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-body-lg`, `text-body`, `text-label`, `text-small`, `text-caption`, `text-data`, `text-stat`, `text-timer`, `text-quote` (ukuran, line height, spasi huruf, dan bobot sesuai tabel). Teks dasar halaman 14/22. Input 16px di bawah 768px.
+- Spasi: skala bawaan Tailwind sudah 4px (`p-4` = 16px), jadi `space-N` = `N` pada Tailwind.
+- Radius: `rounded-xs` 4, `rounded-sm` 6, `rounded-md` 8, `rounded-lg` 12 (skala bawaan Tailwind diganti). `rounded-xl` dan `rounded-2xl` tetap ada untuk komponen lama dan dihapus per halaman.
+- Bayangan: hanya `shadow-pop` dan `shadow-modal`. Nama lama dipetakan: `shadow-sm` dan `shadow-xs` jadi tanpa bayangan; `shadow-md` dan `shadow-lg` jadi `shadow-pop`; `shadow-xl` dan `shadow-2xl` jadi `shadow-modal`. Nilainya netral (abu-hitam), bukan biru.
+- Lebar: `max-w-auth` 400, `max-w-narrow` 720, `max-w-default` 1120, `max-w-wide` 1280. Ukuran shell dan kontrol sebagai variabel CSS: `--size-sidebar`, `--size-rail`, `--size-header`, `--size-topbar`, `--size-bottomnav`, `--control-sm|md|lg` (dipakai dengan `w-(--size-sidebar)`).
+- Motion: transisi bawaan 120ms dengan easing keluar; `--duration-fast|base|slow` 120/180/260ms, `--ease-out`, `--ease-in`; `animate-skeleton` (1,4s); loader planet 1,6s.
+- Z-index: memakai kelas Tailwind `z-10` (sticky), `z-20` (nav), `z-30` (kartu Nao), `z-40` (popover), `z-50` (dialog), `z-60` (toast), sama dengan tabel.
 ---
 
 # 4. Responsive Design

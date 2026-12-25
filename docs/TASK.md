@@ -493,3 +493,4 @@ See `docs/V1_4_PLAN.md` section 4: foundation (tokens, type, logo, components), 
 
 ### 1. Foundation
 - [x] 1.1 Color tokens for both themes (white light, near-black neutral dark, blue accent) in globals.css; contrast measured and written in DESIGN_NEW.md section 3.1; body background is now 32 px faint squares; viewport 	heme-color updated. 	ypecheck, lint, and uild pass
+- [x] 1.2 Type scale, radius, shadows (pop and modal only), widths, control sizes, motion tokens, 14 px body text, skeleton 1.4 s, loader 1.6 s in globals.css; 	ypecheck and lint pass, dev server compiles

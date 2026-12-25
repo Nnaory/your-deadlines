@@ -104,6 +104,97 @@
   --focus-ring: #7daaff;
   --overlay: rgb(0 0 0 / 0.65);
 }
+/* Layout, control sizes, and motion (DESIGN_NEW.md sections 3.3, 3.4, 3.7, 10). Same in both themes. */
+:root {
+  --size-sidebar: 15.5rem; /* 248 px */
+  --size-rail: 4rem; /* 64 px */
+  --size-header: 3.25rem; /* 52 px */
+  --size-topbar: 3.5rem; /* 56 px, mobile */
+  --size-bottomnav: 4rem; /* 64 px + safe area */
+  --control-sm: 2rem;
+  --control-md: 2.25rem;
+  --control-lg: 2.75rem; /* 44 px: the touch target */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
+  /* Shadows exist only for popovers and dialogs. Panels are flat and bordered. */
+  --shadow-pop: 0 4px 16px rgb(10 10 14 / 0.12);
+  --shadow-modal: 0 16px 48px rgb(10 10 14 / 0.2);
+}
+
+[data-theme="dark"] {
+  --shadow-pop: 0 4px 16px rgb(0 0 0 / 0.5);
+  --shadow-modal: 0 20px 56px rgb(0 0 0 / 0.65);
+}
+
+/* Type scale, radius, widths, and default transition as Tailwind theme values:
+   text-h1, rounded-md, max-w-narrow, shadow-pop, ... */
+@theme {
+  --text-display: 2rem;
+  --text-display--line-height: 2.5rem;
+  --text-display--letter-spacing: -0.01em;
+  --text-display--font-weight: 700;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 2rem;
+  --text-h1--letter-spacing: -0.005em;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.125rem;
+  --text-h2--line-height: 1.625rem;
+  --text-h2--font-weight: 500;
+  --text-h3: 0.9375rem;
+  --text-h3--line-height: 1.375rem;
+  --text-h3--font-weight: 500;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.625rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-label--font-weight: 500;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0.01em;
+  --text-data: 0.8125rem;
+  --text-data--line-height: 1.25rem;
+  --text-stat: 1.75rem;
+  --text-stat--line-height: 2.25rem;
+  --text-stat--letter-spacing: -0.01em;
+  --text-stat--font-weight: 500;
+  --text-timer: 3rem;
+  --text-timer--line-height: 3.5rem;
+  --text-timer--letter-spacing: -0.02em;
+  --text-timer--font-weight: 500;
+  --text-quote: 1.25rem;
+  --text-quote--line-height: 1.875rem;
+
+  --radius-xs: 4px; /* badge, chip, meeting box */
+  --radius-sm: 6px; /* button, input, nav item */
+  --radius-md: 8px; /* panel, card, popover */
+  --radius-lg: 12px; /* dialog, drawer, sheet, Nao card */
+
+  --container-auth: 25rem; /* 400 px */
+  --container-narrow: 45rem; /* 720 px: settings, profile, semester form */
+  --container-default: 70rem; /* 1120 px */
+  --container-wide: 80rem; /* 1280 px: schedule, deadlines */
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-skeleton: skeleton-pulse 1.4s ease-in-out infinite;
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.6;
+    }
+  }
+}
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -142,6 +233,16 @@
   --color-danger-solid: var(--danger-solid);
   --color-info-soft: var(--info-soft);
 
+  --shadow-pop: var(--shadow-pop);
+  --shadow-modal: var(--shadow-modal);
+  /* Old names still used by components: popovers and dialogs only, nothing else casts a shadow. */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: var(--shadow-pop);
+  --shadow-lg: var(--shadow-pop);
+  --shadow-xl: var(--shadow-modal);
+  --shadow-2xl: var(--shadow-modal);
+
   --font-sans: var(--font-ubuntu), ui-sans-serif, system-ui, sans-serif;
   /* Headings use Ubuntu too. The serif is kept only for the quote card (font-quote). */
   --font-display: var(--font-ubuntu), ui-sans-serif, system-ui, sans-serif;
@@ -161,7 +262,17 @@
     background-size: 32px 32px;
     color: var(--text-primary);
     font-family: var(--font-sans);
-    line-height: 1.55;
+    font-size: 0.875rem; /* type-body: 14 / 22 */
+    line-height: 1.375rem;
+  }
+
+  /* Inputs are 16 px on phones so iOS does not zoom the page. */
+  @media (max-width: 47.99rem) {
+    input,
+    select,
+    textarea {
+      font-size: 1rem;
+    }
   }
 
   /* Data font: digits of equal width so times and dates line up. */
@@ -225,11 +336,11 @@
 }
 
 .loader-ring {
-  animation: loader-orbit 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: loader-orbit 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 .loader-planet {
-  animation: loader-bob 2.6s ease-in-out infinite;
+  animation: loader-bob 1.6s ease-in-out infinite;
 }
 
 .loader-delayed {
