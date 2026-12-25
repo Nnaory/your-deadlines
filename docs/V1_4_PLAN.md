@@ -52,8 +52,8 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 - [x] 0.1 Audit the **[Asumsi]** items of `DESIGN_NEW.md` against the code; owner decided the differences (2026-12-23)
 - [x] 0.2 Adjust `DESIGN_NEW.md` to the current architecture: header note, routes, limits, bottom navigation, Nao card, presence links, deadline time, semester switcher, theme decision D-12, logo, assumption table with "Status v1.4"
 - [x] 0.3 Write this plan, update `TASK.md` and `FUTURE.md`, add this plan to `AGENTS.md`
-- [ ] 0.4 Create the branch `redesign` (on the owner's go-ahead)
-- [ ] 0.5 List the texts that change (`DESIGN_NEW.md` section 11.2 against `en.ts` and `id.ts`) and get the owner's approval once. Also check A-08, A-10, A-13, A-14, A-17 against the code
+- [x] 0.4 Branch `redesign` created from `main`; the v1.4 documents are committed on it (2026-12-23)
+- [~] 0.5 List the texts (section 6; waits for the owner's approval) that change (`DESIGN_NEW.md` section 11.2 against `en.ts` and `id.ts`) and get the owner's approval once. Also check A-08, A-10, A-13, A-14, A-17 against the code
 
 ### Phase 1: foundation
 - [ ] 1.1 Color tokens for both themes (neutral dark, white light, blue accent), AA contrast measured and written down; `globals.css`; theme default and no flash on load
@@ -87,3 +87,22 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 - The neutral dark and light hex values (task 1.1) wait for the owner's review.
 - The logo file (task 1.3): the owner is drawing it. Needs a clean square SVG (viewBox, text as paths) that reads on white and on near-black.
 - The list of changed texts (task 0.5).
+
+## 6. Text changes (task 0.5, proposal; waits for the owner's approval)
+
+Checked: `DESIGN_NEW.md` section 11.2 against `src/lib/i18n/messages/en.ts` and `id.ts`. Everything else in the glossary already matches (Schedule/Jadwal, Attendance/Kehadiran, Courses/Mata kuliah, Statistics/Statistik, Settings, Profile, priorities, Cancel/Close/Delete, Log in/Masuk, Log out/Keluar). The app already speaks to the user as "kamu" in Indonesian (no "Anda").
+
+Differences. Recommendation for each is in the last column; the app's current words were chosen earlier by the owner in some cases, so they stay unless approved to change.
+
+| Place | Now (EN / ID) | `DESIGN_NEW.md` (EN / ID) | Recommendation |
+|---|---|---|---|
+| Sidebar: dashboard | Dashboard / **Dasbor** | Dashboard / Dashboard | Keep "Dasbor" |
+| Sidebar: deadlines | Deadlines / **Tenggat** | Deadlines / Deadline | Keep "Tenggat" (also used in the old design document) |
+| Sidebar: files | **File Manager** / **Berkas** | Files / File | Keep both (the feature is called File Manager in `FEATURES.md`) |
+| Mailbox | Mailbox / **Kotak surat** | Mailbox / Kotak pesan | Keep "Kotak surat" (the v1.2 plan) |
+| Sign-up button and page | **Create account** / **Buat akun** | Sign up / Daftar | Change to "Sign up" / "Daftar" to match the glossary and the route `/signup` |
+| Schedule tabs | Past, Upcoming / **Lewat**, Mendatang | Past, Upcoming / **Sudah lewat**, Akan datang | Change the Indonesian to "Sudah lewat" and "Akan datang" |
+| Deadline URL error | Enter a web link that starts with http:// or https:// | "...full link that starts with https://" | Keep (http is allowed) |
+| Deadline levels | Urgent (two levels) | Due soon / Urgent / Overdue | Keep two levels; labels as in the code |
+
+Everything else: texts inside each page keep their current keys. Where a page task finds text that must change for the design (for example a new heading), it is listed in that task, added to `en.ts` and `id.ts` together, and checked with `npm run i18n:check`. Only the rows above change wording of existing texts.

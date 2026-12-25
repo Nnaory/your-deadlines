@@ -1318,16 +1318,16 @@ Diaudit terhadap kode pada 2026-12-23 (task 0.1 `V1_4_PLAN.md`). "Status v1.4" a
 | A-05 | Batas nomor semester 1-14 dan SKS 1-8; minimal satu mata kuliah                                   | Diubah: semester 1-20, SKS 0-24 |
 | A-06 | Waktu deadline default 23.59; prioritas default Sedang                                            | Diubah: waktu opsional (kosong = akhir hari); prioritas Sedang cocok |
 | A-07 | Edit kegiatan berulang berlaku untuk seluruh seri                                                 | Cocok |
-| A-08 | Daftar lalu/mendatang mengikuti periode kalender                                                  | Dicek di task 3.4 |
+| A-08 | Daftar lalu/mendatang mengikuti periode kalender                                                  | Diubah: daftar samping berbasis waktu (sudah selesai atau belum), bukan periode kalender yang tampil; ikuti kode |
 | A-09 | Kartu Nao default diminimalkan di mobile                                                          | Diubah: default minimal di layar sempit, tetap bisa dibuka |
-| A-10 | Pesan ditandai dibaca saat diketuk                                                                | Dicek di task 3.10 |
+| A-10 | Pesan ditandai dibaca saat diketuk                                                                | Cocok: membuka pesan menandainya dibaca |
 | A-11 | Riwayat obrolan tidak disimpan                                                                    | Cocok (`sessionStorage`, tab saja) |
 | A-12 | Durasi Pomodoro 25/5/15                                                                           | Cocok (bisa diatur) |
-| A-13 | Format jam 24 jam; sapaan "kamu"                                                                  | Dicek di glosarium (task 0.2 lanjutan, `id.ts`) |
-| A-14 | Kode mata kuliah memakai mono                                                                     | Dicek di task 3.3 |
+| A-13 | Format jam 24 jam; sapaan "kamu"                                                                  | Cocok: sapaan "kamu" dipakai di `id.ts` (tanpa "Anda"); jam 24 jam. Beda istilah: lihat `V1_4_PLAN.md` bagian 6 |
+| A-14 | Kode mata kuliah memakai mono                                                                     | Diterima sebagai desain: kode ditampilkan mono di mana pun muncul (kode saat ini mono hanya di sebagian tempat) |
 | A-15 | Pemetaan Due soon <3 jam, Urgent <1 jam, Overdue lewat 3 jam                                      | Diubah: dua level (1-3 jam; <1 jam atau lewat sampai 3 jam); label dipetakan ke dua level |
 | A-16 | Judul default tautan dari kotak presensi                                                          | Ditolak: kotak presensi sudah menambah tautan, tanpa judul default; ide dicatat di `FUTURE.md` |
-| A-17 | Semua kegiatan membuka popup detail yang sama; tombol Kehadiran hanya untuk Kelas ber-mata kuliah | Dicek di task 3.4 |
+| A-17 | Semua kegiatan membuka popup detail yang sama; tombol Kehadiran hanya untuk Kelas ber-mata kuliah | Cocok pada intinya (popup yang sama, panel Kehadiran hanya untuk kategori Kelas); kasus kelas tanpa mata kuliah diperiksa di task 3.4 |
 | A-18 | Folder mata kuliah punya tab "Semua" sebagai default                                              | Diterima sebagai tampilan: tab pil memfilter kategori yang ada (Materi, Ringkasan, Tugas); tanpa data baru |
 ## 13.3 Open questions
 
