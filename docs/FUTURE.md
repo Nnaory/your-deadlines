@@ -244,5 +244,6 @@ From `DESIGN_NEW.md` (held back, not built):
 - v1.2: `V1_2_PLAN.md`, released as `v1.2.0` on 2026-12-12: character update (1:1 images, angry), reset account, schedule-attendance-files connection, semester statistics, mailbox (as an icon with a popup), AI chat with Nao (Gemini), the Ubuntu and JetBrains Mono fonts, sign-out after 7 days away, new README.
 - v1.3: sign-in with Google and the Android app (section 8). Each needs a discussion first.
 - v1.4: admin dashboard (section 9), landing page, and release messages sent to the mailbox from the admin dashboard (section 8b). Each needs a discussion first.
+- v1.4: released as `v1.4.0` on 2026-12-25: the UI redesign (`V1_4_PLAN.md`), new logo, Android app 1.4.0. Landing page, admin dashboard, and release messages from the admin dashboard moved to v1.5 (email verification with an own SMTP proposed first).
 - v1.4, added 2026-12-22: large UI redesign following `docs/DESIGN_NEW.md` (section 8b). Needs a discussion and a plan first.
 - Future v1.x, no version fixed: Google Drive API (section 5), email verification with the own confirmation email (section 7).
