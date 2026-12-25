@@ -19,6 +19,7 @@ Specs live in `docs/`. Read the ones that apply before changing code:
 | `docs/V1_1_PLAN.md` | The plan for v1.1 (Pomodoro, delete account, greeting footer card with character, notes wall) and its task order |
 | `docs/V1_2_PLAN.md` | The plan for v1.2 (character update, reset account, schedule-attendance-files, statistics, mailbox, AI chat with Gemini, README) and its task order |
 | `docs/V1_3_PLAN.md` | The plan for v1.3 (sign-in with Google, PWA, Android APK) and its task order |
+| `docs/V1_4_PLAN.md` | The plan for v1.4 (the UI redesign only) and its task order. Work on the branch `redesign`; `DESIGN_NEW.md` is design only, technical content follows the code |
 | `docs/CHARACTER_ASSETS.md` | File names and image rules for the anime character (the owner draws the images) |
 | `docs/FUTURE.md` | Ideas for v1.3 and later (landing page, Android app, Google sign-in, Drive API, own confirmation email, admin dashboard). Do not build them without the owner's go-ahead |
 | `docs/TASK.md` | Current task list and open decisions. Update it as you finish work |

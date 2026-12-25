@@ -404,6 +404,7 @@ Order: small and self-contained first, then the data feature the others read, th
 - Not in v1.3: password for Google-only accounts (added to the ideas in `FUTURE.md` section 10), notifications, Play Store
 - v1.4 (each needs a discussion): admin dashboard to watch the web app and the database; landing page; release messages to the mailbox sent from the admin dashboard (replaces `npm run mail:send` as the main way)
 - Decision update 2026-12-22 (owner): v1.4 also gets a large UI redesign. The owner's specification is `docs/DESIGN_NEW.md` (blue-black and blue-white themes, new shell and pages). Not built; needs a discussion and a plan first. Its assumptions and open questions must be checked against the code (details in `FUTURE.md` section 8b)
+- Decision update 2026-12-23 (owner): v1.4 is the UI redesign only (plan and task order in `docs/V1_4_PLAN.md`, branch `redesign`). The landing page, the admin dashboard, and the release messages from the admin dashboard moved to v1.5. The dark theme is near-black neutral with blue as the accent. Ideas the redesign suggests but that add behavior are recorded in `FUTURE.md` section 11 and not built
 - Future v1.x, no version fixed (each needs a discussion): Google Drive API for the file manager (changes the "links only" rule, needs the owner's approval; removed from v1.2), email verification with the own confirmation email (needs custom SMTP)
 - Ideas left out of v1.2: the character mentions new mail, AI that can write data, a course status for SKS cleared, function calling for the chat
 - More plans from the owner will be added over time
@@ -472,3 +473,20 @@ Decided: hosted Supabase in RyannPy's Org, region Singapore; no Docker; public G
 - [x] 3.7 Release `v1.3.0` on GitHub (owner's go-ahead 2026-12-22) with `your-deadlines-1.3.0.apk` (the owner's build after the crash fix: versionName 1.3.0, code 1, signer SHA-256 `522c4ce1...36ede7` checked with `apksigner`) and its SHA-256 in the notes. README "Install on your phone" points to the latest release
 - [x] 3.8 Rebuild steps documented. Check done with a throwaway key (deleted): `bubblewrap update --skipVersionUpgrade` and `build` on the real manifest make a signed APK (1.1 MB) that `apksigner` verifies (v2 and v3), package `app.vercel.your_deadlines.twa`, minSdk 24, targetSdk 36, label "Your Deadlines". Nothing secret is in the repository (`git grep` for passwords and keystore files: none)
 - [x] 4.5 "What's new in v1.3" sent on 2026-12-22 with `npm run mail:send -- supabase/mail/v1.3.json` to the 2 existing users (English and Indonesian). Tag `v1.3.0` pushed and the GitHub Release published with `your-deadlines-1.3.0.apk` (re-downloaded: same SHA-256 as the owner's build). v1.3 is released
+
+
+---
+
+## v1.4 (plan in `docs/V1_4_PLAN.md`)
+
+UI redesign only, following `docs/DESIGN_NEW.md` for the look. No change to features, data, or architecture. Work on the branch `redesign`, one task at a time with the owner's review.
+
+### 0. Preparation and documents
+- [x] 0.1 Audit of the `DESIGN_NEW.md` assumptions against the code; owner decided the differences (2026-12-23)
+- [x] 0.2 `DESIGN_NEW.md` adjusted to the current architecture (header note, routes, limits, four-item bottom navigation, Nao card, presence links, deadline time, semester switcher, theme decision D-12, assumption table)
+- [x] 0.3 `V1_4_PLAN.md` written; `TASK.md`, `FUTURE.md`, `AGENTS.md` updated
+- [ ] 0.4 Create the branch `redesign` (waits for the owner's go-ahead)
+- [ ] 0.5 List the changed texts for the owner's approval; check A-08, A-10, A-13, A-14, A-17
+
+### 1 to 4
+See `docs/V1_4_PLAN.md` section 4: foundation (tokens, type, logo, components), shell, ten page tasks, and the release (audit, docs, merge, APK, tag, mailbox message).

@@ -11,6 +11,16 @@ Spesifikasi desain dan UI/UX untuk ruang kerja akademik berbasis semester. Disus
 3. `ARCHITECTURE.md`.
 4. `PRODUCT.md` (menggambarkan MVP awal).
 
+**Penyesuaian v1.4 (2026-12-23, pemilik).** Dokumen ini hanya dipakai untuk **tampilan dan interaksi**. Teknis, logika, data, dan arsitektur aplikasi tidak berubah; bila dokumen ini menyinggung hal teknis (rute, batas, nama komponen, library), yang berlaku adalah kode dan `ARCHITECTURE.md`. Tidak ada fitur baru dalam redesain: bila spesifikasi menambah fitur, bagian itu **tidak dibangun** dan dicatat di `FUTURE.md` (bagian 11). Hasil audit asumsi terhadap kode ada di A13.2 (kolom "Status v1.4"). Keputusan pemilik yang mengubah isi dokumen:
+
+- Rute daftar akun tetap `/signup`; batas semester 1-20 dan SKS 0-24 (kode).
+- Bottom navigation tetap empat item (Beranda, Jadwal, Deadline, Lainnya).
+- Kartu Nao diminimalkan secara default di layar sempit, tetap bisa dibuka seperti sebelumnya.
+- Kotak presensi di popup jadwal tidak memberi judul default pada tautan.
+- Halaman `/semesters` (ganti nama, hapus) tetap ada dan dijangkau dari pemilih semester ("Kelola semester").
+- Newsreader sudah terpasang; tidak ada font baru. Logo baru: `src/icons/logo-icon.svg`, satu berkas untuk dua tema.
+- Tema: lihat D-12 (gelap hampir hitam netral, biru sebagai aksen).
+
 **Tidak tersedia saat penyusunan:** `DESIGN.md` lama, `DATABASE.md`, `TASK.md`, `V1_PLAN.md`, `V1_1_PLAN.md`, `V1_2_PLAN.md`, `FUTURE.md`, kode, logo, dan gambar karakter. Hal yang bergantung padanya ditandai **[Asumsi]** dan didaftar di §13.
 
 **Rujukan lama.** `FEATURES.md` merujuk "DESIGN.md §19". Padanannya di dokumen ini:
@@ -177,6 +187,7 @@ Mata kuliah **tidak** diberi warna sendiri: model data tidak memilikinya.
 
 - Pilihan di Pengaturan: **Sistem** (default), **Terang**, **Gelap** **[Asumsi: pilihan "Sistem" ada]**.
 - Tema diterapkan sebelum halaman tergambar agar tidak berkedip.
+- **D-12 (pemilik, v1.4):** tema gelap didominasi hitam netral (bukan biru-hitam bernuansa biru); biru dipakai sebagai aksen (primary, fokus, item terpilih, tautan). Tema terang tetap putih dengan abu netral dan aksen biru yang sama. Nilai HEX bg, surface, subtle, hover, selected, border, dan grid pada tabel di atas **diganti** pada task 1.1 dengan nilai netral, dan kontras AA diukur ulang sebelum dipakai. Abu bernuansa biru pada tabel hanyalah usulan awal.
 - Gelap bukan inversi: elevasi dinyatakan dengan permukaan yang lebih terang, dan warna semantik dibuat lebih pastel.
 
 ## 3.2 Typography
@@ -268,7 +279,7 @@ Aturan: jarak dalam kelompok selalu lebih kecil daripada jarak antar kelompok. G
 - Tidak ada emoji sebagai ikon halaman (berbeda dari R1 dan R4).
 - Karakter Nao: gambar 1:1 1000×1000px, sepuluh emosi (idle, happy, blink, talking, thinking, worried, sleepy, waving, blushing, angry). Jangan diwarnai ulang atau dipotong selain versi mini.
 - Loader: planet dengan cincin putus-putus, warna `color-primary`, berputar cepat–lambat (§10).
-- Logo dan kredit "made by Nnaory, 2026" dipertahankan.
+- Logo: berkas baru `src/icons/logo-icon.svg` (satu berkas untuk dua tema, menggantikan versi terang dan gelap). Kredit "made by Nnaory, 2026" dipertahankan.
 
 ## 3.7 Design Tokens
 
@@ -315,7 +326,7 @@ Dua kolom 2:1 (Jadwal, Deadline, Dashboard) aktif mulai 1024px. Lebar minimum ya
 | Dialog           | Tengah, 480 / 640px                      | Sama, margin 24px                                           | Bottom sheet, tinggi maks 92dvh, footer lengket                                |
 | Drawer ringkasan | Kanan, 360px                             | Kanan, 360px                                                | Bottom sheet                                                                   |
 | Toast            | Bawah tengah                             | Bawah tengah                                                | Atas, di bawah bar atas                                                        |
-| Kartu Nao        | 304×120, kanan bawah                     | Sama                                                        | Default diminimalkan **[Asumsi]**, di atas bottom nav                          |
+| Kartu Nao        | 304×120, kanan bawah                     | Sama                                                        | Default diminimalkan di layar sempit (**v1.4**); bisa dibuka lagi kapan saja seperti sebelumnya, dan pilihan pengguna di `localStorage` (`yd-card-min`) menang; di atas bottom nav                          |
 | Obrolan AI       | Panel 400×600 kanan bawah                | Sama                                                        | Layar penuh                                                                    |
 | Dinding catatan  | Dialog hampir penuh                      | Sama                                                        | Layar penuh, papan dapat digeser                                               |
 
@@ -384,7 +395,7 @@ Halaman turunan (`/courses/[id]`, `/files/[courseId]`) menandai induknya aktif. 
 Semester adalah konteks seluruh layar, jadi diletakkan di atas navigasi, bukan di bawah seperti R4.
 
 - **Pemicu:** tombol 44px, border 1px, "Semester 5" (mono 500) + ikon chevron naik-turun.
-- **Popover 264px:** header "Semester 5" dan "6 mata kuliah, 20 SKS"; daftar semua semester (urut nomor) dengan centang pada yang aktif; divider; "Semester baru" (teks `text-link`, ikon tambah) menuju `/semesters/new`.
+- **Popover 264px:** header "Semester 5" dan "6 mata kuliah, 20 SKS"; daftar semua semester (urut nomor) dengan centang pada yang aktif; divider; "Semester baru" (teks `text-link`, ikon tambah) menuju `/semesters/new`; di bawahnya "Kelola semester" menuju `/semesters` (ganti nama dan hapus, sudah ada di aplikasi).
 - **Memilih:** popover tertutup, pemicu menampilkan spinner, seluruh konten workspace menampilkan skeleton sampai data baru siap, lalu toast "Sekarang menampilkan Semester 4". Data semester lama tidak boleh terlihat bercampur.
 - Bila pengguna berada di halaman turunan milik semester lama (folder atau detail mata kuliah), arahkan ke induknya.
 - Pilihan disimpan dan dipulihkan saat kembali.
@@ -393,7 +404,7 @@ Logout ada di menu chip profil: Profil, Pengaturan, divider, Keluar.
 
 ## 5.4 Bottom navigation (mobile)
 
-Lima item: **Dashboard, Jadwal, Deadline, File, Lainnya** **[Asumsi komposisi]**. "Lainnya" membuka bottom sheet: Kehadiran, Mata kuliah, Statistik, Profil, Pengaturan, Keluar. Ikon 24px + label 12px; target minimum 48×48. Aktif: ikon dan label `text-link`, pil `bg-selected` di belakang ikon. Bila halaman aktif ada di "Lainnya", item "Lainnya" yang aktif.
+Empat item seperti sekarang: **Beranda, Jadwal, Deadline, Lainnya** (keputusan pemilik, v1.4; File ada di "Lainnya"). "Lainnya" membuka bottom sheet: Mata kuliah, File, Kehadiran, Statistik, Profil, Semester, Pengaturan, Keluar. Ikon 24px + label 12px; target minimum 48×48. Aktif: ikon dan label `text-link`, pil `bg-selected` di belakang ikon. Bila halaman aktif ada di "Lainnya", item "Lainnya" yang aktif.
 
 Bar atas mobile: judul halaman (kiri), tombol semester ringkas "Smt 5", amplop.
 
@@ -434,7 +445,7 @@ Kartu Nao berada di atas konten dan di bawah popover serta dialog. Saat dialog a
 | No   | Halaman                   | Rute                            | Layout                 |
 | ---- | ------------------------- | ------------------------------- | ---------------------- |
 | 6.1  | Login                     | `/login`                        | Auth                   |
-| 6.2  | Daftar akun               | `/register` **[Asumsi rute]**   | Auth                   |
+| 6.2  | Daftar akun               | `/signup`   | Auth                   |
 | 6.3  | Error autentikasi         | `/auth/error`                   | Auth                   |
 | 6.4  | Semester baru             | `/semesters/new`                | Onboarding / Workspace |
 | 6.5  | Dashboard                 | `/`                             | Workspace              |
@@ -445,9 +456,9 @@ Kartu Nao berada di atas konten dan di bawah popover serta dialog. Saat dialog a
 | 6.10 | Kehadiran                 | `/attendance`                   | Workspace              |
 | 6.11 | Mata kuliah               | `/courses`                      | Workspace              |
 | 6.12 | Detail mata kuliah        | `/courses/[id]`                 | Workspace              |
-| 6.13 | Statistik                 | `/statistics` **[Asumsi rute]** | Workspace              |
+| 6.13 | Statistik                 | `/statistics` | Workspace              |
 | 6.14 | Profil                    | `/profile`                      | Workspace              |
-| 6.15 | Pengaturan                | `/settings` **[Asumsi rute]**   | Workspace              |
+| 6.15 | Pengaturan                | `/settings`   | Workspace              |
 | 6.16 | Offline                   | `offline.html`                  | Statis                 |
 | 6.17 | Tidak ditemukan dan error | 404, error boundary             | Workspace / Auth       |
 | 6.18 | Popup kotak pesan         | overlay                         | —                      |
@@ -491,7 +502,7 @@ Kartu Nao berada di atas konten dan di bawah popover serta dialog. Saat dialog a
 
 ## 6.2 Daftar akun
 
-**A. Overview.** Membuat akun; pengguna langsung masuk karena verifikasi email dimatikan (v1.1). **[Asumsi: halaman terpisah dari Login.]**
+**A. Overview.** Membuat akun; pengguna langsung masuk karena verifikasi email dimatikan (v1.1). Halaman terpisah dari Login (`/signup`).
 
 **B. Layout.** Sama dengan 6.1; judul "Buat akun"; tautan "Sudah punya akun? Masuk".
 
@@ -521,8 +532,8 @@ Kartu Nao berada di atas konten dan di bawah popover serta dialog. Saat dialog a
 
 | Komponen           | Isi                                                  | Ukuran dan interaksi                                              |
 | ------------------ | ---------------------------------------------------- | ----------------------------------------------------------------- |
-| Nomor semester     | Label, input angka 1–14 **[Asumsi batas]**           | Lebar 120px, mono; tanpa nama kustom                              |
-| Baris mata kuliah  | Nama (flex), Kode (140px), SKS (80px), tombol hapus  | Gap 12; minimal 1 baris **[Asumsi]**; hapus nonaktif bila hanya 1 |
+| Nomor semester     | Label, input angka 1–20 (`LIMITS.semesterNumber`)           | Lebar 120px, mono; tanpa nama kustom                              |
+| Baris mata kuliah  | Nama (flex), Kode (140px), SKS (80px), tombol hapus  | Gap 12; minimal 1 baris (aturan persis: `src/lib/validation/academic.ts`); hapus nonaktif bila hanya 1 |
 | Tambah mata kuliah | Ikon + "Tambah mata kuliah"                          | Tombol ghost di bawah baris terakhir (pola R1)                    |
 | Ringkasan          | "3 mata kuliah, 9 SKS" (mono)                        | Kiri footer, hidup                                                |
 | Aksi               | "Batal" (bila sudah punya semester), "Buat semester" | Primary                                                           |
@@ -642,9 +653,9 @@ Tinggi area = `100dvh` − header − judul/toolbar (minimum 480px). Hanya dafta
 | Elemen          | Aturan                                                                                                                     |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Judul           | "Kehadiran — Basis Data" + tanggal kejadian                                                                                |
-| Nomor pertemuan | Select angka, pita pertemuan sebagai petunjuk; default pertemuan berikutnya yang belum dicatat **[Asumsi]**                |
+| Nomor pertemuan | Select angka, pita pertemuan sebagai petunjuk; default pertemuan berikutnya yang belum dicatat (`defaultMeetingId`)                |
 | Status          | Segmented "Hadir" / "Tidak hadir"; tanpa default                                                                           |
-| Tautan opsional | Accordion "Tambah tautan pertemuan": Materi, Tugas, Ringkasan (URL; judul default "Materi pertemuan 7") **[Asumsi judul]** |
+| Tautan opsional | Accordion "Tambah tautan pertemuan": Materi, Tugas, Ringkasan (judul dan URL diisi pengguna, maksimal `PRESENCE_MAX_FILES`; tanpa judul default, keputusan pemilik v1.4) |
 | Aksi            | "Batal", "Simpan kehadiran"; "Hapus centang" bila sudah dicentang                                                          |
 
 Simpan mencatat kehadiran, menambah tautan bila diisi, dan mencentang **kejadian** tersebut dalam satu transaksi. Kelas yang belum mulai: tombol Kehadiran nonaktif dengan teks "Bisa dicatat setelah kelas dimulai". Kelas lampau bisa dicatat dan diubah. "Hapus centang" tidak menghapus kehadiran atau tautan; katakan itu di dialog konfirmasi. Deadline tidak pernah dibuat dari sini.
@@ -687,7 +698,7 @@ Simpan mencatat kehadiran, menambah tautan bila diisi, dan mencentang **kejadian
 | Grup           | **Terlambat, Hari ini, Mendatang, Selesai** + jumlah                                                                             | Bisa diciutkan; Selesai tertutup secara default; grup kosong disembunyikan                        |
 | Baris deadline | Checkbox; nama (500); tanggal-jam mono; badge prioritas; sisa waktu; ikon catatan; `⋯`                                           | Min 56px. Terlambat: sisa waktu danger + ikon. Selesai: nama tercoret, secondary                  |
 | Panel saran    | "Urutan untuk hari ini": daftar bernomor 3 item, tiap item nama + alasan                                                         | Alasan: "Terlambat 3 hari", "Prioritas tinggi, tenggat 2 hari lagi". Skor angka tidak ditampilkan |
-| Form deadline  | Nama, Tanggal, Waktu (wajib; default 23.59 **[Asumsi]**), Prioritas (segmented; default Sedang **[Asumsi]**), Catatan (opsional) | Dialog 480px                                                                                      |
+| Form deadline  | Nama, Tanggal, Waktu (opsional; kosong berarti akhir hari 23.59, tampilkan "Tanpa jam"), Prioritas (segmented; default Sedang), Catatan (opsional) | Dialog 480px                                                                                      |
 
 Tidak ada field mata kuliah atau tautan file.
 
@@ -787,7 +798,7 @@ Persentase hanya dari pertemuan yang sudah dicatat. Belum ada catatan: "Belum ad
 | Toggle tampilan | Ikon daftar/kisi dengan label aria                       | Pilihan diingat              |
 | Tabel (daftar)  | Nama, Kode, SKS, Kehadiran, Ringkasan, `⋯` (Edit, Hapus) | Baris 48px                   |
 | Kartu persegi   | Kode, nama, SKS, pita mini                               | `aspect-ratio: 1`, min 200px |
-| Form            | Nama, Kode, SKS (1–8 **[Asumsi]**), semua wajib          | Dialog 400px                 |
+| Form            | Nama, Kode, SKS (0–24), semua wajib          | Dialog 400px                 |
 
 **D. Interaksi.** Kartu → drawer ringkasan (sama dengan Dashboard). Baris daftar → detail. Hapus → dialog destruktif yang menyebut data terkait yang ikut terhapus (ambil dari aturan database, lihat Q-09).
 
@@ -940,7 +951,7 @@ Teks mengikuti level dan menyebut nama deadline. Versi minimal: pil 48px berisi 
 
 **Keadaan.** Gambar dimuat lebih dulu; bila gagal, kartu tetap berfungsi dengan teks. Animasi berhenti saat tab tersembunyi.
 
-**E.** Pada tinggi layar <600px, mulai dalam keadaan diminimalkan. Mobile: di atas bottom nav, kanan 12px; default diminimalkan **[Asumsi]**, namun level Urgent/Overdue ditampilkan jelas pada pil. **F.** Pada level normal kartu harus tenang; hanya level mendesak yang boleh mendominasi.
+**E.** Pada tinggi layar <600px, mulai dalam keadaan diminimalkan. Mobile: di atas bottom nav, kanan 12px; default diminimalkan (bisa dibuka lagi; pilihan tersimpan), namun level Urgent/Overdue ditampilkan jelas pada pil. **F.** Pada level normal kartu harus tenang; hanya level mendesak yang boleh mendominasi.
 
 ## 6.20 Obrolan AI
 
@@ -960,7 +971,7 @@ Teks mengikuti level dan menyebut nama deadline. Versi minimal: pil 48px berisi 
 | Tidak tersedia   | "Obrolan sedang tidak tersedia."                                       |
 | Sesi habis (401) | "Sesimu berakhir." [Masuk lagi]                                        |
 
-Riwayat hanya selama halaman terbuka **[Asumsi]**; tidak disimpan di server.
+Riwayat hanya selama tab terbuka (`sessionStorage`, maksimal 40 giliran); tidak disimpan di server.
 
 **E.** Mobile: layar penuh, composer menempel di atas keyboard. **F.** Jawaban terbaru → composer → sisa kuota.
 
@@ -1291,30 +1302,33 @@ Desain ini tidak menambah backend, library grafik, library animasi, library tang
 | D-09 | Kotak pesan sebagai popup amplop                                       | Catatan "as built" menggantikan rencana halaman |
 | D-10 | Tanpa warna per mata kuliah                                            | Menghindari makna palsu dan kebisingan          |
 | D-11 | Tema gelap bukan inversi                                               | Keterbacaan                                     |
+| D-12 | Tema gelap hampir hitam netral, biru sebagai aksen; terang putih netral | Keputusan pemilik (v1.4)                        |
+| D-13 | Dokumen ini hanya menentukan tampilan; teknis dan fitur mengikuti kode  | Keputusan pemilik (v1.4)                        |
 
 ## 13.2 Assumptions
 
-| ID   | Asumsi                                                                                            |
-| ---- | ------------------------------------------------------------------------------------------------- |
-| A-01 | Rute `/register`, `/settings`, `/statistics`; sesuaikan dengan kode                               |
-| A-02 | Tiga kategori jadwal: Kelas, Belajar, Lainnya                                                     |
-| A-03 | Ada pilihan tema "Sistem"                                                                         |
-| A-04 | Komposisi bottom nav: Dashboard, Jadwal, Deadline, File, Lainnya                                  |
-| A-05 | Batas nomor semester 1–14 dan SKS 1–8; minimal satu mata kuliah                                   |
-| A-06 | Waktu deadline default 23.59; prioritas default Sedang                                            |
-| A-07 | Edit kegiatan berulang berlaku untuk seluruh seri                                                 |
-| A-08 | Daftar lalu/mendatang mengikuti periode kalender                                                  |
-| A-09 | Kartu Nao default diminimalkan di mobile                                                          |
-| A-10 | Pesan ditandai dibaca saat diketuk                                                                |
-| A-11 | Riwayat obrolan tidak disimpan                                                                    |
-| A-12 | Durasi Pomodoro 25/5/15                                                                           |
-| A-13 | Format jam 24 jam; sapaan "kamu"                                                                  |
-| A-14 | Kode mata kuliah memakai mono                                                                     |
-| A-15 | Pemetaan Due soon <3 jam, Urgent <1 jam, Overdue lewat ≤3 jam                                     |
-| A-16 | Judul default tautan dari kotak presensi                                                          |
-| A-17 | Semua kegiatan membuka popup detail yang sama; tombol Kehadiran hanya untuk Kelas ber-mata kuliah |
-| A-18 | Folder mata kuliah punya tab "Semua" sebagai default                                              |
+Diaudit terhadap kode pada 2026-12-23 (task 0.1 `V1_4_PLAN.md`). "Status v1.4" adalah yang berlaku.
 
+| ID   | Asumsi                                                                                            | Status v1.4 |
+| ---- | ------------------------------------------------------------------------------------------------- | ----------- |
+| A-01 | Rute `/register`, `/settings`, `/statistics`                                                      | Diubah: `/signup`; lainnya cocok |
+| A-02 | Tiga kategori jadwal: Kelas, Belajar, Lainnya                                                     | Cocok |
+| A-03 | Ada pilihan tema "Sistem"                                                                         | Cocok (Terang, Gelap, Sistem); default dicek di task 1.1 |
+| A-04 | Komposisi bottom nav: Dashboard, Jadwal, Deadline, File, Lainnya                                  | Diubah: empat item, File di "Lainnya" |
+| A-05 | Batas nomor semester 1-14 dan SKS 1-8; minimal satu mata kuliah                                   | Diubah: semester 1-20, SKS 0-24 |
+| A-06 | Waktu deadline default 23.59; prioritas default Sedang                                            | Diubah: waktu opsional (kosong = akhir hari); prioritas Sedang cocok |
+| A-07 | Edit kegiatan berulang berlaku untuk seluruh seri                                                 | Cocok |
+| A-08 | Daftar lalu/mendatang mengikuti periode kalender                                                  | Dicek di task 3.4 |
+| A-09 | Kartu Nao default diminimalkan di mobile                                                          | Diubah: default minimal di layar sempit, tetap bisa dibuka |
+| A-10 | Pesan ditandai dibaca saat diketuk                                                                | Dicek di task 3.10 |
+| A-11 | Riwayat obrolan tidak disimpan                                                                    | Cocok (`sessionStorage`, tab saja) |
+| A-12 | Durasi Pomodoro 25/5/15                                                                           | Cocok (bisa diatur) |
+| A-13 | Format jam 24 jam; sapaan "kamu"                                                                  | Dicek di glosarium (task 0.2 lanjutan, `id.ts`) |
+| A-14 | Kode mata kuliah memakai mono                                                                     | Dicek di task 3.3 |
+| A-15 | Pemetaan Due soon <3 jam, Urgent <1 jam, Overdue lewat 3 jam                                      | Diubah: dua level (1-3 jam; <1 jam atau lewat sampai 3 jam); label dipetakan ke dua level |
+| A-16 | Judul default tautan dari kotak presensi                                                          | Ditolak: kotak presensi sudah menambah tautan, tanpa judul default; ide dicatat di `FUTURE.md` |
+| A-17 | Semua kegiatan membuka popup detail yang sama; tombol Kehadiran hanya untuk Kelas ber-mata kuliah | Dicek di task 3.4 |
+| A-18 | Folder mata kuliah punya tab "Semua" sebagai default                                              | Diterima sebagai tampilan: tab pil memfilter kategori yang ada (Materi, Ringkasan, Tugas); tanpa data baru |
 ## 13.3 Open questions
 
 | ID   | Belum diputuskan                              | Mengapa perlu                                           | Dampak                                                          | Perbarui        |
@@ -1327,7 +1341,7 @@ Desain ini tidak menambah backend, library grafik, library animasi, library tang
 | Q-06 | Rumus progres ringkasan                       | Ditunda di `FEATURES.md` §14                            | Teks progres                                                    | §6.12, §6.13    |
 | Q-07 | Pengecualian satu kejadian pada seri          | Belum didukung pada impor                               | Dialog edit/hapus                                               | §6.6            |
 | Q-08 | Apakah tautan non-Drive diterima              | MVP menyebut Drive                                      | Validasi dan label                                              | §6.9            |
-| Q-09 | Edit/hapus semester; dampak hapus mata kuliah | Tidak dirinci                                           | Menu pemilih semester dan teks konfirmasi                       | §5.3, §6.11     |
+| Q-09 | Edit/hapus semester; dampak hapus mata kuliah (**terjawab v1.4:** `/semesters` sudah mendukung ganti nama dan hapus) | Tidak dirinci                                           | Menu pemilih semester dan teks konfirmasi                       | §5.3, §6.11     |
 | Q-10 | Batas karakter catatan, bio, nama             | Ada di dokumen rencana yang tidak tersedia              | Penghitung karakter                                             | §6.14           |
 
 ## 13.4 Konflik antar dokumen
@@ -1335,7 +1349,7 @@ Desain ini tidak menambah backend, library grafik, library animasi, library tang
 | ID   | Konflik                                                                                                                     | Penanganan di desain                                                     |
 | ---- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | K-01 | `PRODUCT.md` §12 mengecualikan AI, analitik, notifikasi; `FEATURES.md` v1.2 menambah obrolan AI, statistik, kotak pesan     | Ikut `FEATURES.md`                                                       |
-| K-02 | `FEATURES.md` §20: Google sign-up belum dijadwalkan; `ARCHITECTURE.md` §18 menulis Google sign-in dan PWA seperti sudah ada | Didesain; mohon konfirmasi                                               |
+| K-02 | `FEATURES.md` §20: Google sign-up belum dijadwalkan; `ARCHITECTURE.md` §18 menulis Google sign-in dan PWA seperti sudah ada | Selesai: keduanya sudah dirilis di v1.3                             |
 | K-03 | §19.5 menyebut halaman kotak pesan, catatan akhirnya menyebut popup                                                         | Popup                                                                    |
 | K-04 | §16.5 melarang tautan campuran; §16.1 meminta daftar tautan terbaru lintas mata kuliah                                      | Larangan berlaku di File Manager; dashboard menampilkan nama mata kuliah |
 | K-05 | §2.2 hanya email/sandi; §18 arsitektur mengenal akun khusus Google                                                          | Dialog reset/hapus menangani keduanya                                    |
@@ -1344,7 +1358,7 @@ Desain ini tidak menambah backend, library grafik, library animasi, library tang
 
 ## 13.5 Potential improvements (bukan bagian spesifikasi)
 
-Lupa kata sandi; pintasan "tambah cepat"; pencarian tautan di dalam folder; densitas ringkas untuk tabel; opsi mematikan kartu Nao sepenuhnya. Semuanya perlu keputusan pemilik.
+Lupa kata sandi (butuh email sendiri); judul default untuk tautan dari kotak presensi; pintasan "tambah cepat"; pencarian tautan di dalam folder; densitas ringkas untuk tabel; opsi mematikan kartu Nao sepenuhnya. Semuanya perlu keputusan pemilik.
 
 ---
 

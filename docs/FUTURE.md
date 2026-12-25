@@ -157,6 +157,8 @@ Added by the owner with the v1.2 plan. **Decision update (2026-12-20, owner):** 
   - Order of work and size: tokens and theme first, then the shell (sidebar, header, bottom navigation), then the pages one by one, each checked in both themes, both languages, and for accessibility (AA contrast, 44 px targets, status never by color alone, no `opacity` for states). New PWA icons and a new APK only if the logo or the colors change (`twa/README.md`).
   - Its "Potential improvements" (section 13.5: forgot password, quick add, search inside a folder, compact density, turning Nao off) are not part of the redesign until the owner decides.
 
+**Decision update (2026-12-23, owner):** v1.4 is the UI redesign only (plan in `V1_4_PLAN.md`). The landing page, the admin dashboard, and the release messages from the admin dashboard moved to **v1.5**. Email verification with an own SMTP is proposed as the first item of v1.5, before the landing page (open: the owner's go-ahead).
+
 ## 8c. Discussion list for the start of v1.4 (written by the agent, 2026-12-22)
 
 The owner asked to note the points to discuss and to discuss them only when the v1.4 session starts. Nothing here is decided. Items marked "check" are the agent's assumptions that must be verified against the code or with the owner first.
@@ -210,7 +212,16 @@ Small ideas that came up while planning v1.2 and were not scheduled:
 
 ## 11. Other future plans
 
-To be added by the owner over time, in later updates. (Empty on purpose.)
+To be added by the owner over time, in later updates. No version is fixed for the items below. The first group came out of the v1.4 redesign: the redesign changes the look only, so anything it suggests that adds behavior is held here.
+
+From `DESIGN_NEW.md` (held back, not built):
+- A default title for links added from the attendance box in the schedule popup (for example "Material of meeting 7").
+- Forgot password (needs own email sending, see section 7).
+- A quick-add shortcut.
+- Search for links inside a course folder.
+- A compact density for tables.
+- An option to turn Nao's card off completely.
+- Editing or deleting one occurrence of a recurring event.
 
 ---
 
