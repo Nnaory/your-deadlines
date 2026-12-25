@@ -2,8 +2,10 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { LayoutGrid, List, Pencil, Plus, Trash2 } from "lucide-react";
+import { BookOpen, LayoutGrid, List, Pencil, Plus, Trash2 } from "lucide-react";
 import { CourseQuickPanel } from "@/components/course/course-quick-panel";
+import { MeetingStripMini } from "@/components/course/meeting-strip";
+import { Segmented } from "@/components/ui/segmented";
 import { buttonClasses } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
@@ -70,36 +72,52 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
     </button>
   );
 
+  const summaryText = (course: CourseCard) =>
+    course.progress.withMaterial === 0
+      ? "—"
+      : t("course.summaryProgress", { done: course.progress.summarized, total: course.progress.withMaterial });
+  const attendanceText = (course: CourseCard) =>
+    course.progress.attendedPercent !== null ? t("course.attendedPct", { percent: course.progress.attendedPercent }) : t("db.noAttendance");
+  const rowActions = (course: CourseCard) => (
+    <span className="flex shrink-0 items-center">
+      <button
+        type="button"
+        onClick={() => setEditing({ mode: "edit", course })}
+        aria-label={t("course.editAria", { name: course.name })}
+        className={buttonClasses("ghost", "px-3")}
+      >
+        <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      </button>
+      <button
+        type="button"
+        onClick={() => setDeleting(course)}
+        aria-label={t("course.deleteAria", { name: course.name })}
+        className={buttonClasses("ghost", "px-3 hover:text-danger")}
+      >
+        <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      </button>
+    </span>
+  );
+
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-secondary">
+        <p className="text-body text-ink-secondary">
           {tp("sem.courseCount", courses.length)} ·{" "}
           <span className="font-mono text-ink">{totalSks}</span> SKS
         </p>
         {courses.length > 0 && (
           <div className="flex items-center gap-2">
-            <div role="group" aria-label={t("course.viewGroup")} className="flex rounded-lg border border-line bg-surface p-0.5">
-              {(
-                [
-                  { value: "list", label: t("course.viewList"), Icon: List },
-                  { value: "cards", label: t("course.viewCards"), Icon: LayoutGrid },
-                ] as const
-              ).map(({ value, label, Icon }) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={view === value}
-                  onClick={() => saveView(value)}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors ${
-                    view === value ? "bg-accent text-accent-contrast" : "text-ink-secondary hover:text-ink"
-                  }`}
-                >
-                  <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                  {label}
-                </button>
-              ))}
-            </div>
+            <Segmented
+              label={t("course.viewGroup")}
+              value={view}
+              onChange={saveView}
+              iconOnly
+              options={[
+                { value: "list", label: t("course.viewList"), icon: List },
+                { value: "cards", label: t("course.viewCards"), icon: LayoutGrid },
+              ]}
+            />
             {addButton}
           </div>
         )}
@@ -109,33 +127,31 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
 
       {courses.length === 0 ? (
         <EmptyState
+          icon={BookOpen}
           title={t("course.emptyTitle")}
           description={t("course.emptyBody", { number: semesterNumber })}
           action={addButton}
         />
       ) : view === "cards" ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))]">
           {courses.map((course) => (
             <li key={course.id}>
               <button
                 type="button"
                 onClick={() => setInfo(course)}
-                className="flex aspect-square w-full flex-col justify-between rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong hover:bg-surface-muted"
+                className={`flex aspect-square w-full flex-col justify-between rounded-md border bg-surface p-4 text-left transition-colors hover:border-accent ${
+                  info?.id === course.id ? "border-2 border-primary p-[15px]" : "border-line"
+                }`}
               >
-                <span className="font-mono text-2xl font-medium tracking-tight text-accent">
+                <span className="font-mono text-caption text-ink-secondary">
                   {course.code}
                   <span className="sr-only"> {t("course.openSummary")}</span>
                 </span>
-                <span>
-                  <span className="block font-display text-lg leading-snug font-semibold">{course.name}</span>
-                  <span className="mt-1 block text-sm text-ink-secondary">
-                    <span className="font-mono">{course.sks}</span> SKS
-                    {course.progress.attendedPercent !== null && (
-                      <>
-                        {" · "}
-                        {t("course.attendedPct", { percent: course.progress.attendedPercent })}
-                      </>
-                    )}
+                <span className="flex flex-col gap-2">
+                  <span className="line-clamp-2 font-display text-h3">{course.name}</span>
+                  <MeetingStripMini states={course.strip} />
+                  <span className="text-caption text-ink-secondary">
+                    <span className="font-mono">{course.sks}</span> SKS · {attendanceText(course)}
                   </span>
                 </span>
               </button>
@@ -143,43 +159,61 @@ export function CourseList({ semesterId, semesterNumber, courses, events }: Cour
           ))}
         </ul>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-          {courses.map((course) => (
-            <li key={course.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">
-                  <Link href={`/courses/${course.id}`} className="hover:text-accent hover:underline">
+        <div className="rounded-md border border-line bg-surface">
+          {/* Wide screens: a table. Phones: two-line rows (docs/DESIGN_NEW.md section 7.5). */}
+          <table className="hidden w-full text-left md:table">
+            <thead className="bg-surface-muted text-label text-ink-secondary">
+              <tr className="border-b border-line">
+                <th scope="col" className="rounded-tl-md px-4 py-2.5 font-medium">{t("course.nameLabel")}</th>
+                <th scope="col" className="px-3 py-2.5 font-medium">{t("sem.codeLabel")}</th>
+                <th scope="col" className="px-3 py-2.5 text-right font-medium">{t("sem.sksLabel")}</th>
+                <th scope="col" className="px-3 py-2.5 font-medium">{t("course.panelAttendance")}</th>
+                <th scope="col" className="px-3 py-2.5 font-medium">{t("course.panelSummaries")}</th>
+                <th scope="col" className="rounded-tr-md px-2 py-2.5"><span className="sr-only">{t("course.actions")}</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {courses.map((course) => (
+                <tr key={course.id} className="transition-colors hover:bg-hover">
+                  <td className="max-w-0 px-4 py-1.5">
+                    <Link href={`/courses/${course.id}`} className="block truncate py-2 font-medium hover:text-link hover:underline" title={course.name}>
+                      {course.name}
+                    </Link>
+                  </td>
+                  <td className="px-3 py-1.5 font-mono text-data text-ink-secondary">{course.code}</td>
+                  <td className="px-3 py-1.5 text-right font-mono text-data">{course.sks}</td>
+                  <td className="px-3 py-1.5">
+                    <span className="flex flex-col gap-1">
+                      <span className="text-small">{attendanceText(course)}</span>
+                      <MeetingStripMini states={course.strip} />
+                    </span>
+                  </td>
+                  <td className="px-3 py-1.5 font-mono text-data text-ink-secondary">{summaryText(course)}</td>
+                  <td className="px-2 py-1 text-right">{rowActions(course)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <ul className="divide-y divide-line md:hidden">
+            {courses.map((course) => (
+              <li key={course.id} className="flex items-center gap-2 px-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <Link href={`/courses/${course.id}`} className="block truncate font-medium hover:text-link hover:underline">
                     {course.name}
                   </Link>
-                </p>
-                <p className="text-sm text-ink-secondary">
-                  <span className="font-mono">{course.code}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span className="sr-only">, </span>
-                  <span className="font-mono">{course.sks}</span> SKS
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEditing({ mode: "edit", course })}
-                aria-label={t("course.editAria", { name: course.name })}
-                className={buttonClasses("ghost", "px-3")}
-              >
-                <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setDeleting(course)}
-                aria-label={t("course.deleteAria", { name: course.name })}
-                className={buttonClasses("ghost", "px-3 hover:text-danger")}
-              >
-                <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <p className="text-small text-ink-secondary">
+                    <span className="font-mono">{course.code}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span className="sr-only">, </span>
+                    <span className="font-mono">{course.sks}</span> SKS · {attendanceText(course)}
+                  </p>
+                </div>
+                {rowActions(course)}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}

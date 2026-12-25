@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ClipboardCheck, Clock, MapPin, Repeat } from "lucide-react";
 import { CourseQuickPanel } from "@/components/course/course-quick-panel";
+import { MeetingStripMini } from "@/components/course/meeting-strip";
 import { LoaderBlock } from "@/components/ui/loader";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -317,7 +318,8 @@ export function Dashboard({ note, events, deadlines, courses, files, meetings, c
                   </span>
                   <span>
                     <span className="line-clamp-2 font-display text-h3">{course.name}</span>
-                    <span className="mt-1 block text-caption text-ink-secondary">
+                    <MeetingStripMini states={course.strip} className="mt-2" />
+                    <span className="mt-1.5 block text-caption text-ink-secondary">
                       <span className="font-mono">{course.sks}</span> SKS ·{" "}
                       {course.progress.attendedPercent !== null
                         ? t("course.attendedPct", { percent: course.progress.attendedPercent })

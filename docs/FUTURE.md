@@ -222,6 +222,8 @@ From `DESIGN_NEW.md` (held back, not built):
 - A compact density for tables.
 - An option to turn Nao's card off completely.
 - Editing or deleting one occurrence of a recurring event.
+- An Edit button on the course detail page (today courses are edited from the course list).
+- A side drawer for the course summary (today it opens as the dialog it already was).
 - A checkbox on the dashboard deadline list to mark a deadline done, with an "Undo" toast.
 - A "Show password" button in the password fields of log in and sign up.
 - A "Try again" button on the Google sign-in error page that restarts the Google flow (today: "Back to log in").
