@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FolderClosed } from "lucide-react";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { buttonClasses } from "@/components/ui/button";
@@ -9,7 +10,6 @@ import { PageHeader } from "@/components/ui/page-header";
 import { listCourses } from "@/lib/data/courses";
 import { listFiles } from "@/lib/data/files";
 import { getActiveSemester } from "@/lib/data/semesters";
-import { FILE_CATEGORIES, FILE_CATEGORY_LABELS } from "@/lib/validation/file";
 
 export const metadata: Metadata = { title: "Files · Your Deadlines" };
 
@@ -38,6 +38,7 @@ async function FilesContent() {
       />
       {courses.length === 0 ? (
         <EmptyState
+          icon={FolderClosed}
           title={t("fl.addCourseFirst")}
           description={t("fl.addCourseBody", { number: semester.number })}
           action={
@@ -47,44 +48,27 @@ async function FilesContent() {
           }
         />
       ) : (
-        <ul className="grid grid-cols-1 gap-x-4 gap-y-6 pt-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 max-[359px]:grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))]">
           {courses.map((course) => {
             const own = files.filter((file) => file.course_id === course.id);
             return (
-              <li key={course.id} className="relative">
-                {/* folder tab */}
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-2.5 left-5 h-4 w-20 rounded-t-lg border border-b-0 border-line bg-surface-muted"
-                />
+              <li key={course.id}>
                 <Link
                   href={`/files/${course.id}`}
-                  className="relative flex min-h-36 flex-col justify-between rounded-xl rounded-tl-none border border-line bg-surface p-5 transition-colors hover:border-line-strong hover:bg-surface-muted"
+                  className="flex min-h-32 flex-col justify-between gap-3 rounded-md border border-line bg-surface p-4 transition-colors hover:border-accent"
                 >
-                  <span>
-                    <span className="block font-mono text-sm text-accent">{course.code}</span>
-                    <span className="block font-display text-xl leading-snug font-semibold">{course.name}</span>
-                  </span>
-                  <span className="mt-4 block text-sm text-ink-secondary">
-                    {tp("fl.linkCount", own.length)}
-                    {own.length > 0 && (
-                      <span className="block">
-                        {FILE_CATEGORIES.map((category) => {
-                          const n = own.filter((file) => file.category === category).length;
-                          return n > 0 ? `${n} ${t(FILE_CATEGORY_LABELS[category]).toLowerCase()}` : null;
-                        })
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    )}
+                  <FolderClosed aria-hidden="true" className="size-8 text-link" strokeWidth={1.5} />
+                  <span className="flex flex-col gap-0.5">
+                    <span className="line-clamp-2 font-display text-h3">{course.name}</span>
+                    <span className="font-mono text-caption text-ink-secondary">{course.code}</span>
+                    <span className="text-caption text-ink-secondary">{own.length === 0 ? t("fl.folderEmpty") : tp("fl.linkCount", own.length)}</span>
                   </span>
                   <span className="sr-only">{t("fl.openFolder")}</span>
                 </Link>
               </li>
             );
           })}
-        </ul>
-      )}
+        </ul>      )}
     </>
   );
 }

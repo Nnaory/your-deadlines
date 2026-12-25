@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft } from "lucide-react";
-import { buttonClasses } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { getT } from "@/lib/i18n/server";
@@ -45,14 +42,9 @@ async function CourseFolderContent({ params }: Pick<PageProps<"/files/[courseId]
   return (
     <>
       <PageHeader
-        eyebrow={`${t("semester.name", { number: semester.number })} · ${course.code}`}
+        back={{ href: "/files", label: t("nav.files"), navLabel: t("nav.breadcrumb") }}
         title={course.name}
-        actions={
-          <Link href="/files" className={buttonClasses("secondary")}>
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            {t("fl.allFolders")}
-          </Link>
-        }
+        description={`${course.code} · ${course.sks} SKS`}
       />
       <FileList
         semesterNumber={semester.number}

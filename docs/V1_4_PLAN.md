@@ -71,7 +71,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 - [x] 3.3 Courses and course detail
 - [x] 3.4 Schedule (calendar, list, detail popup with the attendance box, `.ics` import) and the meeting strip; Attendance page
 - [x] 3.5 Deadlines and the work-order suggestion panel
-- [ ] 3.6 Files (folders) and the course folder with category tabs
+- [x] 3.6 Files (folders) and the course folder with category tabs
 - [ ] 3.7 Statistics
 - [ ] 3.8 Profile, notes wall, Pomodoro section
 - [ ] 3.9 Settings as a page of rows, including the danger zone (reset and delete account) and the `/semesters` page

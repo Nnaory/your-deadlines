@@ -222,6 +222,7 @@ From `DESIGN_NEW.md` (held back, not built):
 - A compact density for tables.
 - An option to turn Nao's card off completely.
 - Editing or deleting one occurrence of a recurring event.
+- File Manager: an "Add link" button on the folder overview with a course choice; the kind as a segmented choice in the link form.
 - Deadlines: groups that can be collapsed (Completed closed by default), an "Undo" toast after marking done, a compact suggestion panel on narrow screens ("See 2 more"), priority as a segmented choice in the form.
 - Schedule: a full-height page where only the event list scrolls; an hour grid (06.00 to 22.00) in the week view; the course filter as a removable chip "Course: ..." instead of a select.
 - An Edit button on the course detail page (today courses are edited from the course list).

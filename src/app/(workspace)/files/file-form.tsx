@@ -112,7 +112,7 @@ export function FileForm({ initial, courses, meetings, submitLabel, pendingLabel
       )}
 
       {formError && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-body text-danger">
           {tm(formError)}
         </p>
       )}
