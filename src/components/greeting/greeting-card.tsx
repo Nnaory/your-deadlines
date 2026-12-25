@@ -35,7 +35,7 @@ function greetingKey(hour: number): MessageKey {
 }
 
 /** Where the card sits: bottom right, above the bottom navigation on small screens. */
-const ANCHOR = "fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 lg:right-6 lg:bottom-5";
+const ANCHOR = "fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 md:right-6 md:bottom-5";
 
 /**
  * The greeting card, fixed at the bottom right of every workspace page, above the page content.

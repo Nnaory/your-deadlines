@@ -30,6 +30,8 @@ export const en = {
   "nav.account": "Account",
   "nav.skip": "Skip to content",
   "nav.sidebar": "Sidebar",
+  "nav.expand": "Expand sidebar",
+  "nav.collapse": "Collapse sidebar",
   "semester.active": "Active semester",
   "semester.name": "Semester {number}",
   "semester.switching": "Switching semester…",

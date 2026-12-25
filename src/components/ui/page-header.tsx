@@ -29,7 +29,7 @@ export function PageHeader({ title, eyebrow, description, actions }: PageHeaderP
         <div className="flex items-center gap-2 sm:justify-end">
           <HeaderClock />
           {/* Small screens have the mailbox in the top bar. */}
-          <span className="hidden lg:inline-flex">
+          <span className="hidden md:inline-flex">
             <Suspense fallback={<span className="size-11" />}>
               <MailboxButton />
             </Suspense>

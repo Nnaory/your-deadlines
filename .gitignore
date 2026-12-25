@@ -65,3 +65,6 @@ twa/*
 !twa/twa-manifest.json
 !twa/README.md
 !twa/build.ps1
+
+# Agent's temporary check scripts and screenshots (test account data)
+/.tmp/

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The agent's temporary check scripts (git-ignored).
+    ".tmp/**",
   ]),
 ]);
 

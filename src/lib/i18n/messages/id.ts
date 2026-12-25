@@ -29,6 +29,8 @@ export const id: Record<MessageKey, string> = {
   "nav.account": "Akun",
   "nav.skip": "Lewati ke konten",
   "nav.sidebar": "Bilah samping",
+  "nav.expand": "Perluas bilah samping",
+  "nav.collapse": "Ciutkan bilah samping",
   "semester.active": "Semester aktif",
   "semester.name": "Semester {number}",
   "semester.switching": "Berpindah semester…",

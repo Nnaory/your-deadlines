@@ -169,6 +169,8 @@
   --text-quote: 1.25rem;
   --text-quote--line-height: 1.875rem;
 
+  --breakpoint-desk: 75rem; /* 1200 px: the full sidebar. Below it: the 64 px rail (from 768 px) or the bottom navigation. */
+
   --radius-xs: 4px; /* badge, chip, meeting box */
   --radius-sm: 6px; /* button, input, nav item */
   --radius-md: 8px; /* panel, card, popover */

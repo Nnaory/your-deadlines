@@ -20,16 +20,16 @@ export type NavItem = {
   icon: LucideIcon;
 };
 
-/** Desktop sidebar order. docs/DESIGN.md §6.1 */
-export const MAIN_NAV: NavItem[] = [
-  { href: "/", labelKey: "nav.dashboard", icon: LayoutDashboard },
-  { href: "/schedule", labelKey: "nav.schedule", icon: CalendarDays },
-  { href: "/deadlines", labelKey: "nav.deadlines", icon: ListChecks },
-  { href: "/courses", labelKey: "nav.courses", icon: BookOpen },
-  { href: "/files", labelKey: "nav.files", icon: FolderOpen },
-  { href: "/attendance", labelKey: "nav.attendance", icon: ClipboardCheck },
-  { href: "/statistics", labelKey: "nav.statistics", icon: BarChart3 },
-];
+const DASHBOARD: NavItem = { href: "/", labelKey: "nav.dashboard", icon: LayoutDashboard };
+const SCHEDULE: NavItem = { href: "/schedule", labelKey: "nav.schedule", icon: CalendarDays };
+const DEADLINES: NavItem = { href: "/deadlines", labelKey: "nav.deadlines", icon: ListChecks };
+const FILES: NavItem = { href: "/files", labelKey: "nav.files", icon: FolderOpen };
+const ATTENDANCE: NavItem = { href: "/attendance", labelKey: "nav.attendance", icon: ClipboardCheck };
+const COURSES: NavItem = { href: "/courses", labelKey: "nav.courses", icon: BookOpen };
+const STATISTICS: NavItem = { href: "/statistics", labelKey: "nav.statistics", icon: BarChart3 };
+
+/** Sidebar and rail order. docs/DESIGN_NEW.md section 5.1 */
+export const MAIN_NAV: NavItem[] = [DASHBOARD, SCHEDULE, DEADLINES, FILES, ATTENDANCE, COURSES, STATISTICS];
 
 export const SEMESTERS_NAV: NavItem = {
   href: "/semesters",
@@ -49,26 +49,14 @@ export const SETTINGS_NAV: NavItem = {
   icon: Settings,
 };
 
-/** Items reachable through "More" on mobile. docs/DESIGN.md §5.3 */
-export const MORE_NAV: NavItem[] = [
-  MAIN_NAV[3],
-  MAIN_NAV[4],
-  MAIN_NAV[5],
-  MAIN_NAV[6],
-  PROFILE_NAV,
-  SEMESTERS_NAV,
-  SETTINGS_NAV,
-];
+/** Items in the "More" sheet on phones. docs/DESIGN_NEW.md section 5.4 */
+export const MORE_NAV: NavItem[] = [COURSES, FILES, ATTENDANCE, STATISTICS, PROFILE_NAV, SEMESTERS_NAV, SETTINGS_NAV];
 
-export const MORE_ITEM: NavItem = { href: "/more", labelKey: "nav.more", icon: Ellipsis };
+/** The fourth bottom item. It opens the sheet; it is not a page, so it has no address. */
+export const MORE_ITEM = { labelKey: "nav.more" as MessageKey, icon: Ellipsis };
 
-/** Mobile bottom navigation: Home, Schedule, Deadlines, More. */
-export const BOTTOM_NAV: NavItem[] = [
-  { ...MAIN_NAV[0], labelKey: "nav.home" },
-  MAIN_NAV[1],
-  MAIN_NAV[2],
-  MORE_ITEM,
-];
+/** Bottom navigation on phones: Home, Schedule, Deadlines, then More. */
+export const BOTTOM_NAV: NavItem[] = [{ ...DASHBOARD, labelKey: "nav.home" }, SCHEDULE, DEADLINES];
 
 export function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -78,6 +66,6 @@ export function isActive(pathname: string, href: string) {
 /** Key of the page title for an address, or null. */
 export function titleKeyFor(pathname: string): MessageKey | null {
   if (pathname === "/") return "nav.dashboard";
-  const all = [...MAIN_NAV, PROFILE_NAV, SEMESTERS_NAV, SETTINGS_NAV, MORE_ITEM];
+  const all = [...MAIN_NAV, PROFILE_NAV, SEMESTERS_NAV, SETTINGS_NAV];
   return all.find((item) => item.href !== "/" && isActive(pathname, item.href))?.labelKey ?? null;
 }

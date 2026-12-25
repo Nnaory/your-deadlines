@@ -62,7 +62,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 - [x] 1.4 Shared components that already exist restyled in place (button with six variants, field, select, dialog and confirm dialog, empty state with optional icon, skeleton, status message, page header). New primitives (segmented, tabs, badge, table, toggle, checkbox, popover, toast, panel) are written by the first page task that needs them, so none is built unused (`AGENTS.md`: no abstractions the task does not need)
 
 ### Phase 2: shell
-- [ ] 2.1 Sidebar 248 px, rail 64 px (tablet), bottom navigation (four items) and "More" sheet
+- [x] 2.1 Sidebar 248 px, rail 64 px (tablet), bottom navigation (four items) and "More" sheet
 - [ ] 2.2 Semester switcher, page header, clock, profile chip menu, Settings entry
 
 ### Phase 3: pages (one task each; each checked as in section 1)
