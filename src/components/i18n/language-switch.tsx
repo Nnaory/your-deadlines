@@ -19,15 +19,15 @@ export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
 
   return (
     <fieldset disabled={pending}>
-      <legend className={compact ? "sr-only" : "mb-3 text-sm font-medium"}>{t("lang.label")}</legend>
-      <div className="inline-flex rounded-lg border border-line bg-surface p-1">
+      <legend className={compact ? "sr-only" : "mb-3 text-label"}>{t("lang.label")}</legend>
+      <div className="inline-flex rounded-sm border border-line bg-surface-muted p-0.5">
         {LANGUAGES.map((option) => {
           const checked = language === option;
           return (
             <label
               key={option}
-              className={`flex min-h-11 cursor-pointer items-center rounded-md px-3 text-sm transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring) ${
-                checked ? "bg-accent-soft font-semibold text-ink" : "text-ink-secondary hover:text-ink"
+              className={`flex min-h-10 cursor-pointer items-center rounded-xs border px-3 text-label transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring) ${
+                checked ? "border-line-strong bg-surface font-medium text-ink" : "border-transparent text-ink-secondary hover:text-ink"
               }`}
             >
               <input

@@ -65,8 +65,8 @@ const KINDS: Record<
 export function DangerZone({ email, hasPassword }: { email: string; hasPassword: boolean }) {
   const { t } = useT();
   return (
-    <section aria-labelledby="danger-heading" className="rounded-xl border border-danger bg-surface p-6">
-      <h2 id="danger-heading" className="mb-4 flex items-center gap-2 font-display text-xl font-semibold text-danger">
+    <section aria-labelledby="danger-heading" className="rounded-md border border-danger bg-surface p-4 sm:p-5">
+      <h2 id="danger-heading" className="mb-4 flex items-center gap-2 font-display text-h3 text-danger">
         <TriangleAlert aria-hidden="true" className="size-5" />
         {t("del.title")}
       </h2>
@@ -128,23 +128,23 @@ function DangerAction({ kind, email, hasPassword }: { kind: Kind; email: string;
 
   return (
     <div aria-labelledby={headingId} role="group">
-      <h3 id={headingId} className="mb-1 font-semibold">
+      <h3 id={headingId} className="mb-1 font-medium">
         {t(k.title)}
       </h3>
-      <p className="mb-4 text-sm text-ink-secondary">{t(k.body)}</p>
-      <button type="button" onClick={() => setOpen(true)} className={buttonClasses("secondary", "border-danger text-danger")}>
+      <p className="mb-4 text-body text-ink-secondary">{t(k.body)}</p>
+      <button type="button" onClick={() => setOpen(true)} className={buttonClasses("danger-outline")}>
         <Icon aria-hidden="true" className="size-4" />
         {t(k.open)}
       </button>
 
       <Dialog open={open} onClose={close} title={t(k.dialogTitle)} description={t(dialogBody)}>
-        <ul className="mb-3 list-disc space-y-1 pl-5 text-sm">
+        <ul className="mb-3 list-disc space-y-1 pl-5 text-body">
           {items.map((item) => (
             <li key={item}>{t(item)}</li>
           ))}
         </ul>
-        <p className={`${k.note ? "mb-4" : "mb-5"} text-sm font-medium`}>{t(k.noUndo)}</p>
-        {k.note && <p className="mb-5 text-xs text-ink-muted">{t(k.note)}</p>}
+        <p className={`${k.note ? "mb-4" : "mb-5"} text-body font-medium`}>{t(k.noUndo)}</p>
+        {k.note && <p className="mb-5 text-caption text-ink-muted">{t(k.note)}</p>}
 
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <Field
@@ -167,10 +167,10 @@ function DangerAction({ kind, email, hasPassword }: { kind: Kind; email: string;
               disabled={busy}
             />
           ) : (
-            <p className="text-sm text-ink-secondary">{t("del.googleNote")}</p>
+            <p className="text-body text-ink-secondary">{t("del.googleNote")}</p>
           )}
           {formError && (
-            <p role="alert" className="text-sm text-danger">
+            <p role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-body text-danger">
               {tm(formError)}
             </p>
           )}

@@ -20,7 +20,7 @@ const LABELS: Record<ThemePreference, { key: MessageKey; icon: typeof Sun }> = {
 const subscribe = () => () => {};
 
 /** Light / Dark / System. docs/DESIGN.md §6.3 */
-export function ThemeSelector() {
+export function ThemeSelector({ compact = false }: { compact?: boolean }) {
   const { t } = useT();
   // Stored preference is only known in the browser; render nothing selected on the server.
   const stored = useSyncExternalStore(subscribe, readThemePreference, () => null);
@@ -29,16 +29,16 @@ export function ThemeSelector() {
 
   return (
     <fieldset>
-      <legend className="mb-3 text-sm font-medium">{t("theme.legend")}</legend>
-      <div className="inline-flex rounded-lg border border-line bg-surface p-1">
+      <legend className={compact ? "sr-only" : "mb-3 text-label"}>{t("theme.legend")}</legend>
+      <div className="inline-flex rounded-sm border border-line bg-surface-muted p-0.5">
         {THEME_OPTIONS.map((option) => {
           const { key, icon: Icon } = LABELS[option];
           const checked = current === option;
           return (
             <label
               key={option}
-              className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 text-sm transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring) ${
-                checked ? "bg-accent-soft font-semibold text-ink" : "text-ink-secondary hover:text-ink"
+              className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-xs border px-3 text-label transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring) ${
+                checked ? "border-line-strong bg-surface font-medium text-ink" : "border-transparent text-ink-secondary hover:text-ink"
               }`}
             >
               <input

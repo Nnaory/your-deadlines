@@ -19,11 +19,11 @@ export function SignInMethods({ hasPassword, hasGoogle }: Props) {
   const [state, connect, pending] = useActionState<ConnectGoogleState>(connectGoogleAction, {});
 
   return (
-    <section aria-labelledby="methods-heading" className="rounded-xl border border-line bg-surface p-6">
-      <h2 id="methods-heading" className="mb-1 font-display text-xl font-semibold">
+    <section aria-labelledby="methods-heading" className="rounded-md border border-line bg-surface p-4 sm:p-5">
+      <h2 id="methods-heading" className="mb-1 font-display text-h3">
         {t("settings.methods")}
       </h2>
-      <p className="mb-4 text-sm text-ink-secondary">{t("settings.methodsHelp")}</p>
+      <p className="mb-4 text-body text-ink-secondary">{t("settings.methodsHelp")}</p>
 
       <ul className="flex flex-col divide-y divide-line">
         <MethodRow label={t("settings.methodEmail")} connected={hasPassword} />
@@ -38,8 +38,8 @@ export function SignInMethods({ hasPassword, hasGoogle }: Props) {
           </button>
         </form>
       )}
-      {!hasPassword && <p className="mt-4 text-sm text-ink-secondary">{t("settings.googleOnly")}</p>}
-      <div aria-live="polite" className="min-h-5 text-sm">
+      {!hasPassword && <p className="mt-4 text-body text-ink-secondary">{t("settings.googleOnly")}</p>}
+      <div aria-live="polite" className="min-h-5 text-body">
         {state.error && (
           <p role="alert" className="mt-2 text-danger">
             {tm(state.error)}
@@ -59,7 +59,7 @@ function MethodRow({ label, connected, mark = false }: { label: string; connecte
         {mark && <GoogleMark className="size-4" />}
         {label}
       </span>
-      <span className={`flex items-center gap-1.5 text-sm ${connected ? "text-success" : "text-ink-secondary"}`}>
+      <span className={`flex items-center gap-1.5 text-body ${connected ? "text-success" : "text-ink-secondary"}`}>
         <Icon aria-hidden="true" className="size-4" />
         {connected ? t("settings.connected") : t("settings.notConnected")}
       </span>

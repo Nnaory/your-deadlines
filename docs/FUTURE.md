@@ -222,6 +222,7 @@ From `DESIGN_NEW.md` (held back, not built):
 - A compact density for tables.
 - An option to turn Nao's card off completely.
 - Editing or deleting one occurrence of a recurring event.
+- Settings: theme and language as select boxes; a toast "Saved" after a change; a solid red Delete account button (today both danger triggers are outlined, the confirm button is solid).
 - Statistics on phones: table rows as cards with stacked bars; the weekly chart showing the last 8 weeks with "See all".
 - File Manager: an "Add link" button on the folder overview with a course choice; the kind as a segmented choice in the link form.
 - Deadlines: groups that can be collapsed (Completed closed by default), an "Undo" toast after marking done, a compact suggestion panel on narrow screens ("See 2 more"), priority as a segmented choice in the form.

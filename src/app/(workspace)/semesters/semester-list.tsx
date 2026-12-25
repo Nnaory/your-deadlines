@@ -36,21 +36,21 @@ export function SemesterList({ semesters, activeId }: SemesterListProps) {
     <>
       <StatusMessage message={status.message} />
 
-      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+      <ul className="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface">
         {semesters.map((semester) => {
           const active = semester.id === activeId;
           return (
             <li key={semester.id} className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 font-mono text-xl font-semibold">
+                <p className="flex items-center gap-2 font-mono text-h3">
                   {t("semester.name", { number: semester.number })}
                   {active && (
-                    <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-sans text-xs font-semibold text-ink">
+                    <span className="inline-flex h-5 items-center rounded-xs bg-accent-soft px-1.5 font-sans text-caption font-medium text-accent-soft-text">
                       {t("sem.active")}
                     </span>
                   )}
                 </p>
-                <p className="text-sm text-ink-secondary">
+                <p className="text-body text-ink-secondary">
                   {tp("sem.courseCount", semester.courseCount)} ·{" "}
                   <span className="font-mono">{semester.totalSks}</span> SKS
                 </p>

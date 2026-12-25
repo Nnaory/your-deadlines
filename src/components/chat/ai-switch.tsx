@@ -31,7 +31,7 @@ export function AiSwitch({ enabled, onChange }: { enabled: boolean; onChange?: (
 
   return (
     <div className="flex flex-col gap-3">
-      <ul className="list-disc space-y-1 pl-5 text-sm text-ink-secondary">
+      <ul className="list-disc space-y-1 pl-5 text-small text-ink-secondary">
         <li>{t("ai.sent")}</li>
         <li>{t("ai.notSent")}</li>
         <li>{t("ai.provider")}</li>
@@ -43,16 +43,16 @@ export function AiSwitch({ enabled, onChange }: { enabled: boolean; onChange?: (
         aria-checked={on}
         disabled={pending}
         onClick={toggle}
-        className="flex min-h-11 w-fit items-center gap-3 rounded-lg pr-2 text-left disabled:cursor-wait"
+        className="flex min-h-11 w-fit items-center gap-3 rounded-sm pr-2 text-left disabled:cursor-wait"
       >
-        <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full border-2 transition-colors ${on ? "border-accent bg-accent" : "border-line-input bg-surface-muted"}`}>
-          <span className={`absolute top-0.5 size-4 rounded-full transition-transform ${on ? "translate-x-5 bg-accent-contrast" : "translate-x-0.5 bg-ink-secondary"}`} />
+        <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full border-2 transition-colors ${on ? "border-primary bg-primary" : "border-line-input bg-surface-muted"}`}>
+          <span className={`absolute top-0.5 size-4 rounded-full transition-transform ${on ? "translate-x-5 bg-on-primary" : "translate-x-0.5 bg-ink-secondary"}`} />
         </span>
         <span className="font-medium">{t("ai.switch")}</span>
-        <span className="text-sm text-ink-secondary">{on ? t("ai.on") : t("ai.off")}</span>
+        <span className="text-small text-ink-secondary">{on ? t("ai.on") : t("ai.off")}</span>
       </button>
       {failed && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-body text-danger">
           {t("ai.switchFailed")}
         </p>
       )}

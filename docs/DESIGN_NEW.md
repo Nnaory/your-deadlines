@@ -1331,7 +1331,7 @@ Desain ini tidak menambah backend, library grafik, library animasi, library tang
 | D-10 | Tanpa warna per mata kuliah                                            | Menghindari makna palsu dan kebisingan          |
 | D-11 | Tema gelap bukan inversi                                               | Keterbacaan                                     |
 | D-12 | Tema gelap hampir hitam netral, biru sebagai aksen; terang putih netral | Keputusan pemilik (v1.4)                        |
-| D-14 | Tinggi kontrol dan tombol 44px di semua layar (bukan 36px di desktop); disabled tanpa `opacity`; kesalahan field memakai ikon | `AGENTS.md` (target sentuh 44px, status tidak hanya warna) | Dokumen ini hanya menentukan tampilan; teknis dan fitur mengikuti kode  | Keputusan pemilik (v1.4)                        |
+| D-15 | Catatan di dinding tetap kertas berwarna dengan selotip (tampilan v1.1), bukan kartu `surface` polos; bingkai dan kontrol mengikuti desain baru | Keputusan pemilik (v1.4, 2026-12-25) | Tinggi kontrol dan tombol 44px di semua layar (bukan 36px di desktop); disabled tanpa `opacity`; kesalahan field memakai ikon | `AGENTS.md` (target sentuh 44px, status tidak hanya warna) | Dokumen ini hanya menentukan tampilan; teknis dan fitur mengikuti kode  | Keputusan pemilik (v1.4)                        |
 
 ## 13.2 Assumptions
 
