@@ -21,7 +21,7 @@ export function MailboxPopup({ messages }: { messages: MailMessage[] }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={unread > 0 ? `${t("nav.mailbox")}, ${tp("mb.unread", unread)}` : t("nav.mailbox")}
-        className="relative grid size-11 place-items-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+        className="relative grid size-11 place-items-center rounded-sm text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
       >
         <Mail aria-hidden="true" className="size-5" strokeWidth={1.75} />
         <UnreadBadge count={unread} label={false} className="absolute top-0.5 right-0.5" />

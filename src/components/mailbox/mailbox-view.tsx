@@ -79,7 +79,7 @@ export function MailboxView({ messages }: { messages: MailMessage[] }) {
         <h3 id="mail-list-title" className="sr-only">
           {t("mb.list")}
         </h3>
-        <ul className="max-h-[55dvh] divide-y divide-line overflow-y-auto rounded-xl border border-line bg-surface">
+        <ul className="max-h-[55dvh] divide-y divide-line overflow-y-auto rounded-md border border-line bg-surface">
           {messages.map((m) => {
             const unread = isUnread(m);
             const kind = KIND[m.kind];
@@ -90,7 +90,7 @@ export function MailboxView({ messages }: { messages: MailMessage[] }) {
                   type="button"
                   onClick={() => choose(m)}
                   aria-current={m.id === openId ? "true" : undefined}
-                  className={`flex w-full min-h-16 items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-muted ${m.id === openId ? "bg-accent-soft" : ""}`}
+                  className={`flex w-full min-h-16 items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-hover ${m.id === openId ? "bg-selected" : ""}`}
                 >
                   {unread ? (
                     <Mail aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-accent" strokeWidth={2} />
@@ -98,13 +98,13 @@ export function MailboxView({ messages }: { messages: MailMessage[] }) {
                     <MailOpen aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-ink-secondary" strokeWidth={1.75} />
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-x-2 text-xs text-ink-secondary">
+                    <span className="flex flex-wrap items-center gap-x-2 text-caption text-ink-secondary">
                       <span className="inline-flex items-center gap-1">
                         <KindIcon aria-hidden="true" className="size-3.5" />
                         {t(kind.key)}
                       </span>
                       <span className="font-mono">{fmt.short(localDay(m.created_at))}</span>
-                      {unread && <span className="rounded-full border border-accent px-1.5 font-semibold text-accent">{t("mb.unreadMark")}</span>}
+                      {unread && <span className="inline-flex h-5 items-center gap-1 rounded-xs bg-accent-soft px-1.5 font-medium text-accent-soft-text"><span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />{t("mb.unreadMark")}</span>}
                     </span>
                     <span className={`mt-0.5 block truncate ${unread ? "font-semibold" : ""}`}>{text(m).title}</span>
                   </span>
@@ -118,34 +118,34 @@ export function MailboxView({ messages }: { messages: MailMessage[] }) {
 
       <section aria-labelledby={open ? "mail-open-title" : undefined} className={open ? "" : "max-md:hidden"}>
         {open ? (
-          <article className="max-h-[55dvh] overflow-y-auto rounded-xl border border-line bg-surface p-5">
+          <article className="max-h-[55dvh] overflow-y-auto rounded-md border border-line bg-surface p-5">
             <button type="button" onClick={() => setOpenId(null)} className={buttonClasses("ghost", "-ml-3 mb-2 flex w-fit md:hidden")}>
               <ArrowLeft aria-hidden="true" className="size-4" />
               {t("mb.back")}
             </button>
-            <p className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-accent uppercase">
+            <p className="mb-1 inline-flex items-center gap-1.5 text-label text-link">
               {(() => {
                 const KindIcon = KIND[open.kind].icon;
                 return <KindIcon aria-hidden="true" className="size-3.5" />;
               })()}
               {t(KIND[open.kind].key)}
             </p>
-            <h3 id="mail-open-title" tabIndex={-1} className="font-display text-xl leading-tight font-semibold outline-none">
+            <h3 id="mail-open-title" tabIndex={-1} className="font-display text-h2 outline-none">
               {text(open).title}
             </h3>
-            <p className="mt-1 text-sm text-ink-secondary">
+            <p className="mt-1 text-body text-ink-secondary">
               {t("mb.fromDev")} · <span className="font-mono">{fmt.long(localDay(open.created_at))}</span>
             </p>
             <div className="mt-5 text-base leading-relaxed break-words whitespace-pre-wrap">{text(open).body}</div>
             <div className="mt-6 border-t border-line pt-4">
-              <button type="button" onClick={() => setDeleting(open)} className={buttonClasses("secondary", "border-danger text-danger")}>
+              <button type="button" onClick={() => setDeleting(open)} className={buttonClasses("danger-outline")}>
                 <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
                 {t("mb.delete")}
               </button>
             </div>
           </article>
         ) : (
-          <p className="rounded-xl border border-dashed border-line-strong bg-surface p-5 text-sm text-ink-secondary">{t("mb.chooseHint")}</p>
+          <p className="rounded-md border border-dashed border-line-strong bg-surface p-5 text-body text-ink-secondary">{t("mb.chooseHint")}</p>
         )}
       </section>
 

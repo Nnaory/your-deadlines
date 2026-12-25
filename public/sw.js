@@ -9,7 +9,7 @@
  *
  * Changing /offline.html? Raise CACHE_VERSION so installed copies pick up the new page.
  */
-const CACHE_VERSION = "offline-v1";
+const CACHE_VERSION = "offline-v2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

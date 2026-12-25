@@ -8,7 +8,7 @@ export function UnreadBadge({ count, label = true, className = "" }: { count: nu
   const { tp } = useT();
   if (count <= 0) return null;
   return (
-    <span className={`inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 font-mono text-xs leading-5 font-semibold text-accent-contrast ${className}`}>
+    <span className={`inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-caption leading-5 font-medium text-on-primary ${className}`}>
       <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
       {label && <span className="sr-only">{tp("mb.unread", count)}</span>}
     </span>

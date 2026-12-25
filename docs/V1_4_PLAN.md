@@ -75,7 +75,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 - [x] 3.7 Statistics
 - [x] 3.8 Profile, notes wall, Pomodoro section
 - [x] 3.9 Settings as a page of rows, including the danger zone (reset and delete account) and the `/semesters` page
-- [ ] 3.10 Mailbox popup, AI chat, offline page, 404 and error pages
+- [x] 3.10 Mailbox popup, AI chat, offline page, 404 and error pages
 
 ### Phase 4: finish and release
 - [ ] 4.1 Final audit of all pages (contrast, focus, targets, states without `opacity`); fix the two dev-log warnings (`/settings` instant navigation, `loading="eager"` on character images)

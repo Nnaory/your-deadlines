@@ -199,17 +199,17 @@ export function ChatPopup({ from, onClose }: { from: DOMRect | null; onClose: ()
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 m-auto flex h-[min(44rem,calc(100dvh-2rem))] max-h-none w-[min(40rem,calc(100vw-1.5rem))] max-w-none flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-black/60"
+      className="fixed inset-0 m-auto flex h-[min(44rem,calc(100dvh-2rem))] max-h-none w-[min(40rem,calc(100vw-1.5rem))] max-w-none flex-col overflow-hidden rounded-lg border border-line bg-surface-raised p-0 text-ink shadow-modal backdrop:bg-black/60"
     >
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         <span aria-hidden="true" className="relative block size-14 shrink-0 overflow-hidden rounded-full border-2 border-line-strong bg-accent-soft">
           <Character emotion={emotion} className="absolute top-[-34%] left-[-50%] h-auto w-[200%] max-w-none" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="font-display text-xl leading-tight font-semibold">
+          <h2 id={titleId} className="font-display text-h2">
             {t("chat.title")}
           </h2>
-          <p className="text-xs text-ink-secondary">
+          <p className="text-caption text-ink-secondary">
             {status && status.configured && status.enabled ? (
               <span className="font-mono">{t("chat.left", { left: status.left, limit: status.limit })}</span>
             ) : (
@@ -225,33 +225,33 @@ export function ChatPopup({ from, onClose }: { from: DOMRect | null; onClose: ()
           type="button"
           onClick={onClose}
           aria-label={t("common.close")}
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-muted hover:text-ink"
+          className="flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-secondary hover:bg-hover hover:text-ink"
         >
           <X aria-hidden="true" className="size-5" />
         </button>
       </header>
 
       <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
-        {statusFailed && <p className="text-sm text-danger">{t("chat.errStatus")}</p>}
+        {statusFailed && <p className="text-body text-danger">{t("chat.errStatus")}</p>}
         {status && status.configured && !status.enabled && (
-          <section aria-labelledby={`${titleId}-optin`} className="rounded-xl border border-line bg-surface p-4">
-            <h3 id={`${titleId}-optin`} className="mb-2 font-semibold">
+          <section aria-labelledby={`${titleId}-optin`} className="rounded-md border border-line bg-surface p-4">
+            <h3 id={`${titleId}-optin`} className="mb-2 font-display text-h3">
               {t("chat.optInTitle")}
             </h3>
             <AiSwitch enabled={false} onChange={() => void refresh()} />
           </section>
         )}
-        {turns.length === 0 && status?.enabled && status.configured && <p className="text-sm text-ink-secondary">{t("chat.empty")}</p>}
+        {turns.length === 0 && status?.enabled && status.configured && <p className="text-body text-ink-secondary">{t("chat.empty")}</p>}
         <ol className="flex flex-col gap-3">
           {turns.map((turn, i) => (
             <li key={i} className={`flex ${turn.role === "user" ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap ${
+                className={`max-w-[85%] rounded-lg px-3.5 py-2 text-body leading-relaxed break-words whitespace-pre-wrap ${
                   turn.role === "user"
-                    ? "rounded-br-md bg-accent text-accent-contrast"
+                    ? "rounded-br-xs bg-accent-soft text-ink"
                     : turn.error
-                      ? "rounded-bl-md border border-danger bg-surface text-danger"
-                      : "rounded-bl-md border border-line bg-surface"
+                      ? "rounded-bl-xs bg-danger-soft text-danger"
+                      : "rounded-bl-xs bg-surface-muted"
                 }`}
               >
                 <span className="sr-only">{turn.role === "user" ? t("chat.you") : t("chat.character")}: </span>
@@ -261,11 +261,11 @@ export function ChatPopup({ from, onClose }: { from: DOMRect | null; onClose: ()
           ))}
           {phase === "waiting" && (
             <li className="flex justify-start">
-              <div className="rounded-2xl rounded-bl-md border border-line bg-surface px-3.5 py-2 text-sm text-ink-secondary">{t("chat.thinking")}</div>
+              <div className="rounded-lg rounded-bl-xs border border-line bg-surface px-3.5 py-2 text-body text-ink-secondary">{t("chat.thinking")}</div>
             </li>
           )}
         </ol>
-        {notice && <p className="rounded-lg border border-line bg-surface px-3 py-2 text-sm">{notice}</p>}
+        {notice && <p className="rounded-sm border border-line bg-surface px-3 py-2 text-body">{notice}</p>}
       </div>
 
       {/* Said once when an answer is finished (the typing itself is not read out). */}
@@ -293,13 +293,13 @@ export function ChatPopup({ from, onClose }: { from: DOMRect | null; onClose: ()
                 void ask();
               }
             }}
-            className="min-h-11 flex-1 resize-none rounded-lg border border-line-input bg-surface-raised px-3 py-2 text-sm text-ink hover:border-ink-secondary focus-visible:border-accent disabled:cursor-not-allowed disabled:bg-surface-muted"
+            className="min-h-11 flex-1 resize-none rounded-sm border border-line-input bg-surface px-3 py-2 text-body text-ink hover:border-accent focus-visible:border-accent disabled:cursor-not-allowed disabled:bg-surface-muted"
           />
           <button type="submit" disabled={!canAsk || !question.trim()} aria-label={t("chat.send")} className={buttonClasses("primary", "w-11 px-0")}>
             <Send aria-hidden="true" className="size-4" />
           </button>
         </div>
-        <p className="mt-1.5 flex justify-between gap-3 text-xs text-ink-secondary">
+        <p className="mt-1.5 flex justify-between gap-3 text-caption text-ink-secondary">
           <span>{t("chat.canBeWrong")}</span>
           <span className="font-mono">
             {question.length}/{AI_LIMITS.question}
