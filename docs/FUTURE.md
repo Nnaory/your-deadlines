@@ -222,6 +222,7 @@ From `DESIGN_NEW.md` (held back, not built):
 - A compact density for tables.
 - An option to turn Nao's card off completely.
 - Editing or deleting one occurrence of a recurring event.
+- "Discard changes?" prompt when a dialog with a changed form is closed by the backdrop, Escape, or the close button (today the backdrop closes it at once).
 
 ---
 

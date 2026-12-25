@@ -304,6 +304,12 @@
   }
 }
 
+/* Dialogs: fade and move 8 px up in 180 ms; the scrim fades. Closing is instant (native <dialog>). */
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+dialog.dialog-in[open] { animation: dialog-in var(--duration-base) var(--ease-out); }
+dialog.dialog-in[open]::backdrop { animation: scrim-in var(--duration-base) var(--ease-out); }
+
 /* Loading animation: a planet with a dashed ring that orbits it (see components/ui/loader.tsx).
    The ring moves fast, slow, fast, slow because each turn eases in and out. */
 @keyframes loader-orbit {

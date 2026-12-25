@@ -30,12 +30,12 @@ export function ConfirmDialog({ open, onClose, title, description, confirmLabel,
   return (
     <Dialog open={open} onClose={close} title={title} description={description}>
       {error && (
-        <p role="alert" className="mb-4 text-sm text-danger">
+        <p role="alert" className="mb-4 text-body text-danger">
           {error}
         </p>
       )}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button type="button" onClick={close} disabled={pending} className={buttonClasses("secondary")}>
+        <button type="button" autoFocus onClick={close} disabled={pending} className={buttonClasses("secondary")}>
           {t("common.cancel")}
         </button>
         <button

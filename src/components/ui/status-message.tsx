@@ -26,7 +26,7 @@ export function StatusMessage({ message }: { message: string | null }) {
   return (
     <div aria-live="polite" className="min-h-6">
       {message && (
-        <p className="inline-flex items-center gap-1.5 text-sm text-success">
+        <p className="inline-flex items-center gap-1.5 text-small text-success">
           <Check aria-hidden="true" className="size-4" />
           {message}
         </p>
