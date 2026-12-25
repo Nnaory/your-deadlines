@@ -36,7 +36,7 @@ export const id: Record<MessageKey, string> = {
   "semester.short": "Smt {number}",
   "semester.summary": "{courses} · {sks} SKS",
   "semester.manage": "Kelola semester",
-  "semester.choose": "Pilih semester, sekarang Semester {number}",
+  "semester.choose": "Pilih semester",
   "auth.logout": "Keluar",
   "theme.legend": "Tema",
   "theme.light": "Terang",

@@ -23,7 +23,6 @@ export function ProfileChip({ url, name, email }: { url: string | null; name: st
 
   return (
     <Popover
-      triggerLabel={`${shown}, ${t("nav.account")}`}
       placement={{ base: "above", rail: "rightUp" }}
       panelClassName="w-60"
       triggerClassName={`flex min-h-11 w-full items-center gap-3 rounded-sm px-3 py-1.5 text-left transition-colors ${RAIL_CENTER} ${
@@ -35,6 +34,8 @@ export function ProfileChip({ url, name, email }: { url: string | null; name: st
           <span className={`min-w-0 ${RAIL_LABEL}`}>
             <span className="block truncate text-body font-medium">{shown}</span>
             {email && <span className="block truncate text-caption text-ink-secondary">{email}</span>}
+            {/* The name comes from the visible text (WCAG 2.5.3); this only adds what the button opens. */}
+            <span className="sr-only">, {t("nav.account")}</span>
           </span>
         </>
       }

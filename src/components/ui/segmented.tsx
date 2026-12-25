@@ -31,9 +31,9 @@ export function Segmented<T extends string>({ label, options, value, onChange, i
             aria-pressed={active}
             onClick={() => onChange(optionValue)}
             title={iconOnly ? optionLabel : undefined}
-            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xs border px-3 text-label transition-colors ${
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xs border px-3 text-label transition-colors ${
               active ? "border-line-strong bg-surface font-medium text-ink" : "border-transparent text-ink-secondary hover:text-ink"
-            } ${iconOnly ? "min-w-10 px-2" : ""}`}
+            } ${iconOnly ? "min-w-11 px-2" : ""}`}
           >
             {Icon && <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />}
             <span className={iconOnly ? "sr-only" : ""}>{optionLabel}</span>

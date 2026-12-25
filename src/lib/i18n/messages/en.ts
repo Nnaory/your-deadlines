@@ -37,7 +37,7 @@ export const en = {
   "semester.short": "Sem {number}",
   "semester.summary": "{courses} · {sks} SKS",
   "semester.manage": "Manage semesters",
-  "semester.choose": "Choose semester, now Semester {number}",
+  "semester.choose": "Choose semester",
   "auth.logout": "Log out",
   "theme.legend": "Theme",
   "theme.light": "Light",

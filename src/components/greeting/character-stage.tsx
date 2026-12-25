@@ -90,6 +90,7 @@ export function CharacterStage({ shown, motion, speaking, fx, fxKey, mood, label
                     alt=""
                     aria-hidden="true"
                     fill
+                    loading="eager"
                     sizes="(min-width: 1024px) 200px, 168px"
                     draggable={false}
                     onError={emotion === "idle" ? () => setFailed(true) : undefined}
@@ -146,10 +147,10 @@ export function CharacterStage({ shown, motion, speaking, fx, fxKey, mood, label
               )}
               {mood === "angry" && (
                 <>
-                  <span className="ch-fx ch-fx-pop z-[2] text-accent-contrast" style={{ left: "74%", top: "3%" }}>
+                  <span className="ch-fx ch-fx-pop z-[2] text-on-primary" style={{ left: "74%", top: "3%" }}>
                     <AngerMark className="size-9" />
                   </span>
-                  <span className="ch-fx ch-fx-drop z-[2] text-accent-contrast" style={{ left: "82%", top: "26%", animationDelay: "0.5s" }}>
+                  <span className="ch-fx ch-fx-drop z-[2] text-on-primary" style={{ left: "82%", top: "26%", animationDelay: "0.5s" }}>
                     <Droplet className="size-3.5" fill="currentColor" strokeWidth={0} />
                   </span>
                 </>

@@ -20,7 +20,7 @@ export function PageHeader({ title, eyebrow, description, actions, back }: PageH
           <nav aria-label={back.navLabel} className="mb-1 text-small text-ink-secondary">
             <ol className="hidden items-center gap-1.5 md:flex">
               <li>
-                <Link href={back.href} className="inline-flex min-h-8 items-center hover:text-link hover:underline">
+                <Link href={back.href} className="inline-flex min-h-11 items-center hover:text-link hover:underline">
                   {back.label}
                 </Link>
               </li>

@@ -64,7 +64,7 @@ export function Loader({ size = "md", label = true }: { size?: keyof typeof SIZE
 /** A box the size of the content that is loading, with the loader in the middle. */
 export function LoaderBlock({ className = "h-64" }: { className?: string }) {
   return (
-    <div className={`loader-delayed flex items-center justify-center rounded-xl border border-line bg-surface ${className}`}>
+    <div className={`loader-delayed flex items-center justify-center rounded-md border border-line bg-surface ${className}`}>
       <Loader size="md" />
     </div>
   );

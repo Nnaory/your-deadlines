@@ -70,7 +70,8 @@ export function SemesterSelect({ semesters, activeId, compact = false }: Semeste
     <div>
       <Popover
         trigger={trigger}
-        triggerLabel={t("semester.choose", { number: active.number })}
+        // The accessible name starts with the visible text (WCAG 2.5.3, label in name).
+        triggerLabel={`${compact ? t("semester.short", { number: active.number }) : name}, ${t("semester.choose")}`}
         disabled={pending}
         placement={compact ? "below" : { base: "below", rail: "right" }}
         panelClassName={`w-66 ${compact ? "right-0 left-auto" : ""}`}

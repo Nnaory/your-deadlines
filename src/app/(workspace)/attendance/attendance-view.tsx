@@ -189,7 +189,7 @@ export function AttendanceView({ semesterNumber, courses, meetings, files }: Att
                           <button
                             type="button"
                             onClick={() => setDialog({ kind: "detail", meetingId: meeting.id })}
-                            aria-label={`${t("at.tileAria", { number: meeting.number, state: t(STATE_LABELS[state]).toLowerCase() })}${
+                            aria-label={`${t("at.tileAria", { number: String(meeting.number).padStart(2, "0"), state: t(STATE_LABELS[state]).toLowerCase() })}${
                               meeting.date ? `, ${fmt.long(meeting.date)}` : ""
                             }`}
                             title={`${t("cd.meetingN", { number: meeting.number })} · ${t(STATE_LABELS[state])}`}

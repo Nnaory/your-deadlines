@@ -34,7 +34,7 @@ export function WallCard({ notes }: { notes: Note[] }) {
         {onBoard.slice(0, 40).map((n) => (
           <span
             key={n.id}
-            className={`paper-${paperIndex(n.id)} absolute rounded-[1px] shadow-sm`}
+            className={`paper-${paperIndex(n.id)} absolute rounded-[1px] shadow-[0_1px_2px_rgb(0_0_0/0.25)]`}
             style={{
               left: `${((n.board_x as number) / BOARD.width) * 100}%`,
               top: `${((n.board_y as number) / BOARD.height) * 100}%`,

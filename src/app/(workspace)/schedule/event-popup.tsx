@@ -92,7 +92,7 @@ export function EventPopup(props: EventPopupProps) {
       onClick={(e) => {
         if (e.target === e.currentTarget) props.onClose();
       }}
-      className="m-auto max-h-[92dvh] w-full max-w-md overflow-hidden rounded-md border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-(--overlay) max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none lg:mt-[8vh] lg:mb-auto lg:max-h-[84dvh] lg:w-[26rem] lg:max-w-[calc(100vw-2rem)] lg:transition-[width] lg:duration-300 lg:ease-out lg:has-[[data-panel]]:w-[56rem]"
+      className="m-auto max-h-[92dvh] w-full max-w-md dialog-in overflow-hidden rounded-lg border border-line bg-surface-raised p-0 text-ink shadow-modal backdrop:bg-(--overlay) max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none lg:mt-[8vh] lg:mb-auto lg:max-h-[84dvh] lg:w-[26rem] lg:max-w-[calc(100vw-2rem)] lg:transition-[width] lg:duration-300 lg:ease-out lg:has-[[data-panel]]:w-[56rem]"
     >
       {props.target && <PopupBody key={`${props.target.event.id}-${props.target.date}`} {...props} target={props.target} dialogRef={ref} />}
     </dialog>

@@ -28,6 +28,7 @@ export function Character({ emotion, className = "" }: { emotion: Emotion; class
       aria-hidden="true"
       width={1000}
       height={1000}
+      loading="eager"
       sizes="(min-width: 1024px) 200px, 168px"
       draggable={false}
       onError={() => setFailed(true)}
