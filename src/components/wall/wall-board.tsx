@@ -329,7 +329,7 @@ export function WallBoard({ notes, from, onClose }: { notes: Note[]; from: DOMRe
           role="region"
           aria-label={t("wall.board")}
           tabIndex={0}
-          className="relative min-h-0 flex-1 overflow-auto overscroll-contain rounded-2xl border border-line-strong bg-surface-muted shadow-xl"
+          className="relative min-h-0 flex-1 overflow-auto overscroll-contain rounded-lg border border-line-strong bg-surface-muted shadow-pop"
         >
           <div
             ref={boardRef}
@@ -349,17 +349,17 @@ export function WallBoard({ notes, from, onClose }: { notes: Note[]; from: DOMRe
 
         {/* Right: a narrow column with the title, help, adding a note, the folder, and closing. */}
         <div className="flex shrink-0 flex-col gap-3 md:w-60">
-          <div className="rounded-2xl border border-line bg-surface-raised p-4 shadow-xl">
-            <h2 id={titleId} className="font-display text-xl leading-tight font-semibold">
+          <div className="rounded-lg border border-line bg-surface-raised p-4 shadow-pop">
+            <h2 id={titleId} className="font-display text-h2">
               {t("wall.title")}
             </h2>
-            <p className="mt-1 text-xs text-ink-secondary">{t("wall.counts", { board: board.length, stored: stored.length })}</p>
+            <p className="mt-1 text-caption text-ink-secondary">{t("wall.counts", { board: board.length, stored: stored.length })}</p>
             <button
               type="button"
               aria-expanded={helpOpen}
               aria-controls={helpId}
               onClick={() => setHelpOpen((v) => !v)}
-              className="mt-1 -ml-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-xs font-medium text-accent underline underline-offset-2"
+              className="mt-1 -ml-1 inline-flex min-h-11 items-center gap-1 rounded-sm px-1 text-caption font-medium text-accent underline underline-offset-2"
             >
               <CircleHelp aria-hidden="true" className="size-3.5" />
               {t("wall.help")}
@@ -367,15 +367,15 @@ export function WallBoard({ notes, from, onClose }: { notes: Note[]; from: DOMRe
           </div>
 
           {helpOpen && (
-            <div id={helpId} className="rounded-2xl border border-line bg-surface-raised p-4 text-sm text-ink-secondary shadow-xl">
+            <div id={helpId} className="rounded-lg border border-line bg-surface-raised p-4 text-body text-ink-secondary shadow-pop">
               <p>{t("wall.helpDrag")}</p>
               <p className="mt-2">{t("wall.helpKeys")}</p>
             </div>
           )}
 
-          {full && <p className="rounded-xl bg-surface-raised p-3 text-sm text-warning shadow-xl">{t("wall.boardFull", { max: MAX_ON_BOARD })}</p>}
+          {full && <p className="rounded-md bg-surface-raised p-3 text-body text-warning shadow-pop">{t("wall.boardFull", { max: MAX_ON_BOARD })}</p>}
           {error && (
-            <p role="alert" className="rounded-xl bg-surface-raised p-3 text-sm text-danger shadow-xl">
+            <p role="alert" className="rounded-md bg-surface-raised p-3 text-body text-danger shadow-pop">
               {error}
             </p>
           )}
@@ -390,7 +390,7 @@ export function WallBoard({ notes, from, onClose }: { notes: Note[]; from: DOMRe
               type="button"
               disabled={full}
               onClick={() => setEditing({ mode: "new", ...freeSpot() })}
-              className={buttonClasses("primary", "shadow-xl")}
+              className={buttonClasses("primary", "shadow-pop")}
             >
               <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
               {t("wall.newNote")}
@@ -404,13 +404,13 @@ export function WallBoard({ notes, from, onClose }: { notes: Note[]; from: DOMRe
                 onClick={() => setManagerOpen(true)}
                 aria-label={tp("wall.folder", stored.length)}
                 data-over="false"
-                className="wall-folder relative flex min-h-20 min-w-24 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-line-strong bg-surface-raised px-3 py-2 shadow-xl transition-transform duration-150 hover:border-accent"
+                className="wall-folder relative flex min-h-20 min-w-24 flex-col items-center justify-center gap-0.5 rounded-md border-2 border-line-strong bg-surface-raised px-3 py-2 shadow-pop transition-transform duration-150 hover:border-accent"
               >
-                <span aria-hidden="true" className="wall-drop pointer-events-none absolute bottom-full left-0 mb-2 hidden rounded-lg bg-ink px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-surface">
+                <span aria-hidden="true" className="wall-drop pointer-events-none absolute bottom-full left-0 mb-2 hidden rounded-sm bg-ink px-2.5 py-1 text-caption font-semibold whitespace-nowrap text-surface">
                   {t("wall.dropHere")}
                 </span>
                 <Folder aria-hidden="true" className="size-8 text-accent" strokeWidth={1.5} />
-                <span aria-hidden="true" className="text-xs font-semibold">
+                <span aria-hidden="true" className="text-caption font-semibold">
                   {t("wall.folderLabel")} · <span className="font-mono">{stored.length}</span>
                 </span>
               </button>
@@ -418,7 +418,7 @@ export function WallBoard({ notes, from, onClose }: { notes: Note[]; from: DOMRe
                 type="button"
                 onClick={() => dialogRef.current?.close()}
                 aria-label={t("wall.close")}
-                className="grid size-12 place-items-center rounded-full border-2 border-line-strong bg-surface-raised text-ink shadow-xl hover:border-accent"
+                className="grid size-12 place-items-center rounded-full border-2 border-line-strong bg-surface-raised text-ink shadow-pop hover:border-accent"
               >
                 <X aria-hidden="true" className="size-5" />
               </button>

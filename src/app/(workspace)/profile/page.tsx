@@ -30,18 +30,18 @@ async function ProfileContent() {
       <PageHeader title={t("nav.profile")} description={t("pf.description")} />
       {/* One column; from xl the time-notes wall sits in the empty space on the right. */}
       <div className="grid gap-8 xl:grid-cols-[minmax(0,42rem)_minmax(0,24rem)]">
-        <section aria-labelledby="photo-heading" className="rounded-xl border border-line bg-surface p-5 sm:p-6 xl:col-start-1">
-          <h2 id="photo-heading" className="mb-4 font-display text-xl font-semibold">
+        <section aria-labelledby="photo-heading" className="rounded-md border border-line bg-surface p-5 sm:p-6 xl:col-start-1">
+          <h2 id="photo-heading" className="mb-4 font-display text-h3">
             {t("pf.photo")}
           </h2>
           <AvatarEditor url={profile.avatar_url} label={label} />
         </section>
 
-        <section aria-labelledby="about-heading" className="rounded-xl border border-line bg-surface p-5 sm:p-6 xl:col-start-1">
-          <h2 id="about-heading" className="mb-1 font-display text-xl font-semibold">
+        <section aria-labelledby="about-heading" className="rounded-md border border-line bg-surface p-5 sm:p-6 xl:col-start-1">
+          <h2 id="about-heading" className="mb-1 font-display text-h3">
             {t("pf.about")}
           </h2>
-          <p className="mb-4 text-sm text-ink-secondary">
+          <p className="mb-4 text-body text-ink-secondary">
             {t("pf.email")} <span className="font-mono text-ink">{user.email}</span>
           </p>
           <ProfileForm initial={{ display_name: profile.display_name ?? "", bio: profile.bio ?? "" }} />
@@ -49,10 +49,10 @@ async function ProfileContent() {
 
         <section aria-labelledby="other-heading" className="flex flex-col gap-3 xl:col-start-1">
           <div>
-            <h2 id="other-heading" className="font-display text-xl font-semibold">
+            <h2 id="other-heading" className="font-display text-h3">
               {t("pom.otherFeatures")}
             </h2>
-            <p className="text-sm text-ink-secondary">{t("pom.otherFeaturesBody")}</p>
+            <p className="text-body text-ink-secondary">{t("pom.otherFeaturesBody")}</p>
           </div>
           <PomodoroTimer headingLevel="h3" />
         </section>

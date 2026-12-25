@@ -23,14 +23,14 @@ export function WallCard({ notes }: { notes: Note[] }) {
   const stored = notes.length - onBoard.length;
 
   return (
-    <section ref={cardRef} aria-labelledby="wall-heading" className="rounded-xl border border-line bg-surface p-5 sm:p-6">
-      <h2 id="wall-heading" className="mb-1 font-display text-xl font-semibold">
+    <section ref={cardRef} aria-labelledby="wall-heading" className="rounded-md border border-line bg-surface p-5 sm:p-6">
+      <h2 id="wall-heading" className="mb-1 font-display text-h3">
         {t("wall.title")}
       </h2>
-      <p className="mb-4 text-sm text-ink-secondary">{t("wall.cardBody")}</p>
+      <p className="mb-4 text-body text-ink-secondary">{t("wall.cardBody")}</p>
 
       {/* A tiny picture of the board. Decorative: the counts below say the same in words. */}
-      <div aria-hidden="true" className="wall-grid relative mb-3 aspect-[3/2] overflow-hidden rounded-lg border border-line">
+      <div aria-hidden="true" className="wall-grid relative mb-3 aspect-[3/2] overflow-hidden rounded-sm border border-line">
         {onBoard.slice(0, 40).map((n) => (
           <span
             key={n.id}
@@ -45,7 +45,7 @@ export function WallCard({ notes }: { notes: Note[] }) {
           />
         ))}
       </div>
-      <p className="mb-4 text-sm font-medium">{t("wall.counts", { board: onBoard.length, stored })}</p>
+      <p className="mb-4 text-body font-medium">{t("wall.counts", { board: onBoard.length, stored })}</p>
 
       <button
         ref={openRef}

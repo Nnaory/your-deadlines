@@ -27,12 +27,12 @@ export function WallManager({ open, onClose, stored, onBoardCount, onAdd, onEdit
   return (
     <Dialog open={open} onClose={onClose} title={t("wall.managerTitle")} description={t("wall.managerBody")} wide>
       {full && stored.length > 0 && (
-        <p role="status" className="mb-3 text-sm text-warning">
+        <p role="status" className="mb-3 text-body text-warning">
           {t("wall.boardFull", { max: MAX_ON_BOARD })}
         </p>
       )}
       {stored.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-6 text-sm text-ink-secondary">
+        <p className="rounded-md border border-dashed border-line-strong bg-surface px-4 py-6 text-body text-ink-secondary">
           {t("wall.managerEmpty")}
         </p>
       ) : (
@@ -40,11 +40,11 @@ export function WallManager({ open, onClose, stored, onBoardCount, onAdd, onEdit
           {stored.map((note) => {
             const date = fmt.short(note.note_date);
             return (
-              <li key={note.id} className="flex items-stretch gap-3 rounded-lg border border-line bg-surface-raised p-3">
+              <li key={note.id} className="flex items-stretch gap-3 rounded-sm border border-line bg-surface-raised p-3">
                 <span aria-hidden="true" className={`paper-${paperIndex(note.id)} w-2 shrink-0 rounded-sm`} />
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold">{fmt.long(note.note_date)}</h3>
-                  <p className="line-clamp-3 text-sm break-words whitespace-pre-wrap text-ink-secondary">{note.body}</p>
+                  <h3 className="text-body font-semibold">{fmt.long(note.note_date)}</h3>
+                  <p className="line-clamp-3 text-body break-words whitespace-pre-wrap text-ink-secondary">{note.body}</p>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
                   <button

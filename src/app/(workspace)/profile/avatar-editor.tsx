@@ -85,11 +85,11 @@ export function AvatarEditor({ url, label }: AvatarEditorProps) {
             </button>
           )}
         </div>
-        <p className="mt-2 text-xs text-ink-secondary">
+        <p className="mt-2 text-caption text-ink-secondary">
           {t("pf.photoHelp", { kb: AVATAR_LIMITS.maxBytes / 1024 })}
         </p>
         {error && (
-          <p role="alert" className="mt-1 text-sm text-danger">
+          <p role="alert" className="mt-1 text-body text-danger">
             {error}
           </p>
         )}

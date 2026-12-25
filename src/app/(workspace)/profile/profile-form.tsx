@@ -51,7 +51,7 @@ export function ProfileForm({ initial }: { initial: ProfileDraft }) {
         error={tm(errors.display_name)}
       />
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={bioId} className="text-sm font-medium">
+        <label htmlFor={bioId} className="text-label">
           {t("pf.bio")}
         </label>
         <textarea
@@ -64,14 +64,14 @@ export function ProfileForm({ initial }: { initial: ProfileDraft }) {
           aria-invalid={errors.bio ? true : undefined}
           className={`${inputClasses} py-2 ${errors.bio ? "border-danger" : "border-line-input"}`}
         />
-        <p id={countId} className="text-xs text-ink-muted">
+        <p id={countId} className="text-caption text-ink-muted">
           <span className="font-mono">{draft.bio.length}</span> / {PROFILE_LIMITS.bio}
         </p>
-        {errors.bio && <p className="text-xs text-danger">{tm(errors.bio)}</p>}
+        {errors.bio && <p className="text-caption text-danger">{tm(errors.bio)}</p>}
       </div>
 
       {formError && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-body text-danger">
           {tm(formError)}
         </p>
       )}

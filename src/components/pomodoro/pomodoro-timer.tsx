@@ -138,7 +138,7 @@ export function PomodoroTimer({ headingLevel = "h2" }: { headingLevel?: "h2" | "
           {t("pom.title")}
         </Title>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+          className={`inline-flex h-6 items-center gap-1.5 rounded-xs border px-2 text-caption font-medium ${
             state.phase === "focus" ? "border-accent text-accent" : "border-success text-success"
           }`}
         >
@@ -175,7 +175,7 @@ export function PomodoroTimer({ headingLevel = "h2" }: { headingLevel?: "h2" | "
 
         <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p className="text-sm font-medium">
+            <p className="text-body font-medium">
               {t("pom.round", { current: state.round, total: settings.rounds })}
             </p>
             <span aria-hidden="true" className="flex items-center gap-1.5">
@@ -230,9 +230,9 @@ export function PomodoroTimer({ headingLevel = "h2" }: { headingLevel?: "h2" | "
             </button>
           </div>
 
-          <p className="text-sm text-ink-secondary">{tp("pom.today", state.todayCount)}</p>
+          <p className="text-body text-ink-secondary">{tp("pom.today", state.todayCount)}</p>
           {/* One polite announcement when a phase ends. Not updated every second. */}
-          <p role="status" className="flex min-h-5 items-center gap-1.5 text-sm font-medium text-success">
+          <p role="status" className="flex min-h-5 items-center gap-1.5 text-body font-medium text-success">
             {message && <CircleCheck aria-hidden="true" className="size-4 shrink-0" />}
             {message}
           </p>
@@ -240,7 +240,7 @@ export function PomodoroTimer({ headingLevel = "h2" }: { headingLevel?: "h2" | "
       </div>
 
       <details className="mt-3 border-t border-line pt-1">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-body font-medium">
           <Settings2 aria-hidden="true" className="size-4" />
           {t("pom.settings")}
         </summary>
@@ -250,7 +250,7 @@ export function PomodoroTimer({ headingLevel = "h2" }: { headingLevel?: "h2" | "
           <NumberSetting label={t("pom.longMin")} value={settings.longMin} limits={LIMITS.longMin} onCommit={(n) => changeSettings({ longMin: n })} />
           <NumberSetting label={t("pom.rounds")} value={settings.rounds} limits={LIMITS.rounds} onCommit={(n) => changeSettings({ rounds: n })} />
         </div>
-        <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+        <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-body">
           <input
             type="checkbox"
             checked={settings.sound}
@@ -259,7 +259,7 @@ export function PomodoroTimer({ headingLevel = "h2" }: { headingLevel?: "h2" | "
           />
           {t("pom.sound")}
         </label>
-        <p className="text-xs text-ink-muted">{t("pom.settingsNote")}</p>
+        <p className="text-caption text-ink-muted">{t("pom.settingsNote")}</p>
       </details>
     </section>
   );

@@ -61,7 +61,7 @@ export function NoteForm({
         error={tm(errors.note_date)}
       />
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={bodyId} className="text-sm font-medium">
+        <label htmlFor={bodyId} className="text-label">
           {t("pf.noteBody")}
         </label>
         <textarea
@@ -74,10 +74,10 @@ export function NoteForm({
           aria-invalid={errors.body ? true : undefined}
           className={`${inputClasses} py-2 ${errors.body ? "border-danger" : "border-line-input"}`}
         />
-        {errors.body && <p className="text-xs text-danger">{tm(errors.body)}</p>}
+        {errors.body && <p className="text-caption text-danger">{tm(errors.body)}</p>}
       </div>
       {formError && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-body text-danger">
           {tm(formError)}
         </p>
       )}
