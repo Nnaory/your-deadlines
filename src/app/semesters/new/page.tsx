@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "New semester · Your Deadlines" };
  */
 export default function NewSemesterPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+    <main className="mx-auto w-full max-w-narrow px-4 py-8 sm:px-6 sm:py-12">
       <Suspense fallback={<PageSkeleton />}>
         <NewSemester />
       </Suspense>
@@ -34,21 +34,19 @@ async function NewSemester() {
 
   return (
     <>
-      <div className="mb-3 flex items-center gap-3">
+      <div className="mb-6 flex items-center gap-3">
         <Logo size={40} />
-        <p className="text-xs font-semibold tracking-wider text-accent uppercase">
-          {isFirst ? t("common.appName") : t("sem.new")}
-        </p>
+        <p className="font-display text-h3">{isFirst ? t("common.appName") : t("sem.new")}</p>
       </div>
-      <h1 className="mb-3 font-display text-4xl font-semibold tracking-tight">
+      <h1 className="mb-1 font-display text-h1">
         {isFirst ? t("sem.firstTitle") : t("sem.setupTitle", { number: suggestedNumber })}
       </h1>
-      <p className="mb-10 max-w-prose text-ink-secondary">{t("sem.description")}</p>
+      <p className="mb-8 max-w-prose text-body text-ink-secondary">{t("sem.description")}</p>
 
       <CreateSemesterForm suggestedNumber={suggestedNumber} canCancel={!isFirst} />
 
       {isFirst && (
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm text-ink-secondary">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-body text-ink-secondary">
           <p>
             {t("sem.signedInAs")} <span className="font-mono text-ink">{user.email}</span>
           </p>

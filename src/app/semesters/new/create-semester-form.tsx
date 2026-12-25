@@ -73,7 +73,8 @@ export function CreateSemesterForm({ suggestedNumber, canCancel }: CreateSemeste
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-8">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-6">
+      <div className="rounded-md border border-line bg-surface p-4 sm:p-5">
       <Field
         label={t("sem.numberLabel")}
         type="number"
@@ -84,12 +85,13 @@ export function CreateSemesterForm({ suggestedNumber, canCancel }: CreateSemeste
         value={number}
         onChange={(event) => setNumber(event.target.value)}
         error={tm(numberError)}
-        className="max-w-40"
+        className="max-w-30 [&_input]:font-mono"
       />
+      </div>
 
-      <fieldset>
-        <legend className="mb-1 font-display text-xl font-semibold">{t("sem.coursesLegend")}</legend>
-        <p className="mb-4 text-sm text-ink-secondary">
+      <fieldset className="rounded-md border border-line bg-surface p-4 sm:p-5">
+        <legend className="float-left mb-1 w-full font-display text-h3">{t("sem.coursesLegend")}</legend>
+        <p className="clear-left mb-4 text-body text-ink-secondary">
           {t("sem.coursesHelp")}
         </p>
 
@@ -100,7 +102,7 @@ export function CreateSemesterForm({ suggestedNumber, canCancel }: CreateSemeste
               <li
                 key={row.key}
                 data-row={row.key}
-                className="grid grid-cols-[1fr_6rem] gap-3 rounded-xl border border-line bg-surface p-4 sm:grid-cols-[1fr_9rem_5rem_auto] sm:items-start"
+                className="grid grid-cols-[1fr_6rem] gap-3 border-b border-line pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[1fr_8.75rem_6.5rem_auto] sm:items-start sm:border-b-0 sm:pb-0"
               >
                 <Field
                   label={t("sem.courseNameLabel", { n: index + 1 })}
@@ -153,12 +155,12 @@ export function CreateSemesterForm({ suggestedNumber, canCancel }: CreateSemeste
             type="button"
             onClick={addRow}
             disabled={rows.length >= LIMITS.coursesPerSemester}
-            className={buttonClasses("secondary")}
+            className={buttonClasses("ghost", "-ml-3")}
           >
             <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
             {t("sem.addCourse")}
           </button>
-          <p className="text-sm text-ink-secondary">
+          <p className="text-body text-ink-secondary">
             {tp("sem.courseCount", rows.length)} ·{" "}
             <span className="font-mono text-ink">{totalSks}</span> SKS
           </p>
@@ -167,13 +169,13 @@ export function CreateSemesterForm({ suggestedNumber, canCancel }: CreateSemeste
 
       <div aria-live="polite">
         {formError && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-body text-danger">
             {tm(formError)}
           </p>
         )}
       </div>
 
-      <div className="flex flex-col-reverse gap-2 border-t border-line pt-6 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {canCancel && (
           <Link href="/semesters" className={buttonClasses("secondary")}>
             {t("common.cancel")}
