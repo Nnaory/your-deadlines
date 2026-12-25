@@ -16,13 +16,15 @@ function subscribe(onChange: () => void) {
 /**
  * A true/false choice kept in `localStorage` (for example "the card is minimized").
  * The value is null on the server and during the first client render, so nothing depends on it before the browser is ready.
+ * `fallback` gives the value while nothing is saved yet (for example "minimized on phones").
  */
-export function useLocalFlag(key: string): [boolean | null, (value: boolean) => void] {
+export function useLocalFlag(key: string, fallback: () => boolean = () => false): [boolean | null, (value: boolean) => void] {
   const value = useSyncExternalStore(
     subscribe,
     () => {
       try {
-        return window.localStorage.getItem(key) === "1";
+        const saved = window.localStorage.getItem(key);
+        return saved === null ? fallback() : saved === "1";
       } catch {
         return false;
       }

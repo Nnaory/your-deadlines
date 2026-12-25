@@ -119,7 +119,7 @@ export function PomodoroTimer({ headingLevel = "h2" }: { headingLevel?: "h2" | "
   });
 
   if (!data || !today) {
-    return <div aria-hidden="true" className="min-h-72 rounded-xl border border-line bg-surface" />;
+    return <div aria-hidden="true" className="min-h-72 rounded-md border border-line bg-surface" />;
   }
 
   const { settings } = data;
@@ -132,9 +132,9 @@ export function PomodoroTimer({ headingLevel = "h2" }: { headingLevel?: "h2" | "
   const message = state.finished ? (state.finished === "focus" ? t("pom.doneFocus") : t("pom.doneBreak")) : "";
 
   return (
-    <section aria-labelledby={titleId} className="rounded-xl border border-line bg-surface p-4 sm:p-5">
+    <section aria-labelledby={titleId} className="rounded-md border border-line bg-surface p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Title id={titleId} className="font-display text-lg font-semibold">
+        <Title id={titleId} className="font-display text-h3">
           {t("pom.title")}
         </Title>
         <span

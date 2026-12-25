@@ -1,20 +1,22 @@
 import { Loader } from "@/components/ui/loader";
 import { getRandomQuote } from "@/lib/quotes";
 
-/** A random English quote with its author. Server rendered, new on every page load. */
+/**
+ * A random English quote with its author. Server rendered, new on every page load.
+ * No frame, centered, at most 640 px wide (docs/DESIGN_NEW.md section 6.5).
+ */
 export async function QuoteCard() {
   const quote = await getRandomQuote();
 
   return (
-    <figure className="relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-line bg-accent-soft p-6 sm:p-8">
-      <span aria-hidden="true" className="pointer-events-none absolute -top-4 right-4 font-quote text-[9rem] leading-none text-accent opacity-20 select-none">
-        ”
-      </span>
-      <blockquote lang="en" className="relative font-quote text-2xl leading-snug font-medium text-ink italic sm:text-[1.7rem]">
+    <figure className="mx-auto w-full max-w-160 px-4 py-2 text-center">
+      <blockquote lang="en" className="font-quote text-quote text-ink italic">
+        <span aria-hidden="true">“</span>
         {quote.text}
+        <span aria-hidden="true">”</span>
       </blockquote>
       {quote.author && (
-        <figcaption className="relative mt-6 text-sm font-semibold tracking-wide text-ink-secondary">
+        <figcaption className="mt-2 text-small text-ink-secondary">
           <span aria-hidden="true">— </span>
           {quote.author}
         </figcaption>
@@ -25,7 +27,7 @@ export async function QuoteCard() {
 
 export function QuoteSkeleton() {
   return (
-    <div className="loader-delayed flex h-full min-h-48 items-center justify-center rounded-xl border border-line bg-accent-soft">
+    <div className="loader-delayed flex min-h-24 items-center justify-center">
       <Loader size="md" />
     </div>
   );

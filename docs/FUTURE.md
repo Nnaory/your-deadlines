@@ -222,6 +222,7 @@ From `DESIGN_NEW.md` (held back, not built):
 - A compact density for tables.
 - An option to turn Nao's card off completely.
 - Editing or deleting one occurrence of a recurring event.
+- A checkbox on the dashboard deadline list to mark a deadline done, with an "Undo" toast.
 - A "Show password" button in the password fields of log in and sign up.
 - A "Try again" button on the Google sign-in error page that restarts the Google flow (today: "Back to log in").
 - Errors shown on the email or password field itself instead of above the form.

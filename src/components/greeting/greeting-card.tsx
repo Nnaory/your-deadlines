@@ -34,6 +34,9 @@ function greetingKey(hour: number): MessageKey {
   return "db.night";
 }
 
+/** Phones (below 768 px) start with the card minimized until the user opens it. */
+const narrowScreen = () => window.matchMedia("(max-width: 47.99rem)").matches;
+
 /** Where the card sits: bottom right, above the bottom navigation on small screens. */
 const ANCHOR = "fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 md:right-6 md:bottom-5";
 
@@ -49,7 +52,8 @@ const ANCHOR = "fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))]
 export function GreetingCard({ name, phraseIndex, deadlines, doneCount }: GreetingCardProps) {
   const { t } = useT();
   const nowText = useSyncExternalStore(subscribeMinute, localNow, () => null);
-  const [minimized, setMinimized] = useLocalFlag("yd-card-min");
+  // Phones start with the card minimized (DESIGN_NEW.md section 6.19); a choice the user made wins.
+  const [minimized, setMinimized] = useLocalFlag("yd-card-min", narrowScreen);
 
   // The clock and the saved choice exist only in the browser. Nothing is drawn before that.
   if (!nowText || minimized === null) return null;
@@ -87,8 +91,8 @@ export function GreetingCard({ name, phraseIndex, deadlines, doneCount }: Greeti
             type="button"
             onClick={() => setMinimized(false)}
             aria-label={t("card.restore")}
-            className={`relative block size-14 overflow-hidden rounded-full border-2 shadow-lg ${
-              panic ? `${level === 2 ? "expr-alert-hot" : "expr-alert"} border-danger bg-danger` : "border-line-strong bg-accent-soft"
+            className={`relative block size-14 overflow-hidden rounded-full border-2 shadow-pop ${
+              panic ? `${level === 2 ? "expr-alert-hot" : "expr-alert"} ${level === 2 ? "border-danger-solid bg-danger-solid" : "border-warning bg-warning-soft"}` : "border-line-strong bg-accent-soft"
             }`}
           >
             {/* The square picture is enlarged so the face fills the round tab. */}
@@ -98,7 +102,7 @@ export function GreetingCard({ name, phraseIndex, deadlines, doneCount }: Greeti
             />
           </button>
           {panic && (
-            <span className="pointer-events-none absolute -right-2 -bottom-2 inline-flex items-center gap-0.5 rounded-full border-2 border-surface-raised bg-danger px-1.5 py-0.5 text-[10px] leading-none font-bold text-accent-contrast">
+            <span className="pointer-events-none absolute -right-2 -bottom-2 inline-flex items-center gap-0.5 rounded-full border-2 border-surface-raised bg-danger-solid px-1.5 py-0.5 text-[10px] leading-none font-bold text-on-primary">
               {level === 2 ? <Flame aria-hidden="true" className="size-3" strokeWidth={2.5} /> : <TriangleAlert aria-hidden="true" className="size-3" strokeWidth={2.5} />}
               {levelText}
             </span>
@@ -172,7 +176,7 @@ function CardBody({ name, phraseIndex, today, hour, doneCount, panic, levelText,
             aria-hidden="true"
             className="ch-bubble pointer-events-none absolute right-[calc(var(--cw)-0.5rem)] bottom-full z-20 mb-2 w-max max-w-[min(15rem,calc(100vw-2rem))]"
           >
-            <div className="relative rounded-2xl border border-line-strong bg-surface-raised px-3 py-2 text-sm text-ink shadow-lg">
+            <div className="relative rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-body text-ink shadow-pop">
               <span className="invisible block">{speech.text}</span>
               <span className="absolute inset-0 px-3 py-2">{speech.text.slice(0, typed)}</span>
               <span className="absolute -right-1.5 bottom-3 size-3 rotate-45 border-t border-r border-line-strong bg-surface-raised" />
@@ -182,22 +186,28 @@ function CardBody({ name, phraseIndex, today, hour, doneCount, panic, levelText,
 
         <div
           ref={cardRef}
-          className={`relative min-h-[calc(var(--cw)*0.62)] rounded-2xl border p-4 pr-[calc(var(--cw)-0.5rem)] shadow-lg ${
-            panic ? `${panic === 2 ? "expr-alert-hot" : "expr-alert"} border-danger bg-danger text-accent-contrast` : "border-line bg-surface-raised"
+          className={`relative min-h-[calc(var(--cw)*0.62)] rounded-lg border p-4 pr-[calc(var(--cw)-0.5rem)] shadow-pop ${
+            panic === 2
+              ? "expr-alert-hot border-danger-solid bg-danger-solid text-on-primary"
+              : panic === 1
+                ? "expr-alert border-warning bg-warning-soft text-ink"
+                : "border-line bg-surface-raised"
           }`}
         >
           {panic ? (
             <>
-              <p className="mb-1 inline-flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
+              <p className={`mb-1 inline-flex items-center gap-1 text-label ${panic === 1 ? "text-warning" : ""}`}>
                 {panic === 2 ? <Flame aria-hidden="true" className="size-3.5" strokeWidth={2.5} /> : <TriangleAlert aria-hidden="true" className="size-3.5" strokeWidth={2.5} />}
                 {levelText}
               </p>
               <p className="font-display text-base leading-tight font-semibold lg:text-lg">{urgentTitle}</p>
               <p className="mt-1 text-sm">{dueText}</p>
-              {moreCount > 0 && <p className="mt-1 text-xs">{tp("ex.more", moreCount)}</p>}
+              {moreCount > 0 && <p className="mt-1 text-caption">{tp("ex.more", moreCount)}</p>}
               <Link
                 href="/deadlines"
-                className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-accent-contrast px-4 text-sm font-semibold text-danger hover:opacity-90"
+                className={`mt-2 inline-flex min-h-11 items-center rounded-sm px-4 text-label ${
+                  panic === 2 ? "bg-on-primary text-danger-solid hover:bg-danger-soft" : "bg-primary text-on-primary hover:bg-primary-hover"
+                }`}
               >
                 {t("db.openDeadlines")}
               </Link>
@@ -211,7 +221,7 @@ function CardBody({ name, phraseIndex, today, hour, doneCount, panic, levelText,
                 type="button"
                 aria-haspopup="dialog"
                 onClick={() => setChatFrom(cardRef.current?.getBoundingClientRect() ?? new DOMRect())}
-                className="mt-3 flex min-h-11 w-full items-center gap-1.5 rounded-lg border border-line-input bg-surface px-2.5 text-left text-xs text-ink-secondary hover:border-ink-secondary"
+                className="mt-3 flex min-h-11 w-full items-center gap-1.5 rounded-sm border border-line-input bg-surface px-2.5 text-left text-caption text-ink-secondary hover:border-accent"
               >
                 <span className="min-w-0 flex-1 truncate">{t("chat.placeholder")}</span>
                 <Send aria-hidden="true" className="size-4 shrink-0 text-accent" />
@@ -236,7 +246,7 @@ function CardBody({ name, phraseIndex, today, hour, doneCount, panic, levelText,
           type="button"
           onClick={onMinimize}
           aria-label={t("card.minimize")}
-          className="absolute -top-4 -left-4 z-20 grid size-8 place-items-center rounded-full border border-line-strong bg-surface-raised text-ink shadow before:absolute before:-inset-2 before:content-[''] hover:bg-surface-muted"
+          className="absolute -top-4 -left-4 z-20 grid size-8 place-items-center rounded-full border border-line-strong bg-surface-raised text-ink shadow-pop before:absolute before:-inset-2 before:content-[''] hover:bg-hover"
         >
           <ChevronDown aria-hidden="true" className="size-4" />
         </button>
