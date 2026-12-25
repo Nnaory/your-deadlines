@@ -32,8 +32,8 @@ type ViewProps = {
   events: ScheduleEvent[];
 };
 
-const card = "rounded-xl border border-line bg-surface p-5";
-const sectionTitle = "mb-1 font-display text-xl font-semibold";
+const card = "rounded-md border border-line bg-surface p-4 sm:p-5";
+const sectionTitle = "mb-1 font-display text-h2";
 
 /** "2026-12-12T06:30:00+00:00" -> "2026-12-12 13:30" in the user's own time zone. */
 function toLocal(iso: string | null): string | null {
@@ -74,8 +74,8 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
     <div className="flex flex-col gap-8">
       {empty && (
         <div className={`${card} border-dashed`}>
-          <h2 className="font-display text-xl font-semibold">{t("st.emptyTitle")}</h2>
-          <p className="mt-1 text-sm text-ink-secondary">{t("st.emptyBody")}</p>
+          <h2 className="font-display text-h3">{t("st.emptyTitle")}</h2>
+          <p className="mt-1 text-body text-ink-secondary">{t("st.emptyBody")}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/courses" className={buttonClasses("secondary")}>
               {t("st.goCourses")}
@@ -95,8 +95,8 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
         <h2 id="st-overview" className={sectionTitle}>
           {t("st.overview")}
         </h2>
-        <p className="mb-3 text-sm text-ink-secondary">{t("st.sksNote")}</p>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <p className="mb-3 text-body text-ink-secondary">{t("st.sksNote")}</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Tile label={t("st.courses")} value={String(overview.courses)} />
           <Tile label={t("st.sks")} value={String(overview.sks)} />
           <Tile label={t("st.attendanceOverall")} value={pct(overview.attendance)} hint={overview.attendance ? t("st.ofTotal", { part: overview.attendance.part, whole: overview.attendance.whole }) : t("st.attendanceHint")}>
@@ -110,22 +110,22 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
         <h2 id="st-doc" className={sectionTitle}>
           {t("st.documentation")}
         </h2>
-        <p className="mb-3 text-sm text-ink-secondary">{t("st.docNote")}</p>
-        <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <p className="mb-3 text-body text-ink-secondary">{t("st.docNote")}</p>
+        <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile label={t("st.bestDocumented")} value={names(highlights.bestDocumented) ?? t("st.noData")} small />
           <Tile label={t("st.materialFiles")} value={String(documentation.totals.material)} />
           <Tile label={t("st.summaryFiles")} value={String(documentation.totals.summary)} />
           <Tile label={t("st.taskFiles")} value={String(documentation.totals.task)} />
         </div>
         <TableCard label={t("st.documentation")}>
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="border-b border-line text-xs text-ink-secondary">
+          <table className="w-full min-w-[40rem] text-left text-body">
+            <thead className="border-b border-line bg-surface-muted text-label text-ink-secondary">
               <tr>
-                <th scope="col" className="p-3 font-semibold">{t("st.course")}</th>
-                <th scope="col" className="p-3 font-semibold">{t("st.held")}</th>
-                <th scope="col" className="p-3 font-semibold">{t("st.materialCoverage")}</th>
-                <th scope="col" className="p-3 font-semibold">{t("st.summaryCoverage")}</th>
-                <th scope="col" className="p-3 font-semibold">{t("st.taskDocs")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.course")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.held")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.materialCoverage")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.summaryCoverage")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.taskDocs")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -133,8 +133,8 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
                 <tr key={r.course.id}>
                   <th scope="row" className="p-3 font-medium">
                     <span className="block">{r.course.name}</span>
-                    <span className="font-mono text-xs text-ink-secondary">{r.course.code}</span>
-                    {r.score === null && <span className="block text-xs font-normal text-ink-secondary">{t("st.notRanked")}</span>}
+                    <span className="font-mono text-caption text-ink-secondary">{r.course.code}</span>
+                    {r.score === null && <span className="block text-caption font-normal text-ink-secondary">{t("st.notRanked")}</span>}
                   </th>
                   <td className="p-3 font-mono">{r.held}</td>
                   <td className="p-3">
@@ -159,8 +159,8 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
         <h2 id="st-att" className={sectionTitle}>
           {t("st.attendance")}
         </h2>
-        <p className="mb-3 text-sm text-ink-secondary">{t("st.attendanceHint")}</p>
-        <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <p className="mb-3 text-body text-ink-secondary">{t("st.attendanceHint")}</p>
+        <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile label={t("st.attendanceOverall")} value={pct(attendance.overall)}>
             <Bar rate={attendance.overall} />
           </Tile>
@@ -174,21 +174,21 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
           />
         </div>
         <TableCard label={t("st.attendance")}>
-          <table className="w-full min-w-[34rem] text-left text-sm">
-            <thead className="border-b border-line text-xs text-ink-secondary">
+          <table className="w-full min-w-[34rem] text-left text-body">
+            <thead className="border-b border-line bg-surface-muted text-label text-ink-secondary">
               <tr>
-                <th scope="col" className="p-3 font-semibold">{t("st.course")}</th>
-                <th scope="col" className="p-3 font-semibold">{t("st.present")}</th>
-                <th scope="col" className="p-3 font-semibold">{t("st.absent")}</th>
-                <th scope="col" className="p-3 font-semibold">{t("st.notRecorded")}</th>
-                <th scope="col" className="p-3 font-semibold">{t("st.rate")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.course")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.present")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.absent")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.notRecorded")}</th>
+                <th scope="col" className="p-3 font-medium">{t("st.rate")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {attendance.rows.map((r) => (
                 <tr key={r.course.id}>
                   <th scope="row" className="p-3 font-medium">
-                    {r.course.name} <span className="font-mono text-xs text-ink-secondary">{r.course.code}</span>
+                    {r.course.name} <span className="font-mono text-caption text-ink-secondary">{r.course.code}</span>
                   </th>
                   <td className="p-3 font-mono">{r.present}</td>
                   <td className="p-3 font-mono">{r.absent}</td>
@@ -203,16 +203,16 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
         </TableCard>
 
         <div className={`${card} mt-3`}>
-          <h3 className="font-semibold">{t("st.history")}</h3>
-          <p className="mb-3 text-xs text-ink-secondary">{t("st.historyNote")}</p>
+          <h3 className="font-display text-h3">{t("st.history")}</h3>
+          <p className="mb-3 text-caption text-ink-secondary">{t("st.historyNote")}</p>
           <div className="flex flex-col gap-3">
             {attendance.rows.map((r) => (
               <div key={r.course.id}>
-                <p className="mb-1 text-sm font-medium">
-                  {r.course.name} <span className="font-mono text-xs text-ink-secondary">{r.course.code}</span>
+                <p className="mb-1 text-body font-medium">
+                  {r.course.name} <span className="font-mono text-caption text-ink-secondary">{r.course.code}</span>
                 </p>
                 {r.meetings.length === 0 ? (
-                  <p className="text-xs text-ink-secondary">{t("st.noMeetings")}</p>
+                  <p className="text-caption text-ink-secondary">{t("st.noMeetings")}</p>
                 ) : (
                   <ol className="flex flex-wrap gap-1" aria-label={`${t("st.history")}: ${r.course.name}`}>
                     {r.meetings.map((m) => {
@@ -222,12 +222,12 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
                         <li
                           key={m.id}
                           title={t("st.meetingCell", { number: m.number, state })}
-                          className={`grid size-6 place-items-center rounded border ${
+                          className={`grid size-6 place-items-center rounded-xs border ${
                             m.attendance === "present"
-                              ? "border-success bg-success text-accent-contrast"
+                              ? "border-success bg-success-soft text-success"
                               : m.attendance === "absent"
-                                ? "border-danger bg-danger text-accent-contrast"
-                                : "border-line-strong text-ink-secondary"
+                                ? "border-danger bg-danger-soft text-danger"
+                                : "border-dashed border-line-input text-ink-secondary"
                           }`}
                         >
                           <Icon aria-hidden="true" className="size-3.5" strokeWidth={3} />
@@ -248,8 +248,8 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
         <h2 id="st-dl" className={sectionTitle}>
           {t("st.deadlines")}
         </h2>
-        <p className="mb-3 text-sm text-ink-secondary">{t("st.deadlineNote")}</p>
-        <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <p className="mb-3 text-body text-ink-secondary">{t("st.deadlineNote")}</p>
+        <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile label={t("st.completion")} value={pct(deadline.completion)} hint={deadline.completion ? t("st.ofTotal", { part: deadline.done, whole: deadline.total }) : undefined}>
             <Bar rate={deadline.completion} />
           </Tile>
@@ -259,11 +259,11 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
         </div>
         <div className="grid gap-3 lg:grid-cols-2">
           <div className={card}>
-            <h3 className="mb-2 font-semibold">{t("st.done")}</h3>
+            <h3 className="mb-2 font-display text-h3">{t("st.done")}</h3>
             {deadline.done === 0 ? (
-              <p className="text-sm text-ink-secondary">{t("st.noData")}</p>
+              <p className="text-body text-ink-secondary">{t("st.noData")}</p>
             ) : (
-              <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm">
+              <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-body">
                 <dt>{t("st.onTime")}</dt>
                 <dd className="font-mono">{deadline.onTime}</dd>
                 <dt>{t("st.late")}</dt>
@@ -272,14 +272,14 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
                 <dd className="font-mono">{deadline.timeUnknown}</dd>
               </dl>
             )}
-            {deadline.timeUnknown > 0 && <p className="mt-2 text-xs text-ink-secondary">{t("st.timeUnknownNote")}</p>}
+            {deadline.timeUnknown > 0 && <p className="mt-2 text-caption text-ink-secondary">{t("st.timeUnknownNote")}</p>}
           </div>
           <div className={card}>
-            <h3 className="mb-2 font-semibold">{t("st.byPriority")}</h3>
+            <h3 className="mb-2 font-display text-h3">{t("st.byPriority")}</h3>
             {deadline.total === 0 ? (
-              <p className="text-sm text-ink-secondary">{t("st.noData")}</p>
+              <p className="text-body text-ink-secondary">{t("st.noData")}</p>
             ) : (
-              <ul className="flex flex-col gap-2 text-sm">
+              <ul className="flex flex-col gap-2 text-body">
                 {deadline.byPriority.map((p) => (
                   <li key={p.priority}>
                     <span className="flex justify-between gap-3">
@@ -300,8 +300,8 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
         <h2 id="st-act" className={sectionTitle}>
           {t("st.activity")}
         </h2>
-        <p className="mb-3 text-sm text-ink-secondary">{t("st.activityNote")}</p>
-        <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <p className="mb-3 text-body text-ink-secondary">{t("st.activityNote")}</p>
+        <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile label={t("st.events")} value={String(activity.events)} hint={activity.range ? `${t("st.occurrences")}: ${activity.range.occurrences}` : undefined} />
           <Tile
             label={`${t("st.classes")} · ${t("st.study")} · ${t("st.other")}`}
@@ -324,8 +324,8 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
 
         {activity.range && (
           <div className={card}>
-            <h3 className="font-semibold">{t("st.activityGrid")}</h3>
-            <p className="mb-3 text-xs text-ink-secondary">{t("st.gridRange", { from: fmt.dayMonthYear(activity.range.from), to: fmt.dayMonthYear(activity.range.to) })}</p>
+            <h3 className="font-display text-h3">{t("st.activityGrid")}</h3>
+            <p className="mb-3 text-caption text-ink-secondary">{t("st.gridRange", { from: fmt.dayMonthYear(activity.range.from), to: fmt.dayMonthYear(activity.range.to) })}</p>
             <div role="region" aria-label={t("st.activityGrid")} tabIndex={0} className="overflow-x-auto pb-1">
               <table className="border-separate border-spacing-1 text-[10px]">
                 <caption className="sr-only">{t("st.activityGrid")}</caption>
@@ -344,8 +344,8 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
                           <td
                             key={date}
                             title={t("st.dayCell", { date: fmt.long(date), count })}
-                            className={`size-5 rounded text-center font-mono leading-5 ${
-                              level === 0 ? "border border-line" : level === 1 ? "bg-accent-soft text-ink" : level === 2 ? "bg-accent-secondary text-ink" : "bg-accent text-accent-contrast"
+                            className={`size-5 rounded-xs text-center font-mono leading-5 ${
+                              level === 0 ? "border border-line" : level === 1 ? "bg-accent-soft text-ink" : level === 2 ? "bg-primary/50 text-ink" : "bg-primary text-on-primary"
                             } ${future ? "border-dashed" : ""}`}
                           >
                             <span aria-hidden="true">{count > 0 ? count : ""}</span>
@@ -358,15 +358,15 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
                 </tbody>
               </table>
             </div>
-            <h3 className="mt-4 mb-2 font-semibold">{t("st.weekly")}</h3>
-            <ul className="flex flex-col gap-1 text-sm">
+            <h3 className="mt-4 mb-2 font-display text-h3">{t("st.weekly")}</h3>
+            <ul className="flex flex-col gap-1 text-body">
               {activity.range.perWeek.map((w) => {
                 const max = Math.max(1, ...activity.range!.perWeek.map((x) => x.count));
                 return (
                   <li key={w.start} className="grid grid-cols-[1fr_2rem] items-center gap-x-2 sm:grid-cols-[15rem_1fr_2rem]">
-                    <span className="col-span-2 font-mono text-xs text-ink-secondary sm:col-span-1">{t("st.weekOf", { date: fmt.dayMonthYear(w.start) })}</span>
+                    <span className="col-span-2 font-mono text-caption text-ink-secondary sm:col-span-1">{t("st.weekOf", { date: fmt.dayMonthYear(w.start) })}</span>
                     <Bar rate={{ value: Math.round((w.count / max) * 100), part: w.count, whole: max }} />
-                    <span className="text-right font-mono text-xs">{w.count}</span>
+                    <span className="text-right font-mono text-caption">{w.count}</span>
                   </li>
                 );
               })}
@@ -384,11 +384,11 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
           <Tile label={t("st.bestDocumented")} value={names(highlights.bestDocumented) ?? t("st.noData")} small />
           <Tile label={t("st.bestAttendance")} value={names(highlights.bestAttendance) ?? t("st.noData")} small />
           <div className={card}>
-            <p className="text-sm text-ink-secondary">{t("st.needsAttention")}</p>
+            <p className="text-body text-ink-secondary">{t("st.needsAttention")}</p>
             {highlights.needsAttention.length === 0 && deadline.overdue === 0 ? (
               <p className="mt-1 font-medium">{t("st.nothingAttention")}</p>
             ) : (
-              <ul className="mt-1 flex flex-col gap-1 text-sm">
+              <ul className="mt-1 flex flex-col gap-1 text-body">
                 {highlights.needsAttention.map((a) => (
                   <li key={a.course.id}>
                     <span className="font-medium">{a.course.name}</span>
@@ -398,7 +398,7 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
                 ))}
                 {deadline.overdue > 0 && (
                   <li>
-                    <Link href="/deadlines" className="font-medium text-accent underline">
+                    <Link href="/deadlines" className="inline-flex min-h-11 items-center font-medium text-link underline">
                       {tp("st.overdueAttention", deadline.overdue)}
                     </Link>
                   </li>
@@ -415,9 +415,9 @@ export function StatisticsView({ courses, meetings, files, deadlines, events }: 
 function Tile({ label, value, hint, small = false, children }: { label: string; value: string; hint?: string; small?: boolean; children?: ReactNode }) {
   return (
     <div className={card}>
-      <p className="text-sm text-ink-secondary">{label}</p>
-      <p className={`mt-1 ${small ? "text-base font-semibold" : "font-mono text-3xl font-semibold"}`}>{value}</p>
-      {hint && <p className="mt-0.5 font-mono text-xs text-ink-secondary">{hint}</p>}
+      <p className="text-label text-ink-secondary">{label}</p>
+      <p className={`mt-1 ${small ? "text-body-lg font-medium" : "font-mono text-stat"}`}>{value}</p>
+      {hint && <p className="mt-0.5 font-mono text-caption text-ink-secondary">{hint}</p>}
       {children}
     </div>
   );
@@ -426,7 +426,7 @@ function Tile({ label, value, hint, small = false, children }: { label: string; 
 /** A table that can scroll sideways on small screens. Focusable, so the keyboard can scroll it too. */
 function TableCard({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto rounded-xl border border-line bg-surface">
+    <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto rounded-md border border-line bg-surface">
       {children}
     </div>
   );
@@ -437,7 +437,7 @@ function Bar({ rate, tone = "accent" }: { rate: Rate | null; tone?: "accent" | "
   if (!rate) return null;
   return (
     <div aria-hidden="true" className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
-      <div className={`h-full rounded-full ${tone === "accent" ? "bg-accent" : "bg-accent-secondary"}`} style={{ width: `${rate.value}%` }} />
+      <div className={`h-full rounded-full ${tone === "accent" ? "bg-primary" : "bg-violet"}`} style={{ width: `${rate.value}%` }} />
     </div>
   );
 }
@@ -448,7 +448,7 @@ function RateCell({ rate }: { rate: Rate | null }) {
   return (
     <span className="block min-w-28">
       <span className="font-mono">
-        {rate.value}% <span className="text-xs text-ink-secondary">({t("st.ofTotal", { part: rate.part, whole: rate.whole })})</span>
+        {rate.value}% <span className="text-caption text-ink-secondary">({t("st.ofTotal", { part: rate.part, whole: rate.whole })})</span>
       </span>
       <Bar rate={rate} />
     </span>
