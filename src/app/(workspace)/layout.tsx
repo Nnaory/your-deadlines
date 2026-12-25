@@ -6,7 +6,7 @@ import { MobileTitle } from "@/components/shell/mobile-title";
 import { SemesterSwitcher } from "@/components/shell/semester-switcher";
 import { ProfileChip } from "@/components/shell/profile-chip";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
-import { SignOutButton } from "@/components/shell/sign-out-button";
+import { Credit } from "@/components/brand/credit";
 import { Logo } from "@/components/brand/logo";
 import { RAIL_CENTER, RAIL_HIDE, RAIL_LABEL, RAIL_OVERFLOW, RAIL_PAD } from "@/components/shell/rail";
 import { GreetingFooter } from "@/components/greeting/greeting-footer";
@@ -15,6 +15,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireUser } from "@/lib/auth";
 import { MailboxButton } from "@/components/mailbox/mailbox-button";
+import { HeaderClock } from "@/components/ui/header-clock";
 import { getProfile } from "@/lib/data/profile";
 import { getT } from "@/lib/i18n/server";
 import { getActiveSemester } from "@/lib/data/semesters";
@@ -38,7 +39,7 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
             <span className={RAIL_LABEL}>Your Deadlines</span>
           </Link>
         </div>
-        <div className={`px-4 pb-4 ${RAIL_HIDE}`}>
+        <div className={`px-4 pb-4 ${RAIL_PAD}`}>
           <Suspense fallback={<Skeleton className="h-16" />}>
             <SemesterSwitcher />
           </Suspense>
@@ -50,16 +51,26 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
         </div>
         <div className={`flex flex-col gap-1 border-t border-line px-3 py-3 ${RAIL_PAD}`}>
           <Suspense fallback={<Skeleton className="h-11" />}>
-            <SidebarProfile />
-          </Suspense>
-          <Suspense fallback={<Skeleton className="h-11" />}>
             <SidebarNav group="settings" />
           </Suspense>
-          <SignOutButton variant="ghost" />
+          <Suspense fallback={<Skeleton className="h-11" />}>
+            <SidebarProfile />
+          </Suspense>
+          <Credit className={`px-3 pt-2 ${RAIL_HIDE}`} />
         </div>
       </SidebarFrame>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Page header bar (tablet and desktop): the real date and time, then the mailbox. docs/DESIGN_NEW.md section 5.5 */}
+        <header className="sticky top-0 z-10 hidden h-(--size-header) items-center justify-end gap-2 border-b border-line bg-background px-4 sm:px-6 md:flex lg:px-8">
+          <div className="min-w-60 text-right">
+            <HeaderClock />
+          </div>
+          <Suspense fallback={<span className="size-11" />}>
+            <MailboxButton />
+          </Suspense>
+        </header>
+
         {/* Mobile / tablet top bar */}
         <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-background px-4 py-2 md:hidden">
           <div className="flex items-center gap-2.5">
@@ -72,17 +83,15 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<span className="size-11" />}>
               <MailboxButton />
             </Suspense>
-            <div className="w-40">
-              <Suspense fallback={<Skeleton className="h-11" />}>
-                <SemesterSwitcher compact />
-              </Suspense>
-            </div>
+            <Suspense fallback={<Skeleton className="h-11 w-24" />}>
+              <SemesterSwitcher compact />
+            </Suspense>
           </div>
         </header>
 
         <main
           id="main"
-          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-72 sm:px-6 md:pb-44 lg:px-8 lg:pt-10"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-72 sm:px-6 md:pt-8 md:pb-44 lg:px-8"
         >
           <Suspense fallback={<PageSkeleton />}>
             <SemesterGate>{children}</SemesterGate>

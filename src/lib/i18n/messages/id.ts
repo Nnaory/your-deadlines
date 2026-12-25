@@ -31,9 +31,12 @@ export const id: Record<MessageKey, string> = {
   "nav.sidebar": "Bilah samping",
   "nav.expand": "Perluas bilah samping",
   "nav.collapse": "Ciutkan bilah samping",
-  "semester.active": "Semester aktif",
   "semester.name": "Semester {number}",
   "semester.switching": "Berpindah semester…",
+  "semester.short": "Smt {number}",
+  "semester.summary": "{courses} · {sks} SKS",
+  "semester.manage": "Kelola semester",
+  "semester.choose": "Pilih semester, sekarang Semester {number}",
   "auth.logout": "Keluar",
   "theme.legend": "Tema",
   "theme.light": "Terang",
@@ -498,7 +501,6 @@ export const id: Record<MessageKey, string> = {
   "pf.noteDeleteFailed": "Gagal menghapus catatan.",
   "pf.errNoteNotFound": "Catatan tidak ditemukan.",
   "pf.yourProfile": "Profilmu",
-  "pf.openProfile": "(buka profil)",
   // workspace gate
   "gate.body": "Buat semester dan tambahkan mata kuliahmu untuk mulai memakai ruang kerja ini.",
   // about

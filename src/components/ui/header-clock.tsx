@@ -14,7 +14,7 @@ export function HeaderClock() {
   if (!nowText) return <p aria-hidden="true" className="h-5" />;
 
   return (
-    <p className="text-sm text-ink-secondary" suppressHydrationWarning>
+    <p className="text-small text-ink-secondary" suppressHydrationWarning>
       <span>{fmt.short(nowText.slice(0, 10))}</span>
       <span aria-hidden="true"> · </span>
       <span className="font-mono text-ink">{nowText.slice(11, 16)}</span>

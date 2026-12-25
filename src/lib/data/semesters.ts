@@ -48,8 +48,8 @@ export const listSemesters = cache(async (): Promise<Semester[]> => {
   return data;
 });
 
-/** Semesters with course count and total SKS, for the management page. */
-export async function listSemesterSummaries(): Promise<SemesterSummary[]> {
+/** Semesters with course count and total SKS, for the management page and the semester switcher. */
+export const listSemesterSummaries = cache(async (): Promise<SemesterSummary[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("semesters")
@@ -62,7 +62,7 @@ export async function listSemesterSummaries(): Promise<SemesterSummary[]> {
     courseCount: courses.length,
     totalSks: courses.reduce((sum, course) => sum + course.sks, 0),
   }));
-}
+});
 
 /**
  * Saves the active semester for the signed-in user.

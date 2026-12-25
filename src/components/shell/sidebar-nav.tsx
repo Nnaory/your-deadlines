@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
-import { MAIN_NAV, SEMESTERS_NAV, SETTINGS_NAV, isActive } from "./nav";
+import { MAIN_NAV, SETTINGS_NAV, isActive } from "./nav";
 import { RAIL_CENTER, RAIL_LABEL, RAIL_TOOLTIP } from "./rail";
 
 const GROUPS = {
   main: { items: MAIN_NAV, labelKey: "nav.main" as MessageKey },
-  settings: { items: [SEMESTERS_NAV, SETTINGS_NAV], labelKey: "nav.account" as MessageKey },
+  settings: { items: [SETTINGS_NAV], labelKey: "nav.account" as MessageKey },
 };
 
 /**

@@ -32,9 +32,12 @@ export const en = {
   "nav.sidebar": "Sidebar",
   "nav.expand": "Expand sidebar",
   "nav.collapse": "Collapse sidebar",
-  "semester.active": "Active semester",
   "semester.name": "Semester {number}",
   "semester.switching": "Switching semester…",
+  "semester.short": "Sem {number}",
+  "semester.summary": "{courses} · {sks} SKS",
+  "semester.manage": "Manage semesters",
+  "semester.choose": "Choose semester, now Semester {number}",
   "auth.logout": "Log out",
   "theme.legend": "Theme",
   "theme.light": "Light",
@@ -499,7 +502,6 @@ export const en = {
   "pf.noteDeleteFailed": "Couldn’t delete the note.",
   "pf.errNoteNotFound": "Note not found.",
   "pf.yourProfile": "Your profile",
-  "pf.openProfile": "(open profile)",
   // workspace gate
   "gate.body": "Create a semester and add your courses to start using the workspace.",
   // about

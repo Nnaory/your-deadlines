@@ -1,5 +1,4 @@
-import { Suspense, type ReactNode } from "react";
-import { MailboxButton } from "@/components/mailbox/mailbox-button";
+import type { ReactNode } from "react";
 import { HeaderClock } from "./header-clock";
 
 type PageHeaderProps = {
@@ -26,14 +25,9 @@ export function PageHeader({ title, eyebrow, description, actions }: PageHeaderP
         )}
       </div>
       <div className="flex flex-col gap-3 sm:items-end sm:justify-between sm:self-stretch">
-        <div className="flex items-center gap-2 sm:justify-end">
+        {/* Phones have no header bar: the date and time sit here, the mailbox is in the top bar. */}
+        <div className="md:hidden">
           <HeaderClock />
-          {/* Small screens have the mailbox in the top bar. */}
-          <span className="hidden md:inline-flex">
-            <Suspense fallback={<span className="size-11" />}>
-              <MailboxButton />
-            </Suspense>
-          </span>
         </div>
         {actions && <div className="flex gap-2">{actions}</div>}
       </div>

@@ -63,7 +63,7 @@ Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[?]` needs the owner.
 
 ### Phase 2: shell
 - [x] 2.1 Sidebar 248 px, rail 64 px (tablet), bottom navigation (four items) and "More" sheet
-- [ ] 2.2 Semester switcher, page header, clock, profile chip menu, Settings entry
+- [x] 2.2 Semester switcher, page header, clock, profile chip menu, Settings entry
 
 ### Phase 3: pages (one task each; each checked as in section 1)
 - [ ] 3.1 Login, sign-up, auth error, new semester (including the no-semester state)
